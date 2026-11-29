@@ -91,7 +91,7 @@ $('#pc').addEventListener('click', e => {
   if (a === 'sel') { S.sel = b.dataset.s; SFX.tap(); }
   if (a === 'claim') riscatta(+b.dataset.i);
   if (a === 'mus') { S.music = !S.music; if (musG) musG.gain.value = S.music ? 0.22 : 0; }
-  if (a === 'reset') { if (!resetArm) resetArm = true; else { localStorage.removeItem(KEY); location.reload(); return; } }
+  if (a === 'reset') { if (!resetArm) resetArm = true; else { localStorage.removeItem(KEY); localStorage.setItem(KEY_SKIP, '1'); location.reload(); return; } }
   pSig = ''; renderPanel();
 });
 $('#pX').addEventListener('click', chiudiPanel);

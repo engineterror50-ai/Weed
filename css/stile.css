@@ -78,10 +78,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 #flash.on{animation:flash 3.2s}
 @keyframes flash{0%{opacity:0;transform:scale(.8)}8%{opacity:1;transform:scale(1)}85%{opacity:1}100%{opacity:0}}
 /* schermata iniziale */
-#start{position:fixed;inset:0;z-index:20;background:#140c24;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer}
+#start{position:fixed;inset:0;z-index:20;background:#140c24;display:flex;align-items:center;justify-content:center;text-align:center}
 #start.off{display:none}
 #start h1{font-size:clamp(44px,10vw,90px);line-height:.9;margin:0;color:#fff;text-shadow:5px 5px 0 var(--p2)}#start h1 span{color:var(--g);text-shadow:5px 5px 0 var(--g2)}
 #start p{margin:14px 0 0;opacity:.8}#start .go{display:inline-block;margin-top:20px;background:var(--g);color:#0b2616;padding:12px 22px;border:3px solid #0a0614;box-shadow:0 5px 0 #0a0614;font-weight:700;font-size:20px;animation:pop .6s infinite alternate}
 #start small{display:block;margin-top:16px;opacity:.45;font-size:12px}
 #rot{position:fixed;inset:0;z-index:30;background:#140c24;display:none;align-items:center;justify-content:center;text-align:center}#rot b{display:block;font-size:24px;color:var(--g)}
 @media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
+#scelta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+#scelta button{font:inherit;cursor:pointer}#scelta .go{margin-top:0}
+#scelta small{display:block;font-size:12px;font-weight:500;margin-top:2px}
+#scelta .go2{background:var(--box2);color:#fff;padding:12px 18px;border:3px solid #0a0614;box-shadow:0 5px 0 #0a0614;font-weight:700;font-size:16px}
+#scelta .go2.warn{background:var(--r);color:#fff}
+#scelta .go small{color:#0b2616;opacity:.8}

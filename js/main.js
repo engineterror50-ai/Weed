@@ -28,6 +28,16 @@ function offline() {
 }
 if (!S.ms.length && S.level >= 2) while (S.ms.length < 3) S.ms.push(nuovaMissione());
 renderNav(); requestAnimationFrame(loop);
-$('#start').addEventListener('click', () => { if (started) return; audioInit(); if (AC && AC.state === 'suspended') AC.resume(); started = true; $('#start').classList.add('off'); last = performance.now(); offline(); SFX.up(); try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); } catch (e) {} });
+function avvia() { if (started) return; audioInit(); if (AC && AC.state === 'suspended') AC.resume(); started = true; $('#start').classList.add('off'); last = performance.now(); offline(); SFX.up(); try { const d = document.documentElement; if (d.requestFullscreen) d.requestFullscreen({ navigationUI: 'hide' }).then(() => { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); }).catch(() => {}); } catch (e) {} }
 addEventListener('visibilitychange', () => { if (document.hidden) save(); else if (AC && AC.state === 'suspended') AC.resume(); });
 addEventListener('pagehide', save);
+
+// schermata iniziale: continua la tua partita oppure ricomincia da zero
+{
+  const box = $('#scelta');
+  if (PARTITA) {
+    box.innerHTML = `<button class="go" id="sCont">CONTINUA<small>${esc(riassunto(PARTITA))}</small></button><button class="go2" id="sNew">NUOVA PARTITA</button>`;
+    $('#sCont').addEventListener('click', () => { const imp = PARTITA.tipo === 'v1'; continua(); avvia(); if (imp) setTimeout(() => annuncia('PARTITA IMPORTATA', 'Livello, soldi, varietà, vasi, potenziamenti e habitué dalla versione precedente'), 900); });
+    let arm = false; $('#sNew').addEventListener('click', e => { if (!arm) { arm = true; e.currentTarget.innerHTML = 'SICURO?<small>La partita salvata verrà sostituita</small>'; e.currentTarget.classList.add('warn'); return; } nuovaPartita(); avvia(); });
+  } else { box.innerHTML = '<button class="go" id="sNew">GIOCA</button>'; $('#sNew').addEventListener('click', () => { nuovaPartita(); avvia(); }); }
+}

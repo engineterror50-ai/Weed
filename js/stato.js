@@ -8,10 +8,37 @@ function fresh() {
     ms: [], msDone: 0, served: 0, harvested: 0, total: 0, regs: [], rel: {}, vu: {}, tut: {}, room: 'serra', music: true, t: Date.now(), pt: 0
   };
 }
-let S;
-try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
-if (!S || !Array.isArray(S.plants)) S = fresh(); else { const f = fresh(); S = Object.assign(f, S); }
-function save() { S.t = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+// la partita salvata: quella di questa versione, oppure (se non c'è) quella della versione 3D precedente da importare
+const KEY_V1 = 'erbavoglio_v1', KEY_SKIP = 'erbavoglio_v1_ignora';
+const leggi = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+let PARTITA = null;
+{ const v2 = leggi(KEY), v1 = localStorage.getItem(KEY_SKIP) ? null : leggi(KEY_V1);
+  if (v2 && Array.isArray(v2.plants)) PARTITA = { tipo: 'v2', d: v2 };
+  else if (v1 && typeof v1.money === 'number') PARTITA = { tipo: 'v1', d: v1 }; }
+let S = PARTITA && PARTITA.tipo === 'v2' ? Object.assign(fresh(), PARTITA.d) : fresh();
+let salvaOk = false; // non si salva niente finché non scegli "continua" o "nuova partita"
+function save() { if (!salvaOk) return; S.t = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function riassunto(P) { const d = P.d; return P.tipo === 'v2' ? `Livello ${d.level} · €${fmt(d.money)} · ${(d.regs || []).length} habitué` : `Livello ${d.level || 1} · €${fmt(d.money || 0)} · dalla versione precedente`; }
+function continua() { if (PARTITA && PARTITA.tipo === 'v1') { S = importaV1(PARTITA.d); } salvaOk = true; save(); }
+function nuovaPartita() { S = fresh(); localStorage.setItem(KEY_SKIP, '1'); salvaOk = true; save(); }
+// la partita della versione 3D, convertita: livello, soldi, varietà, vasi, potenziamenti, scorte, habitué e amicizie
+function importaV1(o) {
+  const f = fresh(), L = clamp(Math.round(o.level || 1), 1, 15), up = o.up || {};
+  f.level = L; f.money = Math.round(clamp(o.money || 0, 0, 25000)); f.rating = clamp(o.rating || 4.2, 1, 5); f.served = o.served || 0; f.total = o.total || 0;
+  f.unl = ['kush'].concat((o.unl || []).filter(id => SM[id] && id !== 'kush'));
+  f.pots = clamp(Math.min(o.open || 3, POT_LV.filter(l => l <= L).length), 3, 10);
+  f.plants = Array.from({ length: 10 }, (_, i) => (i < f.pots ? { s: 'kush', g: 0.3, w: 1, bug: 0, q: 1 } : null));
+  const conv = { lampade: Math.ceil((up.lamp || 0) / 2), barattoli: Math.ceil((up.jar || 0) / 2), irrigazione: up.irr || 0, arredo: up.decor || 0, commesso: up.cash || 0, insegna: Math.ceil((up.mkt || 0) / 3) };
+  UPS.forEach(u => { const v = Math.min(u.max, conv[u.id] || 0); if (v && L >= u.lv) f.up[u.id] = v; });
+  f.stock = {}; f.unl.forEach(id => { f.stock[id] = Math.min(cap(f.up.barattoli || 0), Math.floor((o.stock || {})[id] || 0)); }); if (!f.stock.kush) f.stock.kush = 6;
+  f.sel = f.unl.includes(o.sel) ? o.sel : 'kush';
+  f.regs = (o.regs || []).slice(0, 30).map(r => { const fem = r.f ? 1 : 0, tr = (r.tr || []).filter(t => TRATTI[t]); while (tr.length < 2) { const t = pick(TRK); if (!tr.includes(t)) tr.push(t); }
+    const fv = {}; Object.entries(r.fv || {}).forEach(([k, v]) => { if (SM[k]) fv[k] = v; });
+    return { id: r.id || uid(), n: r.n || pick(fem ? NOMI_F : NOMI_M), f: fem, tr, int: (r.int || []).filter(t => TEMI[t]).concat([pick(TEMI_K)]).slice(0, 2), look: makeLook(fem), v: r.v || 0, aff: clamp(r.aff || 20, -50, 100), u: r.u || 0, fav: SM[r.fav] ? r.fav : null, fv, mem: [], last: 0, ud: [], req: null }; });
+  const ids = new Set(f.regs.map(r => r.id)); f.rel = {}; Object.entries(o.rel || {}).forEach(([k, R0]) => { if (k.split('|').every(x => ids.has(x)) && R0 && typeof R0.a === 'number') f.rel[k] = { a: R0.a, n: R0.n || 1 }; });
+  f.tut = { w: 1, h: 1, s: 1, p: 1, bug: L >= PEST_LV ? 1 : 0 }; if (L >= 2) while (f.ms.length < 3) { S = f; f.ms.push(nuovaMissione()); }
+  return f;
+}
 const lv = id => S.up[id] || 0;
 const unlockedStrain = s => S.unl.includes(s.id);
 const upVisibile = u => S.level >= u.lv;
