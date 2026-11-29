@@ -28,17 +28,22 @@ const SFX = {
   up: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'triangle', 0.16, 0, i * 0.07)),
   level: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.3, 'square', 0.09, 0, i * 0.08)),
   angry: () => tone(220, 0.3, 'sawtooth', 0.07, 0.6),
-  tap: () => tone(660, 0.05, 'sine', 0.08)
+  tap: () => tone(660, 0.05, 'sine', 0.08),
+  perfect: () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.18, 'square', 0.08, 0, i * 0.05)),
+  purr: () => { for (let i = 0; i < 6; i++) noise(0.16, 0.2, 120, i * 0.2, 'lowpass'); },
+  bong: () => { for (let i = 0; i < 12; i++) tone(rnd(160, 330), 0.07, 'sine', 0.07, 1.7, 0.1 + i * 0.11); }
 };
 // base lo-fi: accordi morbidi, cassa e charleston, cambia accordo ogni battuta
 let nextBeat = 0, beat = 0;
-const CHORDS = [[220, 261.6, 329.6, 392], [174.6, 220, 261.6, 329.6], [196, 246.9, 293.7, 349.2], [164.8, 207.7, 246.9, 329.6]];
+const CHORDS_D = [[[220, 261.6, 329.6, 392], [174.6, 220, 261.6, 329.6], [196, 246.9, 293.7, 349.2], [164.8, 207.7, 246.9, 329.6]], [[196, 246.9, 293.7], [261.6, 329.6, 392], [220, 261.6, 329.6], [174.6, 220, 261.6]], [[146.8, 174.6, 220, 261.6], [196, 246.9, 293.7, 349.2], [130.8, 164.8, 196, 246.9], [220, 277.2, 329.6, 392]]];
+let CHORDS = CHORDS_D[0];
 function music() {
   if (!AC || !S.music) return; const t = AC.currentTime; if (nextBeat < t) nextBeat = t + 0.05;
   while (nextBeat < t + 0.3) {
     const w = nextBeat - t, b = beat % 16;
     if (b % 4 === 0) { const ch = CHORDS[Math.floor(beat / 16) % 4]; if (b === 0) ch.forEach(f => tone(f, 2.6, 'triangle', 0.035, 0, w, musG)); tone(55, 0.25, 'sine', 0.5, 0.5, w, musG); }
-    if (b % 4 === 2) noise(0.05, 0.12, 7000, w, 'highpass', musG);
+    CHORDS = CHORDS_D[S.disco || 0];
+    if (b % 4 === 2 || (combo.n >= 3 && b % 2 === 1)) noise(0.05, combo.n >= 3 ? 0.18 : 0.12, 7000, w, 'highpass', musG);
     if (b === 8 || b === 12) noise(0.12, 0.25, 1800, w, 'bandpass', musG);
     if (b % 2 === 0 && Math.random() < 0.18) { const ch = CHORDS[Math.floor(beat / 16) % 4]; tone(pick(ch) * 2, 0.4, 'sine', 0.04, 0, w, musG); }
     nextBeat += 0.3; beat++;

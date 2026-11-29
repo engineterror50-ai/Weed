@@ -90,7 +90,7 @@ function say(c, text, prio = 1, dur) {
   c.sayEl.firstChild.textContent = text; c.sayEl.classList.remove('on'); void c.sayEl.offsetWidth; c.sayEl.classList.add('on');
   c.sayT = dur || clamp(1.8 + text.length * 0.055, 2.4, 5.5); c.talkCd = rnd(5, 9); return true;
 }
-function tags(c) { const t = []; if (c.u > 0.4) t.push('felice'); else if (c.u < -0.3) t.push('giu'); if (c.patMax && c.pat / c.patMax < 0.45) t.push('attesa'); const q = queue().length; if (q >= 5) t.push('pieno'); else if (q <= 1) t.push('vuoto'); return t; }
+function tags(c) { const t = []; if (c.state === 'chill') t.push('chill'); if (meteo.pioggia) t.push('pioggia'); if (notteF() > 0.7) t.push('notte'); if (c.u > 0.4) t.push('felice'); else if (c.u < -0.3) t.push('giu'); if (c.patMax && c.pat / c.patMax < 0.45) t.push('attesa'); const q = queue().length; if (q >= 5) t.push('pieno'); else if (q <= 1) t.push('vuoto'); return t; }
 function parla(c, k, prio, o, extra) { return say(c, fillT(gram(k, c, stileDi(c), tags(c).concat(extra || [])), c, o), prio); }
 
 /* ---------- momenti ---------- */
@@ -128,10 +128,10 @@ function menteTocco(c) { if (c.sayT > 0) return; parla(c, 'tocco', 2); if (c.reg
 let mindT = 4, conv = null;
 function mindTick(dt) {
   custs.forEach(c => { if (c.sayT > 0) { c.sayT -= dt; if (c.sayT <= 0 && c.sayEl) c.sayEl.classList.remove('on'); } c.talkCd -= dt; });
-  if (conv) { conv.t -= dt; if (conv.t <= 0) { const l = conv.lines.shift(); if (!l || conv.a.state !== 'q' || conv.b.state !== 'q') finisciConv(false); else { say(l[0], l[1], 2); conv.t = clamp(1.4 + l[1].length * 0.05, 2.2, 4.2); if (!conv.lines.length) finisciConv(true); } } return; }
+  if (conv) { conv.t -= dt; if (conv.t <= 0) { const l = conv.lines.shift(); if (!l || !['q', 'chill'].includes(conv.a.state) || !['q', 'chill'].includes(conv.b.state)) finisciConv(false); else { say(l[0], l[1], 2); conv.t = clamp(1.4 + l[1].length * 0.05, 2.2, 4.2); if (!conv.lines.length) finisciConv(true); } } return; }
   mindT -= dt; if (mindT > 0) return; mindT = rnd(3, 6.5);
-  const q = custs.filter(c => c.state === 'q' && c.talkCd <= 0 && !(c.sayT > 0)); if (!q.length) return;
-  if (Math.random() < 0.45) { const pairs = []; q.forEach(a => q.forEach(b => { if (a.idx + 1 === b.idx) pairs.push([b, a]); })); if (pairs.length) { const [a, b] = pick(pairs); if (Math.random() < 0.35 + pers(a).soc * 0.6) { iniziaConv(a, b); return; } } }
+  const q = custs.filter(c => (c.state === 'q' || c.state === 'chill') && c.talkCd <= 0 && !(c.sayT > 0)); if (!q.length) return;
+  if (Math.random() < 0.45) { const pairs = []; q.forEach(a => q.forEach(b => { if (a.state === 'q' && b.state === 'q' && a.idx + 1 === b.idx) pairs.push([b, a]); if (a.state === 'chill' && b.state === 'chill' && a.id < b.id) pairs.push([a, b], [a, b]); })); if (pairs.length) { const [a, b] = pick(pairs); if (Math.random() < 0.35 + pers(a).soc * 0.6) { iniziaConv(a, b); return; } } }
   const c = pick(q);
   if (c.idx === 0 && (S.stock[c.s] || 0) < c.g && Math.random() < 0.5) { say(c, fillT(scegli(GRAM.aspetto_raccolto, 'g:ar', c), c), 1); return; }
   parla(c, 'pensiero', 0);
