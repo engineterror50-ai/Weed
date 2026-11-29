@@ -24,7 +24,7 @@ function act(u,tap){if(!u)return;const key=u.k==='pot'?'p'+u.i:u.k==='cust'?u.c:
  if(u.k==='pot'){if(u.i>=S.open){if(tap&&u.i===S.open)buyPot();return}potAction(u.i,tap)}
  else if(u.k==='cust'){if(u.c.state==='q'&&u.c.idx<=2&&u.c.arr)serve(u.c,false);else if(tap&&(u.c.state==='q'||u.c.state==='in'||u.c.state==='sit'))menteTocco(u.c)}
  else if(u.k==='fuse'&&tap)fixFuse()
- else if(u.k==='lab'&&tap)openPanel('lab')
+ else if(u.k==='lab'&&tap)labApri()
  else if(u.k==='jar'&&tap)tapJar(u.j)
  else if(u.k==='prop'&&tap)u.p.tap(u.p)
  else if(u.k==='walker'&&tap)invita(u.w)}
@@ -98,9 +98,7 @@ function renderPanel(force){if(!panelOpen)return;
 }
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;tab=b.dataset.t;prestigeArm=resetArm=false;SFX.tap();renderPanel()});
 $('#pc').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
- if(a==='lp'){labSel[b.dataset.k]=b.dataset.s;SFX.tap();renderPanel(true);return}
- if(a==='labgo'){labStart();return}
- if(a==='labdel'){if(b.dataset.arm){labScarta(b.dataset.s);SFX.squash()}else{b.dataset.arm=1;b.textContent='SICURO?'}return}
+ if(a==='labopen'){labApri();return}
  if(a==='tab'){tab=b.dataset.t;renderPanel(true);return}
  if(a==='pot'&&S.open<12)buyPot();
  if(a==='up'){const u=UPS.find(x=>x.id===b.dataset.u);if(lv(u.id)<u.max&&spend(upCost(u))){S.up[u.id]++;SFX.up();buzz(20);upFx(u.id)}else SFX.err()}

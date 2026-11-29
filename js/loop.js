@@ -37,7 +37,7 @@ function stepPots(dt){
   // label
   if(st!==o.st){o.st=st;o.lbl.className='lbl '+st;o.ic.innerHTML=st==='th'?ICONS.drop:st==='bg'?ICONS.bug:st==='rd'?ICONS.star:st==='em'?ICONS.plus:'';o.lbl.style.display=(st==='lock'||st==='buy')?'none':'block';o.buy.style.display=st==='buy'?'block':'none'}
   const [x,y]=scr(o.root.position,st==='em'?1.2:2.9);
-  if(o.lbl.style.display!=='none'){o.lbl.style.transform=`translate3d(${x|0}px,${y|0}px,0)`;if(st==='gr'){o.lbl.style.setProperty('--p',(p.g*100|0)+'%');o.lbl.style.setProperty('--c',SM[p.s].c)}o.gl.textContent=st==='rd'?'+'+(SM[p.s].y*p.q*yieldMul()).toFixed(1).replace('.',',')+'g':''}
+  if(o.lbl.style.display!=='none'){o.lbl.style.transform=`translate3d(${x|0}px,${y|0}px,0)`;{const nm=st==='em'?'tocca e pianta':p.s&&SM[p.s]?SM[p.s].n.split(' ')[0]:'';if(o.sn.textContent!==nm){o.sn.textContent=nm;o.sn.style.setProperty('--sc',p.s&&SM[p.s]?SM[p.s].c:'#fff')}}if(st==='gr'){o.lbl.style.setProperty('--p',(p.g*100|0)+'%');o.lbl.style.setProperty('--c',SM[p.s].c)}o.gl.textContent=st==='rd'?'+'+(SM[p.s].y*p.q*yieldMul()).toFixed(1).replace('.',',')+'g':''}
   if(st==='buy'){const[bx,by]=scr(o.root.position,.6);o.buy.textContent='+ vaso €'+fmt(potCost());o.buy.style.transform=`translate3d(${bx-48|0}px,${by-14|0}px,0)`}
  });
 }

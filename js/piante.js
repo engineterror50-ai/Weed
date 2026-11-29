@@ -34,8 +34,8 @@ const P=POTPOS.map((pos,i)=>{
  const topC=mkCola(pick(TOPC),bm,1);topC.position.y=1.12;plant.add(topC);buds.push(topC);
  const bugs=[];for(let b=0;b<3;b++){const m=new THREE.Mesh(BUGG,bugM);m.visible=false;plant.add(m);bugs.push(m)}
  const hit=new THREE.Mesh(new THREE.BoxGeometry(1.9,3.2,1.9),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=1.5;hit.userData={k:'pot',i};root.add(hit);hits.push(hit);
- const lbl=document.createElement('div');lbl.className='lbl';lbl.innerHTML='<div class="ring"></div><div class="ic"></div><div class="g"></div>';document.body.appendChild(lbl);
+ const lbl=document.createElement('div');lbl.className='lbl';lbl.innerHTML='<div class="ring"></div><div class="ic"></div><div class="g"></div><div class="sn"></div>';document.body.appendChild(lbl);
  const buy=document.createElement('div');buy.className='buy';buy.style.display='none';document.body.appendChild(buy);
- return{root,pad,ring,ringM,body,pot,soil,plant,nodes,buds,bm,lm,bugs,hit,lbl,ic:lbl.querySelector('.ic'),gl:lbl.querySelector('.g'),buy,st:'',pulse:0,sway:R(0,6),leafC,vs:R(.92,1.1)};
+ return{root,pad,ring,ringM,body,pot,soil,plant,nodes,buds,bm,lm,bugs,hit,lbl,ic:lbl.querySelector('.ic'),gl:lbl.querySelector('.g'),sn:lbl.querySelector('.sn'),buy,st:'',pulse:0,sway:R(0,6),leafC,vs:R(.92,1.1)};
 });
 

@@ -40,7 +40,7 @@ function claim(i){const m=S.ms[i];if(!m||!m.done)return;S.ms.splice(i,1);const r
 let blackout=false;
 function water(i,by){const p=S.pots[i],o=P[i];p.w=1;o.pulse=1;o.rus=1;if(!by)toolFx('can',i);const top=o.root.position.clone().add(new THREE.Vector3(0,2.4,0));emit(top,['#4db8ff','#9fdcff'],14,1.4,-12,.9,1,-.5);SFX.water();buzz(8);S.tf.w=1}
 function squash(i,by){const p=S.pots[i],o=P[i];p.bug=false;o.pulse=1;o.rus=1.3;emit(o.root.position.clone().add(new THREE.Vector3(0,1.6,0)),['#ff2d2d','#5a1010','#8dff6a'],16,3,-9,.7);SFX.squash();buzz(20);prog('bugs',1);const[x,y]=scr(o.root.position,2.2);ft(x,y,'Via!','r s')}
-function plantSel(i,sid){const p=S.pots[i],s=SM[sid];if(!spend(s.seed)){const[x,y]=scr(P[i].root.position,2);ft(x,y,'Servono €'+s.seed,'r s');SFX.err();return false}p.s=s.id;p.g=0;p.q=1;p.bug=false;p.w=Math.max(p.w,.7);P[i].pulse=1;emit(P[i].root.position.clone().add(new THREE.Vector3(0,.9,0)),['#3b2618','#8dff6a'],10,2,-9,.6);SFX.plant();return true}
+function plantSel(i,sid){const p=S.pots[i],s=SM[sid];if(!spend(s.seed)){const[x,y]=scr(P[i].root.position,2);ft(x,y,'Servono €'+s.seed,'r s');SFX.err();return false}p.s=s.id;p.g=0;p.q=1;p.bug=false;p.w=Math.max(p.w,.7);P[i].pulse=1;P[i].rus=1;emit(P[i].root.position.clone().add(new THREE.Vector3(0,.9,0)),['#3b2618',s.c],10,2,-9,.6);SFX.plant();{const[x,y]=scr(P[i].root.position,1.4);ft(x-30,y,'🌱 '+s.n.split(' ')[0]+' −€'+s.seed,'g s')}return true}
 function harvest(i,byDrone){const p=S.pots[i],o=P[i],s=SM[p.s];let g=Math.round(s.y*p.q*yieldMul()*10)/10;const have=S.stock[s.id]||0,space=Math.max(0,cap()-have),got=Math.min(g,space);
  S.stock[s.id]=Math.round((have+got)*10)/10;o.pulse=1;o.rus=1;if(!byDrone)toolFx('sci',i);const pos=o.root.position.clone().add(new THREE.Vector3(0,1.8,0));
  emit(pos,[s.c,'#ffffff','#5dff9b'],20,3.5,-8,.9,1.1);fly(pos,jarPos(s).clone().add(new THREE.Vector3(0,.6,0)),s.c,Math.min(10,4+Math.round(g/2)));jarPulse(s);
@@ -50,7 +50,7 @@ function harvest(i,byDrone){const p=S.pots[i],o=P[i],s=SM[p.s];let g=Math.round(
  if(!plantSel(i,ns.id)&&ns!==s)plantSel(i,s.id);
 }
 function potAction(i,tap){if(i>=S.open)return;const p=S.pots[i];
- if(!p.s){if(tap)plantSel(i,S.sel);return}
+ if(!p.s){if(tap)apriSemi(i);else plantSel(i,S.sel);return}
  if(p.bug){squash(i);return}
  if(p.g>=1){harvest(i,false);return}
  if(p.w<.85)water(i);
