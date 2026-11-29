@@ -4,64 +4,55 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#140c24">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Erba Voglio · Grow Shop</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Erba Voglio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/stile.css">
 </head>
 <body>
-<div id="tl" class="hud">
-  <div id="money" class="pill"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#ffd84a"/><circle cx="16" cy="16" r="10.5" fill="none" stroke="#c98a00" stroke-width="2"/><path d="M19.5 11.5a5 5 0 100 9M10.5 15h7M10.5 18h7" stroke="#8a5d00" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><span class="v">0</span><span class="r"></span></div>
-  <div id="lvl" class="pill"><span class="b">LV 1</span><span class="xb"><i></i></span><span class="st"></span></div>
-  <div id="mis" class="pill" style="display:block"></div>
+<canvas id="c"></canvas>
+
+<div id="top">
+  <div id="money" class="pill"><span class="coin"></span><b>0</b></div>
+  <div id="lvl" class="pill"><b>LV 1</b><span class="xb"><i></i></span><em>★4,2</em></div>
+  <div class="sp"></div>
+  <button class="ib" id="bMis" data-open="mis" aria-label="Missioni">🎯<span class="bd"></span></button>
+  <button class="ib" data-open="cl" aria-label="Clienti">👥</button>
+  <button class="ib" data-open="opt" aria-label="Opzioni">⚙️</button>
 </div>
-<div id="tr" class="hud">
-  <button class="ib" id="bMus" aria-label="Musica"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
-  <button class="ib" id="bFs" aria-label="Schermo intero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-  <button class="ib main" id="bShop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Potenzia<span class="badge" id="bdg"></span></button>
+<div id="hint"></div>
+<div id="nav">
+  <button id="ripianto" aria-label="Varietà da ripiantare"><i></i><small>RIPIANTO</small><span></span></button>
+  <button class="tab" id="bSerra" data-room="serra">🌱 SERRA<span class="bd"></span></button>
+  <button class="tab" id="bNeg" data-room="negozio">🏪 NEGOZIO<span class="bd"></span></button>
+  <button class="tab gold" id="bVar" data-open="var">🌿 VARIETÀ</button>
+  <button class="tab pink" id="bUp" data-open="up">⬆ POTENZIA<span class="bd"></span></button>
 </div>
-<div id="combo" class="hud"><span class="t">COMBO x2</span><div class="cb"><i></i></div></div>
-<div id="ev" class="hud"><b></b><span></span></div>
-<div id="strains" class="hud"></div>
-<div id="hint" class="hud"></div>
-<div id="flash"><div><b></b><small></small></div></div>
-<div id="panel">
-  <div class="top"><div class="tabs" id="tabs"></div><button class="ib" id="bClose" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div id="pc"></div>
-</div>
-<div id="modal" class="ov"><div class="bx"><h3></h3><p></p><button class="btn gold" id="mOk">OK</button></div></div>
-<div id="start" class="ov"><div>
-  <svg class="lf" viewBox="-60 -70 120 120"><g fill="#5dff9b" stroke="#0b2616" stroke-width="2"><path id="lfp" d="M0 0C-6-20-6-40 0-62C6-40 6-20 0 0z"/><use href="#lfp" transform="rotate(-28)"/><use href="#lfp" transform="rotate(28)"/><use href="#lfp" transform="rotate(-58) scale(.8)"/><use href="#lfp" transform="rotate(58) scale(.8)"/><use href="#lfp" transform="rotate(-88) scale(.55)"/><use href="#lfp" transform="rotate(88) scale(.55)"/></g><path d="M0 0v40" stroke="#5dff9b" stroke-width="4"/></svg>
+<div id="semi"></div>
+<div id="panel"><div class="box"><div class="ph"><h3></h3><button class="ib" id="pX" aria-label="Chiudi">✕</button></div><div id="pc"></div></div></div>
+<div id="toast"></div>
+<div id="flash"><b></b><small></small></div>
+<div id="start"><div>
   <h1>ERBA<br><span>VOGLIO</span></h1>
-  <p>Coltiva. Raccogli. Vendi. Espandi il tuo grow shop.</p>
-  <div class="go" id="go">TOCCA PER GIOCARE</div>
-  <div id="load"></div>
-  <small>Simulatore manageriale di fantasia · nessuna sostanza reale</small>
+  <p>Coltiva in serra. Vendi in negozio. Conosci i tuoi clienti.</p>
+  <div id="scelta"></div>
+  <small>Gioco di fantasia · nessuna sostanza reale</small>
 </div></div>
-<div id="rot" class="ov"><div><svg viewBox="0 0 24 24" fill="none" stroke="#5dff9b" stroke-width="1.6"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><b>Ruota il telefono</b><span>Si gioca in orizzontale</span></div></div>
+<div id="rot"><div><b>Ruota il telefono</b><span>Si gioca in orizzontale</span></div></div>
 
 <script src="js/base.js"></script>
-<script src="js/scena.js"></script>
-<script src="js/piante.js"></script>
-<script src="js/persone.js"></script>
-<script src="js/strada.js"></script>
-<script src="js/chill.js"></script>
-<script src="js/gioco.js"></script>
+<script src="js/dati.js"></script>
+<script src="js/stato.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/sprite.js"></script>
 <script src="js/voci.js"></script>
 <script src="js/mente.js"></script>
-<script src="js/lab.js"></script>
-<script src="js/anima.js"></script>
-<script src="js/interfaccia.js"></script>
-<script src="js/semi.js"></script>
-<script src="js/loop.js"></script>
+<script src="js/serra.js"></script>
+<script src="js/negozio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>
