@@ -113,7 +113,7 @@ function menteServito(c, info) {
   memo(r, info.fast ? 'veloce' : info.wait > 0.7 ? 'lento' : 'servito', SM[c.s].n);
   if (r.v === 3) ft(c.x - 20, c.y - 50, c.name + ' è un habitué!', 'p');
   // richiesta per la prossima volta: sempre una varietà del tuo menu, quindi possibile
-  if (!c.req && r.v >= 2 && !r.req && S.regs.filter(x => x.req).length < 2 && Math.random() < 0.22) {
+  if (!c.req && !String(c.id).startsWith('st_') && r.v >= 2 && !r.req && S.regs.filter(x => x.req).length < 2 && Math.random() < 0.22) {
     const s = pick(menu()), g = ri(3, 5) + Math.floor(S.level / 3);
     r.req = { s: s.id, g, due: S.pt + rnd(60, 110) };
     setTimeout(() => say(c, fillT(scegli(GRAM.richiesta, 'g:rq', c).replace('{RG}', g).replace('{RV}', s.n), c), 2, 6), 2600);

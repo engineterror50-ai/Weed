@@ -1,6 +1,6 @@
 // La SERRA: vasi su due file, lampade, irrigazione, coccinelle. Annaffi, raccogli, schiacci i parassiti, pianti.
 'use strict';
-const SLOT_DX = 40, PERF_T = 4; // secondi del raccolto perfetto dopo la maturazione
+const SLOT_DX = 40, perfT = () => 4 + bonus('perf'); // secondi del raccolto perfetto dopo la maturazione
 let SL = []; // posizioni dei 10 vasi: {x, y (terriccio), row}
 function serraLayout() {
   const cx = Math.round(VW / 2), front = VH - 40, back = front - 30;
@@ -43,7 +43,7 @@ function pianta(i, sid) {
   ft(SL[i].x - 14, SL[i].y - 18, '🌱 ' + s.n.split(' ')[0] + ' −€' + s.seed, 'g'); return true;
 }
 function raccogli(i) {
-  const p = S.plants[i], s = SM[p.s], sl = SL[i], perf = p.rdy != null && S.pt - p.rdy < PERF_T, gr = Math.round(s.y * p.q * (perf ? 1.3 : 1) * 10) / 10, have = S.stock[s.id] || 0, got = Math.min(gr, Math.max(0, capNow() - have));
+  const p = S.plants[i], s = SM[p.s], sl = SL[i], perf = p.rdy != null && S.pt - p.rdy < perfT(), gr = Math.round(s.y * p.q * (perf ? 1.3 : 1) * 10) / 10, have = S.stock[s.id] || 0, got = Math.min(gr, Math.max(0, capNow() - have));
   // barattolo pieno: la pianta aspetta, niente raccolto sprecato
   if (got < 1) { if (S.pt - (S.fullT || -9) > 3) { S.fullT = S.pt; ft(sl.x - 30, sl.y - 50, 'Barattolo di ' + s.n.split(' ')[0] + ' pieno: vendi prima!', 'r'); SFX.err(); } return; }
   S.stock[s.id] = Math.round((have + got) * 10) / 10; S.harvested++;
@@ -110,7 +110,7 @@ function drawSerra(T) {
     if (i >= S.pots) return; const p = S.plants[i], sl = SL[i]; if (!p) return;
     const bob = Math.round(Math.sin(T * 6 + i) * 1.5), top = sl.y - 62;
     if (p.bug) drawIcon('bug', sl.x - 3, top + bob);
-    else if (p.g >= 1) { const pf = p.rdy != null && S.pt - p.rdy < PERF_T; if (pf) { const k = 1 - (S.pt - p.rdy) / PERF_T; g.globalCompositeOperation = 'lighter'; glow(sl.x, top + 3, 12, '255,216,74', 0.5 * k); g.globalCompositeOperation = 'source-over'; drawIcon('star', sl.x - 7, top - 4 + bob, 2); R_(sl.x - 9, top - 7, Math.round(18 * k), 2, '#ffd84a'); } else drawIcon('star', sl.x - 3, top + bob); }
+    else if (p.g >= 1) { const pf = p.rdy != null && S.pt - p.rdy < perfT(); if (pf) { const k = 1 - (S.pt - p.rdy) / perfT(); g.globalCompositeOperation = 'lighter'; glow(sl.x, top + 3, 12, '255,216,74', 0.5 * k); g.globalCompositeOperation = 'source-over'; drawIcon('star', sl.x - 7, top - 4 + bob, 2); R_(sl.x - 9, top - 7, Math.round(18 * k), 2, '#ffd84a'); } else drawIcon('star', sl.x - 3, top + bob); }
     else if (p.w < 0.3 && lv('irrigazione') < 3) drawIcon('drop', sl.x - 3, top + bob);
     else { R_(sl.x - 9, sl.y + 15, 18, 3, '#1b1420'); R_(sl.x - 8, sl.y + 16, Math.round(16 * p.g), 1, SM[p.s].c); }
   });

@@ -127,7 +127,8 @@ function drawPerson(x, y, L, o) {
   // braccia (oscillano camminando)
   const as = step === 1 ? 1 : step === 3 ? -1 : 0;
   g.fillStyle = L.jk || sd; F(-6, by + 1 + as, 2, 7); g.fillStyle = sk; F(-6, by + 8 + as, 2, 2);
-  if (o.hit) { g.fillStyle = L.jk || sh; F(4, by + 1, 2, 4); F(3, by - 2, 2, 3); g.fillStyle = sk; F(2, by - 4, 2, 2); }
+  if (o.roll) { g.fillStyle = L.jk || sh; F(4, by + 1, 2, 4); F(5, by + 4, 3, 2); g.fillStyle = sk; F(7, by + 5, 2, 2); F(3, by + 6, 2, 2); g.fillStyle = '#f2efe6'; F(4, by + 7, 5, 1); g.fillStyle = '#6fbf4a'; F(5, by + 7, 1, 1); F(7, by + 7, 1, 1); }
+  else if (o.hit) { g.fillStyle = L.jk || sh; F(4, by + 1, 2, 4); F(3, by - 2, 2, 3); g.fillStyle = sk; F(2, by - 4, 2, 2); }
   else { g.fillStyle = L.jk || sh; F(4, by + 1 - as, 2, 7); g.fillStyle = sk; F(4, by + 8 - as, 2, 2); }
   if (o.smoke) { if (o.hit) { g.fillStyle = '#f2efe6'; F(3, by - 6, 1, 2); g.fillStyle = o.ember || '#ff6a1f'; F(3, by - 7, 1, 1); } else { g.fillStyle = '#f2efe6'; F(6, by + 8, 2, 1); g.fillStyle = o.ember || '#ff6a1f'; F(8, by + 8, 1, 1); } }
   if (o.bag) { g.fillStyle = '#c8a27a'; F(4, by + 8 - as, 4, 5); g.fillStyle = '#a8825a'; F(4, by + 8 - as, 4, 1); g.fillStyle = o.bag; F(5, by + 10 - as, 2, 2); }
@@ -176,9 +177,10 @@ const ICON = {
   note: ['0001110', '0001010', '0001000', '0001000', '0111000', '1111000', '0110000'],
   plus: ['0001000', '0001000', '0001000', '1111111', '0001000', '0001000', '0001000'],
   zz: ['1111000', '0010000', '0100000', '1111000', '0001111', '0000010', '0000111'],
+  lol: ['0111110', '1000001', '1010101', '1000001', '1011101', '1000001', '0111110'],
   snack: ['0111110', '1010101', '0111110', '0100010', '0100010', '0100010', '0111110']
 };
-const ICOL = { snack: ['#ffd84a', '#ff4f6d'], drop: ['#4db8ff', '#bfe6ff'], star: ['#ffd84a', '#fff3b0'], bug: ['#ff3b3b', '#1b1420'], heart: ['#ff4f8b', '#ffb0c8'], angry: ['#ff3b3b', '#ff9a3c'], coin: ['#ffd84a', '#c98a00'], note: ['#ff4fd8', '#ffb0f0'], plus: ['#5dff9b', '#d0ffe0'], zz: ['#cfd8ff', '#cfd8ff'] };
+const ICOL = { lol: ['#ffd84a', '#ffd84a'], snack: ['#ffd84a', '#ff4f6d'], drop: ['#4db8ff', '#bfe6ff'], star: ['#ffd84a', '#fff3b0'], bug: ['#ff3b3b', '#1b1420'], heart: ['#ff4f8b', '#ffb0c8'], angry: ['#ff3b3b', '#ff9a3c'], coin: ['#ffd84a', '#c98a00'], note: ['#ff4fd8', '#ffb0f0'], plus: ['#5dff9b', '#d0ffe0'], zz: ['#cfd8ff', '#cfd8ff'] };
 function drawIcon(k, x, y, sc = 1) {
   const m = ICON[k], [c1] = ICOL[k]; if (!m) return;
   g.fillStyle = '#1b1420'; for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) if (m[j][i] === '1') { g.fillRect(x + i * sc - 1, y + j * sc, sc, sc); g.fillRect(x + i * sc + 1, y + j * sc, sc, sc); g.fillRect(x + i * sc, y + j * sc - 1, sc, sc); g.fillRect(x + i * sc, y + j * sc + 1, sc, sc); }

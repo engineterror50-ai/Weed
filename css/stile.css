@@ -99,3 +99,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 #combo b{display:block;font-size:22px;color:var(--p);text-shadow:3px 3px 0 #0a0614}#combo.hit b{animation:bump .25s}
 #combo span{display:block;width:100px;height:6px;background:#0a0614;margin:3px auto 0}#combo i{display:block;height:100%;background:var(--p)}
 @media (max-width:760px){#ora{display:none}}
+/* storie */
+#storia{position:fixed;inset:0;z-index:12;background:rgba(10,6,20,.55);display:none;align-items:flex-end;justify-content:center;padding:10px}
+#storia.on{display:flex}
+#storia .box{width:min(620px,96vw);background:var(--box);border:3px solid #0a0614;box-shadow:0 0 0 3px var(--y),0 8px 0 #0a0614;border-radius:6px;padding:10px 12px;margin-bottom:max(4px,env(safe-area-inset-bottom))}
+#storia .hd{display:flex;gap:10px;align-items:center}
+#storia canvas{width:64px;height:72px;image-rendering:pixelated;border:2px solid #0a0614;background:#2a1a44;flex:none}
+#storia .sn{display:block;font-size:20px;color:var(--y)}#storia .st{font-size:12px;opacity:.7}
+#storia .tx{min-height:44px;margin:8px 0;font-size:17px;line-height:1.3}
+#storia .bt{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#storia button{font:inherit;font-weight:700;background:var(--g);color:#0b2616;border:2px solid #0a0614;box-shadow:0 3px 0 #0a0614;border-radius:5px;padding:8px 14px;cursor:pointer}
+#storia button[data-d=ch]{background:var(--box2);color:#fff;box-shadow:0 0 0 2px var(--y),0 3px 0 #0a0614}

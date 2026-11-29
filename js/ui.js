@@ -33,7 +33,7 @@ function guida() {
   else if (!S.tut.s && queue().some(c => c.state === 'q') && S.room === 'serra' && S.harvested > 0) t = 'Ci sono clienti! Vai nel NEGOZIO qui sotto';
   else if (!S.tut.s && S.room === 'negozio' && queue().some(c => c.idx === 0 && c.state === 'q')) t = 'Tocca il cliente al bancone per vendergli quello che chiede';
   else if (S.tut.s && !S.tut.p && S.money >= 120 && S.level >= 2) t = 'Hai abbastanza soldi: apri POTENZIA';
-  else if (!S.tut.pf && S.level >= 2 && S.room === 'serra' && S.plants.some((p, i) => p && i < S.pots && p.rdy != null && S.pt - p.rdy < PERF_T)) t = 'Stella grande e dorata: raccogli SUBITO per il raccolto perfetto!';
+  else if (!S.tut.pf && S.level >= 2 && S.room === 'serra' && S.plants.some((p, i) => p && i < S.pots && p.rdy != null && S.pt - p.rdy < perfT())) t = 'Stella grande e dorata: raccogli SUBITO per il raccolto perfetto!';
   else if (!S.tut.sn && S.room === 'chill' && custs.some(c => c.room === 'chill' && c.snack > 0)) t = 'Tocca lo snack sopra un cliente per servirlo';
   const e = $('#hint'); if (e.dataset.t !== t) { e.dataset.t = t; e.textContent = t; e.classList.toggle('on', !!t); }
 }
@@ -104,7 +104,7 @@ document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click'
 document.querySelectorAll('#nav [data-room]').forEach(b => b.addEventListener('click', () => vaiA(b.dataset.room)));
 function clientiHTML() {
   const rs = S.regs.slice().sort((a, b) => b.aff - a.aff);
-  let h = '<p class="note">Chi serve bene torna. Ogni habitué ha un carattere, un umore e una memoria: si ricorda come l\'hai trattato e fa amicizia in fila.</p>';
+  let h = '<h5>Storie</h5>' + storieHTML() + '<p class="note">Chi serve bene torna. Ogni habitué ha un carattere, un umore e una memoria: si ricorda come l\'hai trattato e fa amicizia in fila.</p>';
   const rq = rs.filter(r => r.req); if (rq.length) h += '<h5>Richieste in sospeso</h5>' + rq.map(r => `<div class="card req"><div class="ic">⭐</div><div class="tx"><h4>${esc(r.n)}: ${r.req.g}g di ${esc(SM[r.req.s].n)}</h4><p>${S.pt < r.req.due ? 'torna tra ' + Math.ceil(r.req.due - S.pt) + 's' : 'sta arrivando'} · paga il doppio · in barattolo ${Math.floor(S.stock[r.req.s] || 0)}g</p></div></div>`).join('');
   if (!rs.length) return h + '<p class="note">Ancora nessun habitué: servi qualche cliente.</p>';
   return h + '<h5>Habitué</h5>' + rs.map(r => { const m = r.mem[r.mem.length - 1], fav = r.fav && SM[r.fav], fr = Object.entries(S.rel).filter(([k, R0]) => k.split('|').includes(r.id) && (R0.a >= 40 || R0.a <= -25)).map(([k, R0]) => { const o = S.regs.find(x => x.id === k.split('|').find(y => y !== r.id)); return o ? (R0.a < 0 ? '⚡' : '♥') + ' ' + esc(o.n) : ''; }).filter(Boolean);

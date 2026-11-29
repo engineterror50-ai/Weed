@@ -39,8 +39,12 @@ const scossa = a => (SHAKE = Math.max(SHAKE, a));
 /* ---------- fumo in pixel ---------- */
 const SMOKE = [];
 function sbuffo(x, y, n = 4, big = 1) { for (let i = 0; i < n; i++) SMOKE.push({ x: x + rnd(-1, 1), y: y + rnd(-1, 1), vx: rnd(-4, 4), vy: rnd(-9, -5), r: rnd(1, 2) * big, life: rnd(2, 3.2) * big, max: 3 * big }); }
-function stepSmoke(dt) { for (let i = SMOKE.length - 1; i >= 0; i--) { const p = SMOKE[i]; p.life -= dt; if (p.life <= 0) { SMOKE.splice(i, 1); continue; } p.x += p.vx * dt + Math.sin(T * 1.5 + i) * 0.08; p.y += p.vy * dt; p.vy *= 1 - dt * 0.3; p.r += dt * 1.6; } }
-function drawSmoke() { SMOKE.forEach(p => { g.globalAlpha = clamp(p.life / p.max, 0, 1) * 0.55; disc(p.x, p.y, Math.round(p.r), '#d8d0e8'); }); g.globalAlpha = 1; }
+function stepSmoke(dt) { stepRings(dt); for (let i = SMOKE.length - 1; i >= 0; i--) { const p = SMOKE[i]; p.life -= dt; if (p.life <= 0) { SMOKE.splice(i, 1); continue; } p.x += p.vx * dt + Math.sin(T * 1.5 + i) * 0.08; p.y += p.vy * dt; p.vy *= 1 - dt * 0.3; p.r += dt * 1.6; } }
+function drawSmoke() { SMOKE.forEach(p => { g.globalAlpha = clamp(p.life / p.max, 0, 1) * 0.55; disc(p.x, p.y, Math.round(p.r), '#d8d0e8'); }); g.globalAlpha = 1;
+  RINGS.forEach(r => { g.globalAlpha = clamp(r.life / 2, 0, 1) * 0.8; for (let a = 0; a < 6.28; a += 0.35) P_(r.x + Math.cos(a) * r.r, r.y + Math.sin(a) * r.r * 0.55, '#ece6f8'); }); g.globalAlpha = 1; }
+const RINGS = [];
+function anello(x, y, d) { RINGS.push({ x, y, vx: d * 9, r: 1.5, life: 2.4 }); }
+function stepRings(dt) { for (let i = RINGS.length - 1; i >= 0; i--) { const r = RINGS[i]; r.life -= dt; if (r.life <= 0) { RINGS.splice(i, 1); continue; } r.x += r.vx * dt; r.vx *= 1 - dt * 0.6; r.y -= 4 * dt; r.r += dt * 2.4; } }
 
 /* ---------- cime che volano verso il negozio ---------- */
 function cimeVolano(ax, ay, col, n) {

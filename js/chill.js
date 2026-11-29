@@ -22,9 +22,9 @@ function vaInChill(c) {
 }
 function entraChill(c) {
   c.room = 'chill'; c.state = 'chill_in'; c.x = VW + 6; c.y = CL.sy; c.angry = false; c.bag = 0; c.emote = '';
-  c.lt = rnd(35, 60) + (meteo.pioggia ? 15 : 0); c.smT = rnd(1, 3); c.hitT = 0; c.snT = rnd(6, 12); c.snack = 0; c.wisp = 0;
+  c.lt = rnd(40, 70) + (meteo.pioggia ? 15 : 0); c.snT = rnd(8, 14); c.snack = 0; c.wisp = 0; c.hasJ = Math.random() < 0.5; c.jn = 4; c.act = { k: 'idle', t: rnd(0.5, 1.5) };
 }
-function lasciaChill(c) { if (c.toChill) c.toChill.who = null; c.toChill = null; c.state = 'chill_out'; c.hitT = 0; c.snack = 0; if (Math.random() < 0.5) say(c, fillT(scegli(GRAM.chill_via, 'g:cv', c), c), 1); if (c.reg) c.reg.aff = clamp(c.reg.aff + 3, -50, 100); S.rating = Math.min(5, S.rating + 0.02); }
+function lasciaChill(c) { if (c.toChill) c.toChill.who = null; c.toChill = null; c.state = 'chill_out'; c.act = { k: 'idle', t: 0 }; if (bongUser === c) bongUser = null; c.snack = 0; if (Math.random() < 0.5) say(c, fillT(scegli(GRAM.chill_via, 'g:cv', c), c), 1); if (c.reg) c.reg.aff = clamp(c.reg.aff + 3, -50, 100); S.rating = Math.min(5, S.rating + 0.02); }
 function stepChill(dt) {
   custs.slice().forEach(c => {
     if (c.room !== 'chill') return; const s = c.toChill;
@@ -34,18 +34,16 @@ function stepChill(dt) {
       if (c.state === 'chill_out' && c.x > VW + 10) { rimuovi(c); return; }
       if (c.state === 'chill_in' && Math.abs(d) < 0.6) { c.state = 'chill'; c.dir = s.dir; c.step = 0; if (Math.random() < 0.6) say(c, fillT(scegli(GRAM.chill_siede, 'g:cs', c), c), 1); }
     } else if (c.state === 'chill') {
-      c.lt -= dt; c.smT -= dt; c.snT -= dt; c.blinkT -= dt; if (c.blinkT < -0.12) c.blinkT = rnd(2, 5);
-      // tiro: braccio alla bocca, brace accesa, poi la nuvola
-      if (c.hitT > 0) { const was = c.hitT; c.hitT -= dt; if (was > 0.4 && c.hitT <= 0.4) sbuffo(c.x + c.dir * 4, c.y - 26, 5, 1.1); }
-      else if (c.smT <= 0) { c.smT = rnd(4, 7.5); c.hitT = 1.3; }
-      c.wisp -= dt; if (c.wisp <= 0) { c.wisp = rnd(0.6, 1.1); sbuffo(c.x + c.dir * (c.hitT > 0 ? 3 : 9), c.y - (c.hitT > 0 ? 25 : 14), 1, 0.4); }
+      c.lt -= dt; c.snT -= dt; c.blinkT -= dt; if (c.blinkT < -0.12) c.blinkT = rnd(2, 5);
+      azioneChill(c, dt);
+      c.wisp -= dt; if (c.wisp <= 0 && c.hasJ && c.act.k !== 'rolla') { c.wisp = rnd(0.6, 1.1); const hit = c.act.k === 'tiro' && c.act.t > 0.5; sbuffo(c.x + c.dir * (hit ? 3 : 9), c.y - (hit ? 25 : 14), 1, 0.4); }
       // snack: se non lo servi entro un po', ci rinuncia
       if (c.snack > 0) { c.snack -= dt; if (c.snack <= 0) { c.u = clamp(c.u - 0.1, -1, 1); c.snT = rnd(10, 16); } }
       else if (c.snT <= 0) { c.snack = 9; if (Math.random() < 0.4) say(c, fillT(scegli(GRAM.snack, 'g:sn', c), c), 1); }
       if (c.lt <= 0) lasciaChill(c);
     }
   });
-  stepCat(dt);
+  stepCat(dt); stepPasses(dt);
 }
 function serviSnack(c) {
   if (!(c.snack > 0)) return false; c.snack = 0; c.snT = rnd(10, 16);
@@ -65,8 +63,8 @@ function chillAct(h) {
   if (h.k === 'snack') serviSnack(h.c);
   else if (h.k === 'cust') { if (!serviSnack(h.c)) menteTocco(h.c); }
   else if (h.k === 'cat') coccola();
-  else if (h.k === 'bong') { SFX.bong(); burst(CL.table, CL.sy - 12, ['#bff3ff', '#ffffff'], 8, 6, -30, 0.7, 10); const c = custs.find(c => c.room === 'chill' && c.state === 'chill' && !(c.hitT > 0)); if (c) { c.hitT = 1.6; c.smT = 6; setTimeout(() => sbuffo(c.x + c.dir * 4, c.y - 26, 9, 1.5), 900); } }
-  else if (h.k === 'disco') { S.disco = ((S.disco || 0) + 1) % DISCHI.length; toast('🎶 ' + DISCHI[S.disco].n); SFX.tap(); }
+  else if (h.k === 'bong') { SFX.bong(); const c = custs.filter(c => c.room === 'chill' && c.state === 'chill' && c.act.k !== 'bong').sort((a, b) => Math.abs(a.x - CL.table) - Math.abs(b.x - CL.table))[0]; if (c && !bongUser) iniziaAzione(c, 'bong'); else burst(CL.table, CL.sy - 12, ['#bff3ff', '#ffffff'], 8, 6, -30, 0.7, 10); }
+  else if (h.k === 'disco') { S.disco = ((S.disco || 0) + 1) % (bonus('disco') ? 4 : 3); toast('🎶 ' + DISCHI[S.disco].n); SFX.tap(); }
 }
 
 /* ---------- il gatto ---------- */
@@ -112,17 +110,53 @@ function drawChill(T) {
   const tx = CL.table; R_(tx - 12, sy - 6, 24, 3, PAL.wood3); R_(tx - 10, sy - 3, 2, 6, PAL.wood2); R_(tx + 8, sy - 3, 2, 6, PAL.wood2);
   R_(tx - 3, sy - 12, 6, 6, 'rgba(120,255,200,.45)'); R_(tx - 1, sy - 22, 3, 10, 'rgba(120,255,200,.55)'); R_(tx - 3, sy - 9, 6, 3, 'rgba(90,200,255,.6)'); P_(tx + 3, sy - 11, '#cfd6e0'); P_(tx + 4, sy - 12, '#cfd6e0');
   R_(tx + 5, sy - 8, 4, 2, '#2a2a33'); P_(tx + 6, sy - 9, '#ff6a1f');
+  if (bongUser) { const k = 1 - bongUser.act.t / 2.6; g.fillStyle = `rgba(230,225,245,${0.2 + 0.6 * k})`; g.fillRect(tx - 1, sy - 22, 3, Math.round(10 * k)); for (let i = 0; i < 3; i++) P_(tx - 2 + Math.floor(rnd(0, 5)), sy - 9 - Math.floor(rnd(0, 3)), '#ffffff'); }
   // gatto e clienti
   const catDraw = () => drawCat(cat.x, cat.y, cat.st === 'walk' ? 'walk' : cat.st, T, cat.d, cat.pet > 0);
   if (cat.st === 'sleep' && cat.seat) { } else catDraw();
   custs.filter(c => c.room === 'chill').sort((a, b) => a.y - b.y).forEach(c => {
     const seduto = c.state === 'chill';
-    drawPerson(c.x, seduto ? c.y - 3 : c.y, c.look, { dir: c.dir || -1, step: seduto ? 0 : c.step, sit: seduto, smoke: seduto, hit: c.hitT > 0.4, ember: c.hitT > 0.5 && c.hitT < 1.2 ? '#ffd04a' : '#ff6a1f', blink: c.blinkT < 0, talk: c.sayT > 0 && Math.sin(T * 14) > 0, mood: c.u, emote: c.emote });
+    const A = seduto ? c.act : { k: '' }, tiro = A.k === 'tiro' && A.t > 0.5, ox = A.k === 'ride' ? (Math.floor(T * 22) % 2 ? 1 : -1) : A.k === 'bong' ? c.dir * 3 : A.k === 'dorme' ? -c.dir : 0, oy = A.k === 'dondola' ? Math.round(Math.sin(T * 8)) : A.k === 'bong' ? 1 : 0;
+    drawPerson(c.x + ox, (seduto ? c.y - 3 : c.y) + oy, c.look, { dir: c.dir || -1, step: seduto ? 0 : c.step, sit: seduto, smoke: seduto && c.hasJ && A.k !== 'rolla', roll: A.k === 'rolla', hit: tiro, ember: tiro && A.t < 1.3 ? '#ffd04a' : '#ff6a1f', blink: c.blinkT < 0 || A.k === 'dorme' || (A.k === 'ride' && Math.sin(T * 6) > 0), talk: c.sayT > 0 && Math.sin(T * 14) > 0, mood: c.u, emote: c.emote });
     if (seduto && c.snack > 0) drawIcon('snack', c.x - 3, c.y - 42 + Math.round(Math.sin(T * 6) * 1.5));
+    else if (seduto && A.k === 'dorme' && Math.sin(T * 2) > 0) drawIcon('zz', c.x + 2, c.y - 40);
+    else if (seduto && A.k === 'ride') drawIcon('lol', c.x - 3, c.y - 42 + Math.round(Math.sin(T * 12)));
     if (c.sayEl && c.sayT > 0) { const [x, y] = toCss(c.x, c.y - 34); c.sxy = [x, y]; }
   });
+  PASSES.forEach(p => { const k = p.t, x = lerp(p.a.x, p.b.x, k), y = lerp(p.a.y, p.b.y, k) - 22 - Math.sin(k * Math.PI) * 8; R_(x - 1, y, 3, 1, '#f2efe6'); P_(x + 2, y, '#ff6a1f'); });
   if (cat.st === 'sleep' && cat.seat) { catDraw(); if (Math.sin(T * 2) > 0.3) drawIcon('zz', cat.x + 4, cat.y - 14); }
   // la stanza si riempie un po' di fumo
   const sm = custs.filter(c => c.room === 'chill' && c.state === 'chill').length; if (sm) { g.fillStyle = `rgba(210,200,230,${Math.min(0.12, sm * 0.025)})`; g.fillRect(0, 0, VW, fy); }
 }
-const DISCHI = [{ n: 'Lo-fi della casa', c: 0 }, { n: 'Reggae lento', c: 1 }, { n: 'Jazz di mezzanotte', c: 2 }];
+const DISCHI = [{ n: 'Lo-fi della casa', c: 0 }, { n: 'Reggae lento', c: 1 }, { n: 'Jazz di mezzanotte', c: 2 }, { n: 'Notte Viola · DJ Loop', c: 3 }];
+
+/* ---------- cosa fa chi è seduto ---------- */
+let bongUser = null; const PASSES = [];
+const vicino = c => custs.filter(o => o !== c && o.room === 'chill' && o.state === 'chill' && Math.abs(o.x - c.x) < 34).sort((a, b) => Math.abs(a.x - c.x) - Math.abs(b.x - c.x))[0];
+function iniziaAzione(c, k) {
+  const D = { idle: rnd(1.5, 3), tiro: 1.8, rolla: 3.6, passa: 1, bong: 2.6, ride: 2.2, dondola: rnd(3, 5), dorme: rnd(6, 10) };
+  c.act = { k, t: D[k] };
+  if (k === 'bong') { bongUser = c; SFX.bong(); }
+  if (k === 'ride') { ft(c.x - 8, c.y - 44, pick(['AHAHAH', 'AHAH!', 'IHIHI', 'MUAHAH']), 'p'); if (Math.random() < 0.3) { const o = vicino(c); if (o && o.act.k !== 'dorme') setTimeout(() => { if (o.state === 'chill') iniziaAzione(o, 'ride'); }, 400); } }
+  if (k === 'passa') { const o = vicino(c); if (!o || o.hasJ) { c.act = { k: 'idle', t: 1 }; return; } c.act.to = o; PASSES.push({ a: { x: c.x, y: c.y }, b: { x: o.x, y: o.y }, t: 0, from: c, to: o }); }
+  if (k === 'rolla' && Math.random() < 0.25) say(c, pick(['Ora ne rollo una come si deve.', 'Guarda che arte.', '*lecca la cartina*']), 1);
+}
+function azioneChill(c, dt) {
+  const A = c.act; A.t -= dt;
+  if (A.k === 'tiro' && A.t + dt > 0.5 && A.t <= 0.5) {
+    const ring = Math.random() < ((c.tr || []).some(t => ['filosofo', 'ironico', 'artista'].includes(t)) ? 0.5 : 0.2);
+    if (ring) { anello(c.x + c.dir * 5, c.y - 26, c.dir); setTimeout(() => anello(c.x + c.dir * 5, c.y - 26, c.dir), 350); } else sbuffo(c.x + c.dir * 4, c.y - 26, 5, 1.1);
+    if (--c.jn <= 0) { c.hasJ = false; c.jn = 0; }
+  }
+  if (A.k === 'bong' && A.t <= 0) { bongUser = null; sbuffo(c.x + c.dir * 4, c.y - 26, 10, 1.6); if (Math.random() < 0.35) say(c, pick(['*tossisce* ...wow.', 'Che bolle!', 'Ok... mi siedo meglio.']), 1); }
+  if (A.k === 'rolla' && A.t <= 0) { c.hasJ = true; c.jn = 4; }
+  if (A.k === 'passa' && A.t <= 0) { const o = A.to; if (o && o.state === 'chill') { o.hasJ = true; o.jn = Math.max(2, c.jn); c.hasJ = false; if (o.act.k === 'idle' || o.act.k === 'dondola') iniziaAzione(o, 'tiro'); if (c.reg && o.reg) { const k = relK(c.id, o.id), R0 = S.rel[k] || (S.rel[k] = { a: 0, n: 0 }); R0.a = clamp(R0.a + 3, -60, 100); } } }
+  if (A.t > 0) return;
+  // la prossima cosa da fare, secondo il carattere e la situazione
+  const p = pers(c), o = vicino(c), nearT = Math.abs(c.x - CL.table) < 42, w = [];
+  if (c.hasJ) { w.push(['tiro', 45], ['passa', o && !o.hasJ ? 18 : 0]); } else w.push(['rolla', 35]);
+  w.push(['bong', nearT && !bongUser ? 12 : 0], ['ride', 6 + 10 * p.ene], ['dondola', 10], ['idle', 14], ['dorme', c.lt < 25 ? 4 + 8 * p.cal : 0]);
+  let tot = w.reduce((a, b) => a + b[1], 0), r = Math.random() * tot; for (const [k, v] of w) { r -= v; if (r <= 0) { iniziaAzione(c, k); return; } }
+  iniziaAzione(c, 'idle');
+}
+function stepPasses(dt) { for (let i = PASSES.length - 1; i >= 0; i--) { const p = PASSES[i]; p.t += dt; if (p.t >= 1) PASSES.splice(i, 1); } }

@@ -11,22 +11,24 @@ const queue = () => custs.filter(c => c.state === 'in' || c.state === 'q');
 function spotX(k) { return NL.spotX + k * 19; }
 
 function nuovoCliente() {
-  const reg = scegliHabitue(), id = reg || nuovaIdentita();
+  const sp = storiaPronta(), story = sp && Math.random() < 0.5 ? sp : null;
+  const reg = story ? S.regs.find(r => r.id === 'st_' + story.id) || null : scegliHabitue(), id = story ? { id: 'st_' + story.id, n: story.n, f: story.f, tr: story.tr, int: ['musica'], look: story.look } : reg || nuovaIdentita();
   const mn = menu(), stocked = mn.filter(s => (S.stock[s.id] || 0) >= 1);
   let s = reg && reg.req && S.pt >= reg.req.due && SM[reg.req.s] ? SM[reg.req.s] : null;
   const req = s ? reg.req : null;
   if (!s) { const fav = reg && reg.fav && mn.find(x => x.id === reg.fav); s = fav && Math.random() < 0.6 ? fav : stocked.length && Math.random() < 0.8 ? pick(stocked) : pick(mn); }
   let gr = req ? req.g : ri(1, 2 + Math.floor(S.level / 3)); gr = Math.min(gr, Math.max(1, Math.floor(capNow() * 0.6)));
-  const c = { id: id.id, name: id.n, f: id.f, tr: id.tr, int: id.int, look: id.look, reg: reg || null, req, s: s.id, g: gr,
+  const c = { story: story ? story.id : null, id: id.id, name: id.n, f: id.f, tr: id.tr, int: id.int, look: id.look, reg: reg || null, req, s: s.id, g: gr,
     x: VW + 6, y: NL.footY, tx: 0, state: 'in', idx: 9, step: 0, stT: 0, blinkT: rnd(1, 4), talkCd: rnd(1, 4), u: reg ? (reg.u || 0) * 0.6 : rnd(-0.2, 0.4), ud: reg ? (reg.ud = reg.ud || []) : [], said: 0 };
-  const pp = pers(c); c.patMax = (30 + 10 * lv('arredo')) * (0.75 + 0.5 * pp.cal) * (req ? 1.6 : 1); c.pat = c.patMax;
+  const pp = pers(c); c.patMax = (30 + 10 * lv('arredo')) * (0.75 + 0.5 * pp.cal) * (req ? 1.6 : 1) * (story ? 2 : 1); c.pat = c.patMax;
   c.el = document.createElement('div'); c.el.className = 'bub'; document.body.appendChild(c.el); renderBub(c);
   custs.push(c); return c;
 }
-function renderBub(c) { const s = SM[c.s]; c.el.innerHTML = `<div>${c.req ? '⭐ ' : ''}<i style="background:${s.c}"></i><b>${c.g}g</b> ${esc(s.n.split(' ')[0])}${c.reg && c.reg.v >= 1 ? `<small>${esc(c.name)}</small>` : ''}<u><s></s></u></div>`; c.bar = c.el.querySelector('s'); }
+function renderBub(c) { const s = SM[c.s]; c.el.innerHTML = `<div>${c.story ? '📖 ' : ''}${c.req ? '⭐ ' : ''}<i style="background:${s.c}"></i><b>${c.g}g</b> ${esc(s.n.split(' ')[0])}${c.reg && c.reg.v >= 1 ? `<small>${esc(c.name)}</small>` : ''}<u><s></s></u></div>`; c.bar = c.el.querySelector('s'); }
 function rimuovi(c) { c.el.remove(); if (c.sayEl) c.sayEl.remove(); custs.splice(custs.indexOf(c), 1); }
 function vaVia(c, arrabbiato) {
   c.state = 'out'; c.el.style.display = 'none'; c.angry = arrabbiato;
+  if (arrabbiato && c.story) stDi(c.story).t = S.pt - 45;
   if (arrabbiato) { S.rating = Math.max(1, S.rating - 0.25); SFX.angry(); c.emote = 'angry'; c.emT = 2; menteVia(c); }
 }
 function vendi(c, auto) {
@@ -35,7 +37,7 @@ function vendi(c, auto) {
   if ((S.stock[s.id] || 0) < c.g) { if (!auto) { SFX.err(); ft(c.x - 18, c.y - 40, 'Non hai abbastanza ' + s.n.split(' ')[0] + '!', 'r'); hintMancano(s); menteNonBasta(c); } return false; }
   S.stock[s.id] = Math.round((S.stock[s.id] - c.g) * 10) / 10;
   const wait = 1 - c.pat / c.patMax, fast = wait < 0.4;
-  const pay = Math.round(c.g * s.p * (c.req ? 2 : 1) * comboVendita(fast)); let tip = 0;
+  const pay = Math.round(c.g * s.p * (c.req ? 2 : 1) * comboVendita(fast) * (1 + bonus('price'))); let tip = 0;
   if (Math.random() < 0.15 + 0.08 * lv('arredo') + (c.tr.includes('generoso') ? 0.3 : 0) + (c.reg ? clamp(c.reg.aff, 0, 100) / 300 : 0) + (fast ? 0.15 : 0)) tip = Math.max(1, Math.round(pay * rnd(0.1, 0.3)));
   earn(pay + tip); const [cx, cy] = toCss(c.x, c.y - 30); coinsFrom(cx, cy, Math.min(8, 2 + Math.round(Math.log2(pay + 1))));
   ft(c.x - 10, c.y - 44, '+€' + fmt(pay + tip), 'y'); if (tip) setTimeout(() => ft(c.x - 4, c.y - 36, 'mancia', 'p'), 200);
@@ -44,13 +46,14 @@ function vendi(c, auto) {
   prog('servi', 1); prog('vendi', c.g, s.id); if (fast) prog('veloce', 1); if (c.reg && c.reg.v >= 1) prog('habitue', 1);
   c.bag = s.c; c.emote = fast || c.req ? 'heart' : ''; c.emT = 1.5; S.tut.s = 1;
   vaVia(c, false); vaInChill(c); menteServito(c, { wait, tip, s, fast });
+  if (c.story) { const id = c.story; setTimeout(() => apriStoria(id, c), 900); }
   return true;
 }
 function hintMancano(s) { const growing = S.plants.some((p, i) => p && i < S.pots && p.s === s.id); toast(growing ? `${s.n} sta crescendo in serra: raccoglila e torna qui` : `Pianta ${s.n} in serra per averla`); }
 
 function stepNegozio(dt) {
   // arrivi: più clienti con l'insegna e l'arredo, meno se la fila è lunga
-  spawnT -= dt * (1 + 0.2 * lv('insegna') + 0.1 * lv('arredo')) * (0.7 + S.rating / 10) * flussoOra() * (meteo.pioggia ? 0.75 : 1);
+  spawnT -= dt * (1 + 0.2 * lv('insegna') + 0.1 * lv('arredo')) * (0.7 + S.rating / 10) * flussoOra() * (1 + bonus('flow')) * (meteo.pioggia ? 0.75 : 1);
   if (spawnT <= 0) { spawnT = rnd(5, 9) / (1 + S.level * 0.05); if (queue().length < 6) nuovoCliente(); }
   const q = queue(); q.forEach((c, k) => (c.idx = k));
   custs.slice().forEach(c => {
