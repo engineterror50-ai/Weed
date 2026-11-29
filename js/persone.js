@@ -49,7 +49,10 @@ function person(type,o={}){
  if(type==='turista'){cyl(.44,.44,.04,M(0xf2e2b0),0,2,0,body);cyl(.25,.27,.22,M(0xf2e2b0),0,2.1,0,body);box(.22,.15,.1,M(0x222),0,1.22,.3,body)}
  if(type==='infl'){const ph=box(.13,.24,.03,B(0xffffff),.28,1.75,.38,body,false);ph.rotation.y=-.4}
  if(o.apron){box(.5,.6,.05,M(0x1fbf72),0,1.02,.3,body,false)}
- return{g,legs,arms,h:(L.sc||1)}}
+ // la testa diventa un gruppo con perno sul collo: può girarsi, annuire, sbattere le palpebre
+ const head=new THREE.Group();head.position.y=1.45;body.add(head);const eyes=[];
+ body.children.slice().forEach(ch=>{if(ch===head||legs.includes(ch)||arms.includes(ch)||ch===bd)return;if(ch.position.y>1.44){ch.position.y-=1.45;head.add(ch);if(ch.geometry===EYEG)eyes.push(ch)}});
+ return{g,legs,arms,h:(L.sc||1),head,eyes,body,phase:R(0,9)}}
 const COUNTER=[[3.2,-.7],[5.5,-.7],[7.8,-.7]],WAIT=[[8.7,1.5],[7.3,2.3],[5.8,2.8],[4.3,3.2]],ENTRY=[9.4,3.4],EXIT=[12.5,3.4];
 const custs=[];
 let friendNext=null;
@@ -81,7 +84,7 @@ function spawnCust(force){
  custs.push(c);return c;
 }
 function removeCust(c){scene.remove(c.pm.g);c.el.remove();if(c.sayEl)c.sayEl.remove();const h=hits.indexOf(c.hit);if(h>=0)hits.splice(h,1);custs.splice(custs.indexOf(c),1)}
-function leave(c,angry){c.state='out';c.wp=outPath();c.el.style.display='none';
+function leave(c,angry){c.state='out';c.angry=angry;c.wp=outPath();c.el.style.display='none';
  if(angry){S.rating=Math.max(1,S.rating-(c.reg?.4:.3));SFX.angry();menteVia(c)}}
 
 // commesso

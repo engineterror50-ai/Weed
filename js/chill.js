@@ -63,7 +63,9 @@ function stepLounger(c,dt){
  if(c.bongT>0){c.bongT-=dt;lean=.45;armT=-.9;if(Math.random()<dt*14)emit(BIGB.getWorldPosition(_v3).add(_v4.set(0,.2,0)),['#bff3ff','#ffffff'],1,.25,3,.5,.45,1);
   if(c.bongT<=0){bongBusy=null;puff(mouthPos(c,_v3),8,1.5,0xe9e4f7,_v4.set(Math.sin(g.rotation.y),.2,Math.cos(g.rotation.y)));if(Math.random()<.35)say(c,fillT(scegli(GRAM.bong,'g:bong',c),c),1)}}
  else if(c.hitT>0){const was=c.hitT;c.hitT-=dt;armT=c.hitT>.55?-2.25:-.35;c.ember.material.color.setHex(c.hitT>.6&&c.hitT<1.3?0xffd04a:0xff5a1f);
-  if(was>.45&&c.hitT<=.45)puff(mouthPos(c,_v3),4,1,0xe2dcf2,_v4.set(Math.sin(g.rotation.y),.1,Math.cos(g.rotation.y)))}
+  if(was>.45&&c.hitT<=.45){const s=SM[c.s]||ST[0],col=new THREE.Color(0xe2dcf2).lerp(new THREE.Color(s.c),.18).getHex();_v4.set(Math.sin(g.rotation.y),.1,Math.cos(g.rotation.y));
+   if(Math.random()<.25+(c.tr.includes('filosofo')||c.tr.includes('ironico')?.3:0)){ringPuff(mouthPos(c,_v3),_v4);setTimeout(()=>ringPuff(mouthPos(c,_v3),_v4),350);if(Math.random()<.3)say(c,'*soffia due anelli perfetti*',1)}
+   else puff(mouthPos(c,_v3),4,1,col,_v4)}}
  else if(c.smk<=0){c.smk=R(2.8,5.5);
   if(s.bb&&!bongBusy&&Math.random()<.28){bongBusy=c;c.bongT=2.4;SFX.bong()}else{c.hitT=1.6;SFX.lighter()}}
  c.pm.arms[1].rotation.x+=(armT-c.pm.arms[1].rotation.x)*Math.min(1,dt*7);body.rotation.x+=(lean-body.rotation.x)*Math.min(1,dt*5);

@@ -33,10 +33,10 @@ const UPS=[
  {id:'mkt',n:'Marketing',max:8,base:400,k:2,ic:'mega',d:l=>`VIP +${2*l}% · ordini +${10*l}%`},
  {id:'cash',n:'Commesso',max:6,base:600,k:2.4,ic:'user',d:l=>l?`Vende da solo ogni ${cashInt(l).toFixed(1)}s`:'Assumi chi vende al bancone'},
  {id:'drone',n:'Drone giardiniere',max:6,base:900,k:2.4,ic:'drone',d:l=>l?`Cura le piante ogni ${droneInt(l).toFixed(1)}s`:'Annaffia, raccoglie e scaccia i parassiti'}
-  ,{id:'lab',n:'Laboratorio incroci',max:4,base:2500,k:2.6,ic:'lab',d:l=>l?`Incroci in ${labDur(l)}s · ${3+l*2} varietà create`:'Incrocia due varietà e creane di nuove'}
+  ,{id:'lab',n:'Laboratorio incroci',max:4,base:2500,k:2.6,ic:'lab',d:l=>l?`Incroci in ${labDur(l)}s · fino a ${Math.min(7,3+l)} varietà create`:'Incrocia due varietà e creane di nuove'}
 ];
 const labDur=l=>Math.round(150/(1+.5*(l-1)));
-const labMax=()=>3+lv('lab')*2;
+const labMax=()=>Math.min(7,3+lv('lab'));
 const cashInt=l=>Math.max(1.1,6/(1+.45*(l-1)));
 const droneInt=l=>Math.max(.3,2.4-.35*l);
 const ICONS={
@@ -108,6 +108,7 @@ const SFX={
  level(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,.35,'square',.1,0,sfxG,AC&&AC.currentTime+i*.09))},
  tap(){tone(660,.05,'sine',.1)},
  angry(){tone(220,.3,'sawtooth',.08,.6)},
+ purr(){if(!AC)return;for(let i=0;i<6;i++)noise(.16,.18,120,'lowpass',sfxG,AC.currentTime+i*.2)},
  lighter(){if(!AC)return;noise(.04,.25,5000,'highpass');noise(.5,.05,700,'bandpass',sfxG,AC.currentTime+.25)},
  bong(){if(!AC)return;for(let i=0;i<14;i++)tone(R(160,330),.07,'sine',.07,1.7,sfxG,AC.currentTime+.1+i*.11)},
  zap(){noise(.4,.5,3000,'highpass');tone(80,.4,'sawtooth',.15,3)}
