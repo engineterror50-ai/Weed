@@ -5,7 +5,7 @@ function fresh() {
   return {
     money: 40, level: 1, xp: 0, rating: 4.2, pots: 3, sel: 'kush', unl: ['kush'], stock: { kush: 6 },
     up: {}, plants: Array.from({ length: 10 }, (_, i) => (i < 3 ? { s: 'kush', g: [0.7, 0.4, 0.1][i], w: 0.8, bug: 0, q: 1 } : null)),
-    ms: [], msDone: 0, served: 0, harvested: 0, total: 0, regs: [], rel: {}, vu: {}, tut: {}, room: 'serra', music: true, t: Date.now(), pt: 0
+    st: {}, ms: [], msDone: 0, served: 0, harvested: 0, total: 0, regs: [], rel: {}, vu: {}, tut: {}, room: 'serra', music: true, t: Date.now(), pt: 0
   };
 }
 // la partita salvata: quella di questa versione, oppure (se non c'è) quella della versione 3D precedente da importare
@@ -43,7 +43,7 @@ const lv = id => S.up[id] || 0;
 const unlockedStrain = s => S.unl.includes(s.id);
 const upVisibile = u => S.level >= u.lv;
 const upCost = u => Math.round(u.base * Math.pow(u.k, lv(u.id)));
-const growMul = () => 1 + 0.25 * lv('lampade');
+const growMul = () => (1 + 0.25 * lv('lampade')) * (1 + bonus('grow'));
 const thirst = () => (lv('irrigazione') >= 3 ? 0 : 0.05 / [1, 1.6, 2.5][lv('irrigazione')]);
 const capNow = () => cap(lv('barattoli'));
 const nextPotLv = () => POT_LV[S.pots] || 99;
