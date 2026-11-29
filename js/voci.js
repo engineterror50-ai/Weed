@@ -170,3 +170,15 @@ const RICHIESTE=[
 GRAM.ordine_richiesta=['Eccomi! Hai {T} che ti avevo chiesto?','Sono tornat{o}! Allora, {T}?','Ciao! Mi hai tenuto da parte {T}?'];
 GRAM['servito@gusto']=['Sa di {A}, proprio come piace a me!','Questo è esattamente il mio genere.','Mi conosci meglio di quanto pensassi!','Profumo di {A}... perfetto.'];
 GRAM['servito@nogusto']=['Mh, io di solito preferisco qualcosa che sappia di {A}.','Buono, ma la prossima volta cerco qualcosa {E}.','Va bene, anche se io vado matt{o} per il profumo di {A}.'];
+
+GRAM.gatto=['Che gatto carino!','Ciao micio! Come ti chiami?','Il gatto mi ha scelto, è un onore.','Mi si è strusciato addosso, oggi è una bella giornata.','Gin! Ciao Gin!'];
+GRAM.gatto_coccole=['Le fusa di quel gatto valgono il viaggio.','Anche io voglio le coccole!','Quel gatto è il vero capo qui.'];
+GRAM.annusa=['Che profumo arriva da quel barattolo!','Mmm, si sente fin qui!','Apri ancora, che profumo!'];
+GRAM.invitato=['Oh, perché no! Entro un attimo.','Mi hai convinto, vediamo che avete.','Passavo per caso... ma ok!','Mi stavi chiamando? Arrivo!'];
+// cosa dicono gli oggetti quando li tocchi
+const PROP_TXT={
+ bong:['Bong in vetro soffiato a mano','Soffiato da un artista... dice lui','Il pezzo forte della collezione','Vetro borosilicato, indistruttibile (quasi)'],
+ pipa:['Pipa in vetro colorato','Fatta a mano, una per una','Piccola ma testarda'],
+ grinder:['Grinder in alluminio, quattro pezzi','Gira che è una meraviglia','Il migliore amico di chi rolla'],
+ cartine:['Cartine king size','Sottilissime, quasi trasparenti','Un classico che non passa mai']
+};

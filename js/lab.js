@@ -20,13 +20,13 @@ function labStart(){const a=SM[labSel.a],b=SM[labSel.b];if(!a||!b||a===b||S.lab|
  S.lab={a:a.id,b:b.id,t:0,dur:labDur(lv('lab'))};SFX.up();labSel={a:null,b:null};renderPanel(true)}
 function labTick(dt){if(!S.lab)return;S.lab.t+=dt;
  if(S.lab.t>=S.lab.dur){const a=SM[S.lab.a]||ST[0],b=SM[S.lab.b]||ST[1],d=incrocia(a,b);S.lab=null;
-  S.bred.push(d);regStrain(Object.assign({},d));S.unl.push(d.id);S.stock[d.id]=0;
+  S.bred.push(d);regStrain(Object.assign({},d));S.unl.push(d.id);S.stock[d.id]=0;syncLabJars(true);
   flash('NUOVA VARIETÀ',d.n+' · '+EF_IC[d.ef]+' '+EFN[d.ef]+(d.mut?' · mutazione!':''));SFX.level();buzz([30,40,30]);
   emit(LAB.position.clone().add(new THREE.Vector3(0,1.3,0)),[d.c,'#ffffff','#5dff9b'],40,4,-6,1.4,1.2);strSig='';renderPanel(true)}}
 function labScarta(id){const i=S.bred.findIndex(d=>d.id===id);if(i<0)return;S.bred.splice(i,1);
  const s=SM[id];ST.splice(ST.indexOf(s),1);ST.forEach((x,k)=>x.i=k);delete SM[id];S.unl=S.unl.filter(x=>x!==id);delete S.stock[id];
  if(S.sel===id)S.sel='kush';S.pots.forEach(p=>{if(p.s===id){p.s=null;p.g=0}});custs.forEach(c=>{if(c.s===id)c.s=S.unl[0]});
- (S.regs||[]).forEach(r=>{if(r.fav===id)r.fav=null;if(r.fv)delete r.fv[id];if(r.req&&r.req.s===id)r.req=null});strSig='';renderPanel(true)}
+ (S.regs||[]).forEach(r=>{if(r.fav===id)r.fav=null;if(r.fv)delete r.fv[id];if(r.req&&r.req.s===id)r.req=null});syncLabJars(false);strSig='';renderPanel(true)}
 const pipsI=n=>'●'.repeat(n)+'○'.repeat(5-n);
 function strainInfo(s){return`${EF_IC[s.ef]} ${EFN[s.ef]} · ${s.ar.map(a=>AR_IC[a]+' '+ARN[a]).join(' · ')} · <span class="ints">${pipsI(s.in)}</span>`}
 function labHTML(){

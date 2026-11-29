@@ -15,12 +15,19 @@ function pickAt(x,y,swipe){
   if(d<bd){bd=d;best=c.hit.userData}});
  {const d=pt(scr(fuse.position,0),.8);if(d<bd){bd=d;best=fuseHit.userData}}
  if(LAB.visible){const d=pt(scr(LAB.position,1.1),.7);if(d<bd){bd=d;best={k:'lab'}}}
+ if(!swipe){ // oggetti del mondo: pesano un po' meno di piante e clienti
+  allJars().forEach(j=>{const d=pt(scr(j.g.position,.45*j.sc),1.2);if(d<bd){bd=d;best={k:'jar',j}}});
+  PROPS.forEach(p=>{if(p.on&&!p.on())return;const d=pt(scr(p.obj.getWorldPosition(_pv),p.y),1.2/p.r);if(d<bd){bd=d;best={k:'prop',p}}});
+  walkers.forEach(k=>{const d=seg(scr(k.pm.g.position,.2),scr(k.pm.g.position,1.8));if(d*1.1<bd){bd=d*1.1;best={k:'walker',w:k}}})}
  return best}
 function act(u,tap){if(!u)return;const key=u.k==='pot'?'p'+u.i:u.k==='cust'?u.c:u.k;if(gest.has(key))return;gest.add(key);
  if(u.k==='pot'){if(u.i>=S.open){if(tap&&u.i===S.open)buyPot();return}potAction(u.i,tap)}
  else if(u.k==='cust'){if(u.c.state==='q'&&u.c.idx<=2&&u.c.arr)serve(u.c,false);else if(tap&&(u.c.state==='q'||u.c.state==='in'||u.c.state==='sit'))menteTocco(u.c)}
  else if(u.k==='fuse'&&tap)fixFuse()
- else if(u.k==='lab'&&tap)openPanel('lab')}
+ else if(u.k==='lab'&&tap)openPanel('lab')
+ else if(u.k==='jar'&&tap)tapJar(u.j)
+ else if(u.k==='prop'&&tap)u.p.tap(u.p)
+ else if(u.k==='walker'&&tap)invita(u.w)}
 const cv=renderer.domElement;
 const PTS=new Map();let pinch=null;
 function pinchState(){const a=[...PTS.values()];return{d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}}
