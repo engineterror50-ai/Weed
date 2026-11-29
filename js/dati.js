@@ -19,6 +19,7 @@ const UPS = [
   { id: 'insegna', n: 'Insegna al neon', lv: 3, max: 3, base: 250, k: 2.4, d: l => `+${20 * l}% clienti`, room: 'negozio' },
   { id: 'arredo', n: 'Arredamento', lv: 4, max: 4, base: 500, k: 2.2, d: l => `Clienti più pazienti (+${15 * l}%) e mance più ricche`, room: 'negozio' },
   { id: 'coccinelle', n: 'Coccinelle', lv: 5, max: 2, base: 900, k: 2.5, d: l => `Parassiti ${l >= 2 ? 'quasi spariti' : 'dimezzati'}`, room: 'serra' },
+  { id: 'chill', n: 'Chill Zone', lv: 5, max: 3, base: 1200, k: 2.6, d: l => `${[0, 2, 4, 6][l]} posti: i clienti si siedono, fumano e chiedono snack`, room: 'chill' },
   { id: 'commesso', n: 'Commesso', lv: 6, max: 3, base: 1500, k: 2.4, d: l => `Vende da solo ogni ${cashInt(l).toFixed(1)}s`, room: 'negozio' }
 ];
 const UM = {}; UPS.forEach(u => (UM[u.id] = u));

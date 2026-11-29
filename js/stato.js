@@ -63,7 +63,7 @@ function addXP(n) {
     S.xp -= xpNeed(S.level); S.level++;
     const sb = sbloccaLivello(S.level);
     annuncia('LIVELLO ' + S.level, sb.length ? 'Sbloccato: ' + sb.join(' · ') : 'Nuove missioni in arrivo');
-    SFX.level(); vibra([30, 40, 30]);
+    SFX.level(); vibra([30, 40, 30]); scossa(0.8); renderNav();
     if (S.level === 2) { while (S.ms.length < 3) S.ms.push(nuovaMissione()); }
   }
 }
@@ -76,12 +76,16 @@ const MT = {
   guadagna: m => `Guadagna €${fmt(m.need)}`,
   veloce: m => `Servi ${m.need} clienti al volo`,
   parassiti: m => `Schiaccia ${m.need} parassiti`,
-  habitue: m => `Servi ${m.need} habitué`
+  habitue: m => `Servi ${m.need} habitué`,
+  perfetto: m => `Fai ${m.need} raccolti perfetti`,
+  snack: m => `Servi ${m.need} snack in Chill Zone`
 };
 function nuovaMissione() {
   const L = S.level, tipi = ['raccogli', 'servi', 'guadagna', 'vendi'];
   if (L >= 3) tipi.push('veloce', 'habitue');
   if (L >= PEST_LV && S.tut.bug) tipi.push('parassiti');
+  if (L >= 3) tipi.push('perfetto');
+  if (lv('chill')) tipi.push('snack');
   const attivi = S.ms.map(m => m.t), av = tipi.filter(t => !attivi.includes(t));
   const t = pick(av.length ? av : tipi), k = 1 + L * 0.35;
   const m = { t, have: 0, done: false };
@@ -92,6 +96,8 @@ function nuovaMissione() {
   if (t === 'veloce') m.need = 3 + Math.floor(L / 2);
   if (t === 'parassiti') m.need = 3 + Math.floor(L / 3);
   if (t === 'habitue') m.need = 2 + Math.floor(L / 3);
+  if (t === 'perfetto') m.need = 2 + Math.floor(L / 3);
+  if (t === 'snack') m.need = 3 + Math.floor(L / 3);
   m.rew = Math.round(40 * Math.pow(1.45, L - 1) * (t === 'guadagna' ? 0.7 : 1));
   m.xp = Math.round(3 + L * 1.5);
   return m;

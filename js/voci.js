@@ -100,6 +100,13 @@ const GRAM = {
   apri_rivale: ['Oh. {X}.', 'Ancora tu, {X}?'],
   risp_rivale: ['Già. Purtroppo.', 'Non cominciare.']
 };
+GRAM['pensiero@chill'] = ['Questo pouf mi sta abbracciando.', 'Si sta da dio qui, non mi alzo più.', '*soffia un anello di fumo* Visto? Perfetto.', 'Ma il gatto ci sta giudicando?', 'Che pace...', 'Dieci minuti e torno operativ{o}. Forse.', 'Questa musica ormai è dentro di me.', 'Il fumo fa le forme... quello è un drago.', 'Ho appena capito il senso della vita. Già dimenticato.'];
+GRAM['pensiero@pioggia'] = ['Fuori diluvia, qui dentro si sta da dio.', 'Ho le scarpe fradicie, ma ne valeva la pena.', 'Con questa pioggia non esco più.'];
+GRAM['pensiero@notte'] = ["A quest'ora il mondo è più gentile.", 'Gente della notte, la mia gente.'];
+GRAM.chill_siede = ['Mi siedo un attimo, che si sta bene.', 'Dieci minuti di chill, me li merito.', 'Ah, finalmente seduto.', 'Questo posto è la mia seconda casa.'];
+GRAM.chill_via = ['Vado a casa a fissare il soffitto.', 'Grazie di tutto, ci vediamo!', 'Torno a casa leggero leggero.', 'Che chill. Alla prossima!'];
+GRAM.snack = ['Mi porti delle patatine?', 'Ho una fame pazzesca...', 'Una bibita fresca?', 'Avete i biscotti?'];
+GRAM.gatto = ['Che gatto carino!', 'Gin! Ciao Gin!', 'Quel gatto è il vero capo qui.', 'Anche io voglio le coccole!'];
 const TEMI = {
   musica: { d: ['Che musica ascolti ultimamente?'], r: ['Solo vinili, ormai.', 'Lo-fi tutto il giorno.', 'Rap italiano, a palla.'] },
   serie: { d: ['Stai guardando qualche serie?'], r: ['Una al giorno, è un problema.', 'Mi hanno spoilerato tutto, che rabbia.'] },

@@ -35,7 +35,7 @@ function vendi(c, auto) {
   if ((S.stock[s.id] || 0) < c.g) { if (!auto) { SFX.err(); ft(c.x - 18, c.y - 40, 'Non hai abbastanza ' + s.n.split(' ')[0] + '!', 'r'); hintMancano(s); menteNonBasta(c); } return false; }
   S.stock[s.id] = Math.round((S.stock[s.id] - c.g) * 10) / 10;
   const wait = 1 - c.pat / c.patMax, fast = wait < 0.4;
-  const pay = c.g * s.p * (c.req ? 2 : 1); let tip = 0;
+  const pay = Math.round(c.g * s.p * (c.req ? 2 : 1) * comboVendita(fast)); let tip = 0;
   if (Math.random() < 0.15 + 0.08 * lv('arredo') + (c.tr.includes('generoso') ? 0.3 : 0) + (c.reg ? clamp(c.reg.aff, 0, 100) / 300 : 0) + (fast ? 0.15 : 0)) tip = Math.max(1, Math.round(pay * rnd(0.1, 0.3)));
   earn(pay + tip); const [cx, cy] = toCss(c.x, c.y - 30); coinsFrom(cx, cy, Math.min(8, 2 + Math.round(Math.log2(pay + 1))));
   ft(c.x - 10, c.y - 44, '+€' + fmt(pay + tip), 'y'); if (tip) setTimeout(() => ft(c.x - 4, c.y - 36, 'mancia', 'p'), 200);
@@ -43,21 +43,22 @@ function vendi(c, auto) {
   addXP(Math.ceil(c.g / 2) + (c.req ? 4 : 0)); S.served++; S.rating = Math.min(5, S.rating + (5 - S.rating) * 0.04 * (fast ? 1.5 : 1));
   prog('servi', 1); prog('vendi', c.g, s.id); if (fast) prog('veloce', 1); if (c.reg && c.reg.v >= 1) prog('habitue', 1);
   c.bag = s.c; c.emote = fast || c.req ? 'heart' : ''; c.emT = 1.5; S.tut.s = 1;
-  vaVia(c, false); menteServito(c, { wait, tip, s, fast });
+  vaVia(c, false); vaInChill(c); menteServito(c, { wait, tip, s, fast });
   return true;
 }
 function hintMancano(s) { const growing = S.plants.some((p, i) => p && i < S.pots && p.s === s.id); toast(growing ? `${s.n} sta crescendo in serra: raccoglila e torna qui` : `Pianta ${s.n} in serra per averla`); }
 
 function stepNegozio(dt) {
   // arrivi: più clienti con l'insegna e l'arredo, meno se la fila è lunga
-  spawnT -= dt * (1 + 0.2 * lv('insegna') + 0.1 * lv('arredo')) * (0.7 + S.rating / 10);
+  spawnT -= dt * (1 + 0.2 * lv('insegna') + 0.1 * lv('arredo')) * (0.7 + S.rating / 10) * flussoOra() * (meteo.pioggia ? 0.75 : 1);
   if (spawnT <= 0) { spawnT = rnd(5, 9) / (1 + S.level * 0.05); if (queue().length < 6) nuovoCliente(); }
   const q = queue(); q.forEach((c, k) => (c.idx = k));
   custs.slice().forEach(c => {
+    if (c.room === 'chill') return;
     let tx = c.state === 'out' ? VW + 12 : spotX(c.idx); const d = tx - c.x, sp = (c.state === 'out' ? 34 : 28) * (c.angry ? 1.4 : 1);
     const moving = Math.abs(d) > 0.6; if (moving) { c.x += Math.sign(d) * Math.min(Math.abs(d), sp * dt); c.dir = Math.sign(d); c.stT += dt; c.step = Math.floor(c.stT * 8) % 4; } else { c.step = 0; c.dir = -1; }
     if (c.state === 'in' && !moving) { c.state = 'q'; menteArrivo(c); }
-    if (c.state === 'out' && c.x > VW + 8) { rimuovi(c); return; }
+    if (c.state === 'out' && c.x > VW + 8) { if (c.toChill) entraChill(c); else rimuovi(c); return; }
     c.blinkT -= dt; if (c.blinkT < -0.12) c.blinkT = rnd(2, 5);
     c.emT = (c.emT || 0) - dt; if (c.emT <= 0) c.emote = '';
     if (c.state === 'q' || c.state === 'in') {
@@ -76,7 +77,7 @@ function stepNegozio(dt) {
 }
 let clerkAnim = 0, jarPulse = null;
 function negozioHit(ax, ay) {
-  for (const c of custs) { if (c.state === 'out') continue; if (ax > c.x - 7 && ax < c.x + 7 && ay > c.y - 34 && ay < c.y + 2) return c; }
+  for (const c of custs) { if (c.state === 'out' || c.room === 'chill') continue; if (ax > c.x - 7 && ax < c.x + 7 && ay > c.y - 34 && ay < c.y + 2) return c; }
   return null;
 }
 
@@ -106,10 +107,9 @@ function drawNegozio(T) {
   if (lv('arredo') >= 2) { const px = cx1 + 20; R_(px, fy - 56, 24, 32, '#f6efe0'); R_(px + 2, fy - 54, 20, 20, '#2e7d4a'); fanLeaf(px + 12, fy - 36, 0, 9, '#5dff9b', '#2e7d4a', 7); ptext('CHILL', px + 3, fy - 31, '#ff4fd8'); }
   // vetrina sulla strada di notte
   const wx = NL.winX, wy = Math.max(26, fy - 66), ww = 62, wh = Math.min(46, fy - 28 - wy);
-  R_(wx - 2, wy - 2, ww + 4, wh + 4, '#5a3a2a'); R_(wx, wy, ww, wh, '#0d1030');
-  for (let i = 0; i < 12; i++) { const r = seeded(i + 7); P_(wx + r() * ww, wy + r() * 18, `rgba(255,255,255,${0.4 + 0.4 * Math.sin(T * 2 + i)})`); }
-  R_(wx, wy + 26, ww, wh - 26, '#1a1838'); for (let k = 0; k < 4; k++) { const bx = wx + 4 + k * 15; R_(bx, wy + 14 + (k % 2) * 6, 11, 30, '#232048'); if ((k + Math.floor(T / 3)) % 3) R_(bx + 3, wy + 20 + (k % 2) * 6, 2, 2, '#ffd84a'); }
-  R_(wx, wy + wh - 6, ww, 6, '#3a3550');
+  R_(wx - 2, wy - 2, ww + 4, wh + 4, '#5a3a2a'); cielo(wx, wy, ww, wh, T);
+  for (let k = 0; k < 4; k++) { const bx = wx + 4 + k * 15; R_(bx, wy + 14 + (k % 2) * 6, 11, 30, mixc('#4a5a8a', '#232048', notteF())); if (notteF() > 0.5 && (k + Math.floor(T / 3)) % 3) R_(bx + 3, wy + 20 + (k % 2) * 6, 2, 2, '#ffd84a'); }
+  R_(wx, wy + wh - 6, ww, 6, meteo.pioggia ? '#2a3050' : '#3a3550');
   STREET.t -= 1 / 60; if (STREET.t <= 0) { STREET.t = rnd(3, 8); STREET.walkers.push({ x: wx - 8, v: rnd(10, 18), L: makeLook(Math.random() < 0.5), st: 0 }); }
   g.save(); g.beginPath(); g.rect(wx, wy, ww, wh); g.clip();
   STREET.walkers.forEach(w => { w.x += w.v / 60; w.st += w.v / 60 / 3; drawPerson(w.x, wy + wh - 2, w.L, { dir: 1, step: Math.floor(w.st * 4) % 4 }); });
@@ -138,7 +138,7 @@ function drawNegozio(T) {
   R_(cx1 - 30, fy - 6, 14, 8, '#2a2a36'); R_(cx1 - 29, fy - 5, 12, 3, clerkAnim > 0 || (jarPulse && jarPulse.t > 0.3) ? PAL.y : PAL.c); R_(cx1 - 31, fy + 1, 16, 2, '#1a1a24');
   R_(cx0 + 40, fy - 1, 14, 3, '#3a3a48'); R_(cx0 + 42, fy - 3, 10, 2, '#9aa0b0'); R_(cx0 + 41, fy, 5, 1, '#5dff9b');
   // clienti (dal fondo della fila verso il bancone)
-  custs.slice().sort((a, b) => b.x - a.x).forEach(c => {
+  custs.filter(c => c.room !== 'chill').sort((a, b) => b.x - a.x).forEach(c => {
     drawPerson(c.x, c.y, c.look, { dir: c.dir || -1, step: c.step, blink: c.blinkT < 0, talk: c.sayT > 0 && Math.sin(T * 14) > 0, bag: c.state === 'out' ? c.bag : 0, mood: c.u, emote: c.emote });
     if (c.state === 'q' && c.idx > 0 && !c.emote) { const s = SM[c.s], yy = c.y - 34 + Math.round(Math.sin(T * 3 + c.x) * 1); R_(c.x - 3, yy - 1, 7, 7, '#0a0614'); R_(c.x - 2, yy, 5, 5, s.c); if (c.req) P_(c.x, yy + 2, '#fff'); }
     if (c.sayEl && c.sayT > 0) { const [x, y] = toCss(c.x, c.y - (c.state === 'q' && c.el.style.display !== 'none' ? 46 : 34)); c.sxy = [x, y]; }

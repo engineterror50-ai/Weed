@@ -2,16 +2,18 @@
 'use strict';
 let started = false;
 /* ---------- stanze ---------- */
-function vaiA(room) { if (S.room === room) return; S.room = room; SFX.tap(); chiudiSemi(); renderNav(); }
+function vaiA(room) { if (room === 'chill' && !chillAperta()) { if (S.level >= 5) { toast('Apri la Chill Zone da POTENZIA'); apriPanel('up'); } else toast('La Chill Zone si apre al livello 5'); SFX.err(); return; } if (S.room === room) return; S.room = room; SFX.tap(); chiudiSemi(); renderNav(); }
 function renderNav() {
   document.querySelectorAll('#nav [data-room]').forEach(b => b.classList.toggle('on', b.dataset.room === S.room));
+  $('#bChill').classList.toggle('lock', !chillAperta()); $('#bChill .lk').textContent = chillAperta() ? '' : S.level >= 5 ? ' 🔓' : ' LV5';
   $('#ripianto').style.display = S.room === 'serra' ? 'flex' : 'none';
 }
 /* ---------- HUD ---------- */
 let shown = S.money;
 function hud(dt) {
   shown += (S.money - shown) * Math.min(1, dt * 10); if (Math.abs(S.money - shown) < 1) shown = S.money;
-  $('#money b').textContent = fmt(shown);
+  $('#money b').textContent = fmt(shown); const fz = fase(); $('#ora').textContent = (meteo.pioggia ? '🌧️' : FASE_IC[fz]) + ' ' + fz;
+  const inChill = custs.filter(c => c.room === 'chill' && c.snack > 0).length; badge('#bChill', S.room !== 'chill' ? inChill : 0);
   $('#lvl b').textContent = 'LV ' + S.level; $('#lvl i').style.width = (S.xp / xpNeed(S.level)) * 100 + '%'; $('#lvl em').textContent = '★' + S.rating.toFixed(1).replace('.', ',');
   const pronte = S.plants.filter((p, i) => p && i < S.pots && (p.g >= 1 || p.bug || (p.w < 0.3 && lv('irrigazione') < 3))).length, inFila = queue().filter(c => c.state === 'q').length;
   badge('#bSerra', S.room !== 'serra' ? pronte : 0); badge('#bNeg', S.room !== 'negozio' ? inFila : 0);
@@ -31,6 +33,8 @@ function guida() {
   else if (!S.tut.s && queue().some(c => c.state === 'q') && S.room === 'serra' && S.harvested > 0) t = 'Ci sono clienti! Vai nel NEGOZIO qui sotto';
   else if (!S.tut.s && S.room === 'negozio' && queue().some(c => c.idx === 0 && c.state === 'q')) t = 'Tocca il cliente al bancone per vendergli quello che chiede';
   else if (S.tut.s && !S.tut.p && S.money >= 120 && S.level >= 2) t = 'Hai abbastanza soldi: apri POTENZIA';
+  else if (!S.tut.pf && S.level >= 2 && S.room === 'serra' && S.plants.some((p, i) => p && i < S.pots && p.rdy != null && S.pt - p.rdy < PERF_T)) t = 'Stella grande e dorata: raccogli SUBITO per il raccolto perfetto!';
+  else if (!S.tut.sn && S.room === 'chill' && custs.some(c => c.room === 'chill' && c.snack > 0)) t = 'Tocca lo snack sopra un cliente per servirlo';
   const e = $('#hint'); if (e.dataset.t !== t) { e.dataset.t = t; e.textContent = t; e.classList.toggle('on', !!t); }
 }
 
@@ -61,7 +65,7 @@ function renderPanel() {
     t = 'POTENZIA';
     const vaso = S.pots < 10 ? `<div class="card"><div class="ic">🪴</div><div class="tx"><h4>Nuovo vaso <small>${S.pots}/10</small></h4><p>Una pianta in più in serra</p></div>${S.level >= nextPotLv() ? `<button class="btn ${S.money >= potCost(S.pots) ? '' : 'no'}" data-a="vaso">€${fmt(potCost(S.pots))}</button>` : `<button class="btn lock">LV ${nextPotLv()}</button>`}</div>` : '';
     h += vaso + UPS.map(u => { const l = lv(u.id), mx = l >= u.max, c = upCost(u), vis = upVisibile(u);
-      return `<div class="card ${vis ? '' : 'locked'}"><div class="ic">${{ lampade: '💡', barattoli: '🫙', irrigazione: '💧', insegna: '✨', arredo: '🛋️', coccinelle: '🐞', commesso: '🧑‍🌾' }[u.id]}</div><div class="tx"><h4>${u.n} <small>${'■'.repeat(l)}${'□'.repeat(u.max - l)}</small></h4><p>${vis ? (mx ? u.d(l) : u.d(l + 1)) : 'Si sblocca al livello ' + u.lv}</p></div>${!vis ? `<button class="btn lock">LV ${u.lv}</button>` : mx ? '<button class="btn lock">MAX</button>' : `<button class="btn ${S.money >= c ? '' : 'no'}" data-a="up" data-u="${u.id}">€${fmt(c)}</button>`}</div>`; }).join('');
+      return `<div class="card ${vis ? '' : 'locked'}"><div class="ic">${{ lampade: '💡', barattoli: '🫙', irrigazione: '💧', insegna: '✨', arredo: '🪴', coccinelle: '🐞', commesso: '🧑‍🌾', chill: '🛋️' }[u.id]}</div><div class="tx"><h4>${u.n} <small>${'■'.repeat(l)}${'□'.repeat(u.max - l)}</small></h4><p>${vis ? (mx ? u.d(l) : u.d(l + 1)) : 'Si sblocca al livello ' + u.lv}</p></div>${!vis ? `<button class="btn lock">LV ${u.lv}</button>` : mx ? '<button class="btn lock">MAX</button>' : `<button class="btn ${S.money >= c ? '' : 'no'}" data-a="up" data-u="${u.id}">€${fmt(c)}</button>`}</div>`; }).join('');
   }
   if (panel === 'var') {
     t = 'VARIETÀ';
@@ -86,7 +90,7 @@ let resetArm = false;
 $('#pc').addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
   if (a === 'vaso') { compraVaso(); }
-  if (a === 'up') { const u = UM[b.dataset.u]; if (lv(u.id) < u.max && spend(upCost(u))) { S.up[u.id] = lv(u.id) + 1; SFX.up(); vibra(20); toast(u.n + ' livello ' + lv(u.id) + ' · guarda in ' + (u.room === 'serra' ? 'serra' : 'negozio') + '!'); } else SFX.err(); }
+  if (a === 'up') { const u = UM[b.dataset.u]; if (lv(u.id) < u.max && spend(upCost(u))) { S.up[u.id] = lv(u.id) + 1; SFX.up(); vibra(20); if (u.id === 'chill' && lv('chill') === 1) { annuncia('CHILL ZONE APERTA', 'I clienti ora si fermano a fumare e chiedono snack'); chiudiPanel(); vaiA('chill'); } else toast(u.n + ' livello ' + lv(u.id) + ' · guarda in ' + ({ serra: 'serra', negozio: 'negozio', chill: 'Chill Zone' })[u.room] + '!'); renderNav(); } else SFX.err(); }
   if (a === 'unl') { const s = SM[b.dataset.s]; if (S.level >= s.lv && spend(s.cost)) { S.unl.push(s.id); S.sel = s.id; S.stock[s.id] = S.stock[s.id] || 0; SFX.level(); annuncia(s.n.toUpperCase(), 'Sbloccata! La pianti al prossimo raccolto o in un vaso vuoto'); } else SFX.err(); }
   if (a === 'sel') { S.sel = b.dataset.s; SFX.tap(); }
   if (a === 'claim') riscatta(+b.dataset.i);
@@ -112,10 +116,11 @@ let down = false, gest = new Set();
 function actAt(cx, cy, tap) {
   const [ax, ay] = toArt(cx, cy);
   if (S.room === 'serra') { const i = serraHit(ax, ay); if (i < 0 || gest.has(i)) return; gest.add(i); serraAct(i, tap); }
+  else if (S.room === 'chill') { const h = chillHit(ax, ay); if (!h) return; const k = h.c || h.k; if (gest.has(k)) return; gest.add(k); if (tap || h.k === 'snack') chillAct(h); }
   else { const c = negozioHit(ax, ay); if (!c || gest.has(c)) return; gest.add(c); if (!tap) return; if (c.idx === 0 && c.state === 'q') vendi(c, false); else menteTocco(c); }
 }
 cv.addEventListener('pointerdown', e => { if (!started) return; down = true; gest = new Set(); actAt(e.clientX, e.clientY, true); try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
-cv.addEventListener('pointermove', e => { if (down && S.room === 'serra') actAt(e.clientX, e.clientY, false); });
+cv.addEventListener('pointermove', e => { if (down && S.room !== 'negozio') actAt(e.clientX, e.clientY, false); });
 addEventListener('pointerup', () => (down = false)); addEventListener('pointercancel', () => (down = false));
 // anche toccando il fumetto del cliente si vende
 document.addEventListener('click', e => { const b = e.target.closest('.bub'); if (!b) return; const c = custs.find(x => x.el === b); if (c && c.idx === 0) vendi(c, false); });

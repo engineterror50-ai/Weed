@@ -118,16 +118,18 @@ function drawPerson(x, y, L, o) {
   // ombra
   g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x - 6, y, 12, 1); g.fillRect(x - 4, y + 1, 8, 1);
   // gambe
-  g.fillStyle = pa; F(-4 + lw, -6, 3, 5); g.fillStyle = pd; F(1 - lw, -6, 3, 5);
-  g.fillStyle = L.sc; F(-4 + lw, -1, 4, 1); F(1 - lw, -1, 4, 1);
+  if (o.sit) { g.fillStyle = pd; F(-3, -6, 8, 3); g.fillStyle = pa; F(-3, -6, 8, 2); g.fillStyle = pd; F(4, -4, 3, 3); g.fillStyle = L.sc; F(4, -1, 4, 1); }
+  else { g.fillStyle = pa; F(-4 + lw, -6, 3, 5); g.fillStyle = pd; F(1 - lw, -6, 3, 5); g.fillStyle = L.sc; F(-4 + lw, -1, 4, 1); F(1 - lw, -1, 4, 1); }
   // busto
   const by = -15 - tall;
   g.fillStyle = sh; F(-5, by, 10, 9 + tall); g.fillStyle = sd; F(-5, by + 6 + tall, 10, 3);
   if (L.jk) { g.fillStyle = L.jk; F(-5, by, 3, 9 + tall); F(2, by, 3, 9 + tall); }
   // braccia (oscillano camminando)
   const as = step === 1 ? 1 : step === 3 ? -1 : 0;
-  g.fillStyle = L.jk || sd; F(-6, by + 1 + as, 2, 7); g.fillStyle = L.jk || sh; F(4, by + 1 - as, 2, 7);
-  g.fillStyle = sk; F(-6, by + 8 + as, 2, 2); F(4, by + 8 - as, 2, 2);
+  g.fillStyle = L.jk || sd; F(-6, by + 1 + as, 2, 7); g.fillStyle = sk; F(-6, by + 8 + as, 2, 2);
+  if (o.hit) { g.fillStyle = L.jk || sh; F(4, by + 1, 2, 4); F(3, by - 2, 2, 3); g.fillStyle = sk; F(2, by - 4, 2, 2); }
+  else { g.fillStyle = L.jk || sh; F(4, by + 1 - as, 2, 7); g.fillStyle = sk; F(4, by + 8 - as, 2, 2); }
+  if (o.smoke) { if (o.hit) { g.fillStyle = '#f2efe6'; F(3, by - 6, 1, 2); g.fillStyle = o.ember || '#ff6a1f'; F(3, by - 7, 1, 1); } else { g.fillStyle = '#f2efe6'; F(6, by + 8, 2, 1); g.fillStyle = o.ember || '#ff6a1f'; F(8, by + 8, 1, 1); } }
   if (o.bag) { g.fillStyle = '#c8a27a'; F(4, by + 8 - as, 4, 5); g.fillStyle = '#a8825a'; F(4, by + 8 - as, 4, 1); g.fillStyle = o.bag; F(5, by + 10 - as, 2, 2); }
   // testa 10x9
   const hy = by - 9;
@@ -173,13 +175,27 @@ const ICON = {
   coin: ['0011100', '0111110', '1101011', '1101111', '1101011', '0111110', '0011100'],
   note: ['0001110', '0001010', '0001000', '0001000', '0111000', '1111000', '0110000'],
   plus: ['0001000', '0001000', '0001000', '1111111', '0001000', '0001000', '0001000'],
-  zz: ['1111000', '0010000', '0100000', '1111000', '0001111', '0000010', '0000111']
+  zz: ['1111000', '0010000', '0100000', '1111000', '0001111', '0000010', '0000111'],
+  snack: ['0111110', '1010101', '0111110', '0100010', '0100010', '0100010', '0111110']
 };
-const ICOL = { drop: ['#4db8ff', '#bfe6ff'], star: ['#ffd84a', '#fff3b0'], bug: ['#ff3b3b', '#1b1420'], heart: ['#ff4f8b', '#ffb0c8'], angry: ['#ff3b3b', '#ff9a3c'], coin: ['#ffd84a', '#c98a00'], note: ['#ff4fd8', '#ffb0f0'], plus: ['#5dff9b', '#d0ffe0'], zz: ['#cfd8ff', '#cfd8ff'] };
+const ICOL = { snack: ['#ffd84a', '#ff4f6d'], drop: ['#4db8ff', '#bfe6ff'], star: ['#ffd84a', '#fff3b0'], bug: ['#ff3b3b', '#1b1420'], heart: ['#ff4f8b', '#ffb0c8'], angry: ['#ff3b3b', '#ff9a3c'], coin: ['#ffd84a', '#c98a00'], note: ['#ff4fd8', '#ffb0f0'], plus: ['#5dff9b', '#d0ffe0'], zz: ['#cfd8ff', '#cfd8ff'] };
 function drawIcon(k, x, y, sc = 1) {
   const m = ICON[k], [c1] = ICOL[k]; if (!m) return;
   g.fillStyle = '#1b1420'; for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) if (m[j][i] === '1') { g.fillRect(x + i * sc - 1, y + j * sc, sc, sc); g.fillRect(x + i * sc + 1, y + j * sc, sc, sc); g.fillRect(x + i * sc, y + j * sc - 1, sc, sc); g.fillRect(x + i * sc, y + j * sc + 1, sc, sc); }
   g.fillStyle = c1; for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) if (m[j][i] === '1') g.fillRect(x + i * sc, y + j * sc, sc, sc);
   if (k === 'bug') { g.fillStyle = '#1b1420'; g.fillRect(x + 2 * sc, y + 2 * sc, sc, sc); g.fillRect(x + 4 * sc, y + 4 * sc, sc, sc); }
   if (k === 'drop' || k === 'star' || k === 'heart') { g.fillStyle = ICOL[k][1]; g.fillRect(x + 2 * sc, y + 2 * sc, sc, sc); }
+}
+
+/* ---------- il gatto del negozio ---------- */
+// st: 'walk' | 'sit' | 'sleep'; d: direzione
+function drawCat(x, y, st, t, d, pet) {
+  x = Math.round(x); y = Math.round(y); const F = (c, r, w, h, col) => R_(d > 0 ? x + c : x - c - w, y + r, w, h, col);
+  const o = '#e8893a', o2 = '#c06a24', wh = '#f6efe0';
+  g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x - 6, y, 12, 1);
+  if (st === 'sleep') { F(-5, -4, 10, 4, o); F(-4, -5, 8, 1, o); F(2, -6, 4, 3, o); F(2, -7, 1, 1, o); F(5, -7, 1, 1, o); F(-6, -2, 3, 2, o2); F(-1, -3, 4, 2, wh); F(3, -5, 2, 1, '#2a1a1a'); return; }
+  const tw = Math.round(Math.sin(t * (pet ? 9 : 3)) * 2);
+  if (st === 'sit') { F(-3, -7, 6, 7, o); F(-2, -4, 3, 4, wh); F(-1, -12, 7, 5, o); F(-1, -13, 1, 1, o); F(5, -13, 1, 1, o); F(4, -10, 1, 1, pet ? '#2a1a1a' : '#5dff9b'); F(1, -10, 1, 1, pet ? '#2a1a1a' : '#5dff9b'); F(2, -8, 2, 1, wh); F(-5, -2 + tw, 3, 2, o2); F(-6, -5 + tw, 2, 3, o2); return; }
+  const lg = Math.round(Math.sin(t * 14)) ; F(-5, -6, 10, 4, o); F(-4, -3, 7, 1, wh); F(-4, -2, 1, 2 + lg, o2); F(-2, -2, 1, 2 - lg, o2); F(2, -2, 1, 2 + lg, o2); F(4, -2, 1, 2 - lg, o2);
+  F(4, -10, 5, 5, o); F(4, -11, 1, 1, o); F(8, -11, 1, 1, o); F(7, -8, 1, 1, '#5dff9b'); F(6, -6, 2, 1, wh); F(-8, -9 + tw, 2, 2, o2); F(-7, -7, 2, 2, o2);
 }
