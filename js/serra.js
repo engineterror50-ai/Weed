@@ -5,7 +5,7 @@ let SL = []; // posizioni dei 10 vasi: {x, y (terriccio), row}
 function serraLayout() {
   const cx = Math.round(VW / 2), front = VH - 40, back = front - 30;
   SL = [];
-  for (let i = 0; i < 10; i++) { const row = i < 5 ? 0 : 1, k = i % 5; SL.push({ x: cx + (k - 2) * SLOT_DX + (row ? 0 : 0), y: row ? back : front, row: row ? 1 : 0 }); }
+  for (let i = 0; i < 10; i++) { const row = i < 5 ? 0 : 1, k = i % 5; SL.push({ x: cx + (k - 2) * SLOT_DX + (row ? SLOT_DX / 2 : -SLOT_DX / 4), y: row ? back : front, row: row ? 1 : 0 }); }
 }
 // ordine di disegno: prima la fila dietro
 const DRAW_ORDER = [5, 6, 7, 8, 9, 0, 1, 2, 3, 4];
@@ -60,9 +60,17 @@ function compraVaso() {
   const c = potCost(n); if (!spend(c)) { toast('Servono €' + fmt(c) + ' per un nuovo vaso'); SFX.err(); return; }
   S.pots++; SFX.up(); burst(SL[n].x, SL[n].y, ['#5dff9b', '#ffd84a'], 20, 40, 60, 0.8); apriSemi(n);
 }
+// quale vaso hai toccato: prima l'icona sopra la pianta, poi (se due piante si sovrappongono) quella che ha bisogno di te
+const iconaPos = i => { const s = SL[i]; return s.row ? [s.x + 9, s.y - 46] : [s.x - 3, s.y - 62]; };
+function bisogno(i) { const p = S.plants[i]; if (i === S.pots) return 1; if (!p) return 2; if (p.bug) return 5; if (p.g >= 1) return 4; if (p.w < 0.3 && lv('irrigazione') < 3) return 3; if (p.w < 0.85 && lv('irrigazione') < 3) return 1; return 0; }
 function serraHit(ax, ay) {
-  for (let k = DRAW_ORDER.length - 1; k >= 0; k--) { const i = DRAW_ORDER[k], s = SL[i]; if (i > S.pots) continue; if (ax > s.x - 15 && ax < s.x + 15 && ay > s.y - 52 && ay < s.y + 14) return i; }
-  return -1;
+  let best = -1, bs = -1;
+  for (let i = 0; i <= Math.min(S.pots, 9); i++) { const [ix, iy] = iconaPos(i); if (bisogno(i) >= 3 && ax > ix - 5 && ax < ix + 12 && ay > iy - 5 && ay < iy + 12) return i; }
+  for (let k = DRAW_ORDER.length - 1; k >= 0; k--) {
+    const i = DRAW_ORDER[k], s = SL[i]; if (i > S.pots) continue;
+    if (ax > s.x - 15 && ax < s.x + 15 && ay > s.y - 52 && ay < s.y + 14) { const sc = bisogno(i) * 10 + (s.row ? 0 : 1) + (Math.abs(ax - s.x) < 8 ? 3 : 0); if (sc > bs) { bs = sc; best = i; } }
+  }
+  return best;
 }
 
 /* ---------- disegno ---------- */
@@ -82,7 +90,7 @@ function drawSerra(T) {
   if (lv('irrigazione')) { const tx = VW - 22; R_(tx - 9, floorY - 30, 16, 32, '#1e5a8a'); R_(tx - 8, floorY - 29, 14, 30, '#2e7ab8'); R_(tx - 8, floorY - 29 + 30 * (1 - 0.6 - 0.1 * Math.sin(T)), 14, 2, '#7fc8ff'); R_(tx - 6, floorY - 27, 2, 24, '#5aa8e8');
     R_(SL[0].x - 22, SL[0].y + 13, tx - SL[0].x + 14, 2, '#3a8acb'); R_(SL[5].x - 22, SL[5].y + 13, tx - SL[5].x + 14, 2, '#3a8acb'); }
   // pannello di lampade
-  const lx0 = SL[0].x - 26, lx1 = SL[4].x + 26, ly = 20, lc = L >= 3 ? '#fff0ff' : '#ff6ae0';
+  const lx0 = Math.min(SL[0].x, SL[5].x) - 26, lx1 = Math.max(SL[4].x, SL[9].x) + 26, ly = 20, lc = L >= 3 ? '#fff0ff' : '#ff6ae0';
   line(lx0 + 8, 0, lx0 + 8, ly, '#111'); line(lx1 - 8, 0, lx1 - 8, ly, '#111');
   R_(lx0, ly, lx1 - lx0, 5 + Math.min(2, L), '#22202c'); R_(lx0 + 2, ly + 4 + Math.min(2, L), lx1 - lx0 - 4, 2, lc);
   for (let x = lx0 + 4; x < lx1 - 4; x += 6 - Math.min(3, L)) P_(x, ly + 4 + Math.min(2, L), '#ffffff');
@@ -108,10 +116,10 @@ function drawSerra(T) {
   // indicatori sopra le piante: sete, pronta, parassiti, progresso
   DRAW_ORDER.forEach(i => {
     if (i >= S.pots) return; const p = S.plants[i], sl = SL[i]; if (!p) return;
-    const bob = Math.round(Math.sin(T * 6 + i) * 1.5), top = sl.y - 62;
-    if (p.bug) drawIcon('bug', sl.x - 3, top + bob);
-    else if (p.g >= 1) { const pf = p.rdy != null && S.pt - p.rdy < perfT(); if (pf) { const k = 1 - (S.pt - p.rdy) / perfT(); g.globalCompositeOperation = 'lighter'; glow(sl.x, top + 3, 12, '255,216,74', 0.5 * k); g.globalCompositeOperation = 'source-over'; drawIcon('star', sl.x - 7, top - 4 + bob, 2); R_(sl.x - 9, top - 7, Math.round(18 * k), 2, '#ffd84a'); } else drawIcon('star', sl.x - 3, top + bob); }
-    else if (p.w < 0.3 && lv('irrigazione') < 3) drawIcon('drop', sl.x - 3, top + bob);
+    const bob = Math.round(Math.sin(T * 6 + i) * 1.5), [icx, top] = iconaPos(i), ix = icx - (sl.x - 3);
+    if (p.bug) drawIcon('bug', (sl.x + ix) - 3, top + bob);
+    else if (p.g >= 1) { const pf = p.rdy != null && S.pt - p.rdy < perfT(); if (pf) { const k = 1 - (S.pt - p.rdy) / perfT(); g.globalCompositeOperation = 'lighter'; glow((sl.x + ix), top + 3, 12, '255,216,74', 0.5 * k); g.globalCompositeOperation = 'source-over'; drawIcon('star', (sl.x + ix) - 7, top - 4 + bob, 2); R_((sl.x + ix) - 9, top - 7, Math.round(18 * k), 2, '#ffd84a'); } else drawIcon('star', (sl.x + ix) - 3, top + bob); }
+    else if (p.w < 0.3 && lv('irrigazione') < 3) drawIcon('drop', (sl.x + ix) - 3, top + bob);
     else { R_(sl.x - 9, sl.y + 15, 18, 3, '#1b1420'); R_(sl.x - 8, sl.y + 16, Math.round(16 * p.g), 1, SM[p.s].c); }
   });
 }
