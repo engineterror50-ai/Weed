@@ -55,7 +55,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 @keyframes hit{50%{transform:scale(1.35) rotate(-4deg)}}
 #combo .cb{width:120px;height:5px;margin:5px auto 0;border-radius:5px;background:#ffffff22;overflow:hidden}#combo .cb i{display:block;height:100%;background:var(--p)}
 #ev{top:calc(max(8px,env(safe-area-inset-top)) + 48px);left:50%;transform:translate(-50%,-140%);transition:transform .35s cubic-bezier(.2,1.4,.4,1);background:linear-gradient(90deg,#ff4fd8,#8b5cff);border-radius:14px;padding:7px 16px;text-align:center;pointer-events:none;box-shadow:0 8px 24px #ff4fd855}
-#ev.on{transform:translate(-50%,0)}
+#ev:not(.on){visibility:hidden;opacity:0}#ev.on{transform:translate(-50%,0)}
 #ev b{font:15px Bungee,Impact,sans-serif;display:block}#ev span{font-size:12px;opacity:.9}
 #strains{bottom:max(8px,env(safe-area-inset-bottom));left:max(10px,env(safe-area-inset-left));display:flex;gap:6px;max-width:48vw;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;padding:4px 2px}
 .chip{flex:none;display:flex;align-items:center;gap:7px;padding:5px 10px 5px 5px;border-radius:14px;background:var(--card);border:2px solid transparent;color:#fff;min-height:46px;font:inherit;cursor:pointer;text-align:left}
@@ -291,14 +291,37 @@ renderer.domElement.id='c';document.body.prepend(renderer.domElement);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x140c24);
 const camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,200);
-const camTarget=new THREE.Vector3(.4,.5,.4),camOff=new THREE.Vector3(8,12,15);
+const camTarget=new THREE.Vector3(.4,.5,.4),camOff=new THREE.Vector3(4.5,13,14);
 let W=innerWidth,H=innerHeight,PR=1,composer=null,bloom=null;
 if(THREE.EffectComposer&&THREE.UnrealBloomPass&&THREE.RenderPass){
- try{composer=new THREE.EffectComposer(renderer);composer.addPass(new THREE.RenderPass(scene,camera));bloom=new THREE.UnrealBloomPass(new THREE.Vector2(W/2,H/2),.9,.5,.9);composer.addPass(bloom)}catch(e){composer=null}
+ try{composer=new THREE.EffectComposer(renderer);composer.addPass(new THREE.RenderPass(scene,camera));bloom=new THREE.UnrealBloomPass(new THREE.Vector2(W/2,H/2),.5,.35,.93);composer.addPass(bloom)}catch(e){composer=null}
 }
+/* inquadratura: tutto il diorama sempre visibile, piante mai sotto l'HUD */
+let zoom=1,panX=0,panY=0,FR=null;
+function fitCam(){
+ camera.position.copy(camTarget).add(camOff);camera.lookAt(camTarget);camera.updateMatrixWorld();
+ const inv=camera.matrixWorldInverse,v=new THREE.Vector3(),pts=[];
+ const add=(x,y,z,mt)=>{v.set(x,y,z).applyMatrix4(inv);pts.push([v.x,v.y,mt])};
+ const tr=document.getElementById('tr'),tl=document.getElementById('tl');
+ const hudT=Math.max(tr?tr.getBoundingClientRect().bottom:56,56)+6,ed=8;
+ // pavimento e piante: sotto la riga HUD; muri: possono arrivare al bordo
+ for(const x of[-10.45,10.45])for(const z of[-5.45,5.45]){add(x,-.7,z,ed);add(x,0,z,x<0?hudT:ed)}
+ for(const x of[-10.3,10.3])add(x,3.5,-5.3,ed);
+ for(const x of[-8.6,-2.2])for(const z of[-3.1,1.3])add(x,2.9,z,hudT+14);
+ for(const x of[1,10])add(x,2,-1.5,ed);
+ const mL=ed,mR=ed,mB=ed;let x0=1e9,x1=-1e9,y0=1e9;pts.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1])});
+ let sc=(x1-x0)/Math.max(50,W-mL-mR);
+ pts.forEach(p=>{sc=Math.max(sc,(p[1]-y0)/Math.max(50,H-mB-p[2]))});
+ let lo=-1e9;pts.forEach(p=>{lo=Math.max(lo,p[1]+p[2]*sc)});const hi=y0+(H-mB)*sc,top=(lo+hi)/2;
+ const left=x0-mL*sc-((W-mL-mR)*sc-(x1-x0))/2;
+ FR={cx:left+W*sc/2,cy:top-H*sc/2,w:W*sc,h:H*sc};applyCam();
+}
+function zoomAt(f,x,y){if(!FR)return;const u0=FR.w/zoom/W;zoom=clamp(zoom*f,1,2.6);const u1=FR.w/zoom/W;panX+=(x-W/2)*(u0-u1);panY-=(y-H/2)*(u0-u1);applyCam()}
+function applyCam(){if(!FR)return;zoom=clamp(zoom,1,2.6);const w=FR.w/zoom,h=FR.h/zoom,mx=(FR.w-w)/2,my=(FR.h-h)/2;
+ panX=clamp(panX,-mx,mx);panY=clamp(panY,-my,my);const cx=FR.cx+panX,cy=FR.cy+panY;
+ camera.left=cx-w/2;camera.right=cx+w/2;camera.top=cy+h/2;camera.bottom=cy-h/2;camera.updateProjectionMatrix()}
 function resize(){
- W=innerWidth;H=innerHeight;const a=W/H,hh=Math.max(5.8,12.4/a);
- camera.top=hh;camera.bottom=-hh;camera.left=-hh*a;camera.right=hh*a;camera.updateProjectionMatrix();
+ W=innerWidth;H=innerHeight;fitCam();
  renderer.setPixelRatio(PR);renderer.setSize(W,H);
  if(composer){composer.setPixelRatio(PR);composer.setSize(W,H)}
 }
@@ -312,16 +335,16 @@ function ctex(w,h,draw,rx=1,ry=1){const c=document.createElement('canvas');c.wid
 scene.add(new THREE.HemisphereLight(0x9a8cff,0x2a1838,.62));
 const sun=new THREE.DirectionalLight(0xfff0dd,.62);sun.position.set(6,14,9);sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-15,right:15,top:11,bottom:-11,near:1,far:45});sun.shadow.bias=-.0015;sun.shadow.camera.updateProjectionMatrix();scene.add(sun);
-const growL=new THREE.PointLight(0xff3fd2,2.1,15,1.4);growL.position.set(-5.4,3,0);scene.add(growL);
+const growL=new THREE.PointLight(0xff3fd2,1.35,15,1.4);growL.position.set(-5.4,3,0);scene.add(growL);
 const shopL=new THREE.PointLight(0xffb870,1.25,15,1.4);shopL.position.set(5.5,3.4,1.5);scene.add(shopL);
 const signL=new THREE.PointLight(0x40ff90,.9,7,2);signL.position.set(5.5,3,-3.8);scene.add(signL);
 
 // base diorama
-const tileT=ctex(256,256,(x,w,h)=>{x.fillStyle='#d9d4e6';x.fillRect(0,0,w,h);x.fillStyle='#bdb6cf';for(let i=0;i<2;i++)for(let j=0;j<2;j++){x.fillRect(i*128,j*128,128,4);x.fillRect(i*128,j*128,4,128)}x.fillStyle='#ffffff30';x.fillRect(10,10,40,8)},5,5);
+const tileT=ctex(256,256,(x,w,h)=>{x.fillStyle='#a49cba';x.fillRect(0,0,w,h);x.fillStyle='#857d9e';for(let i=0;i<2;i++)for(let j=0;j<2;j++){x.fillRect(i*128,j*128,128,4);x.fillRect(i*128,j*128,4,128)}x.fillStyle='#ffffff30';x.fillRect(10,10,40,8)},5,5);
 const woodT=ctex(512,512,(x,w,h)=>{const cs=['#8a5a3c','#7a4e33','#946345','#6e452d'];for(let r=0;r<8;r++){let o=(r%2)*170;for(let k=-1;k<4;k++){x.fillStyle=cs[(r*3+k+4)%4];x.fillRect(o+k*256,r*64,256,64);x.fillStyle='#00000040';x.fillRect(o+k*256,r*64,3,64)}x.fillStyle='#00000055';x.fillRect(0,r*64,w,3);for(let g=0;g<6;g++){x.fillStyle='#ffffff10';x.fillRect(Math.random()*w,r*64+10+Math.random()*44,60+Math.random()*120,2)}}},2.5,2.5);
 box(20.8,.7,10.8,M(0x2b1c42),0,-.35,0,scene,false);
 box(20.9,.12,10.9,B(0x5dff9b),0,-.68,0,scene,false).material=new THREE.MeshBasicMaterial({color:0x2d8f5a});
-const gf=box(10,.06,10,M(0xffffff,{map:tileT,roughness:.35,metalness:.1}),-5,.03,0,scene,false);
+const gf=box(10,.06,10,M(0xffffff,{map:tileT,roughness:.85,metalness:0}),-5,.03,0,scene,false);
 const sf=box(10,.06,10,M(0xffffff,{map:woodT,roughness:.7}),5,.03,0,scene,false);
 const mylar=M(0xd4d2e2,{metalness:.75,roughness:.32});
 box(10,3.4,.3,mylar,-5,1.7,-5.15);box(.3,3.4,10.6,mylar,-10.15,1.7,0);
@@ -338,7 +361,8 @@ box(.12,.1,10,B(0xff4fd8),0,3.42,0,scene,false);
 // lampade grow
 const ROWZ=[-.9,1.3,-3.1],COLX=[-2.4,-4.4,-6.4,-8.4];
 const lampMat=new THREE.MeshBasicMaterial({color:0xff4fe0});
-ROWZ.forEach(z=>{box(8,.14,.6,M(0x1a1a22,{metalness:.6,roughness:.4}),-5.4,3.32,z,scene,false);box(7.8,.03,.48,lampMat,-5.4,3.24,z,scene,false);box(.03,.6,.03,M(0x111),-8,3.7,z,scene,false);box(.03,.6,.03,M(0x111),-2.8,3.7,z,scene,false)});
+lampMat.transparent=true;lampMat.opacity=.55;lampMat.depthWrite=false;
+ROWZ.forEach(z=>{box(7.8,.04,.16,lampMat,-5.4,3.5,z,scene,false)});
 // quadro elettrico
 const fuse=new THREE.Group();fuse.position.set(-1.05,1.75,-4.93);scene.add(fuse);
 box(.7,.9,.16,M(0x50505e,{metalness:.5,roughness:.4}),0,0,0,fuse);
@@ -379,7 +403,7 @@ openM.color.setRGB(2,2,2);const openS=new THREE.Mesh(new THREE.PlaneGeometry(1.4
 // polvere luminosa
 const DN=140,dArr=new Float32Array(DN*3);for(let i=0;i<DN;i++){dArr[i*3]=R(-9.8,-.3);dArr[i*3+1]=R(.2,3.2);dArr[i*3+2]=R(-4.8,4.8)}
 const dGeo=new THREE.BufferGeometry();dGeo.setAttribute('position',new THREE.BufferAttribute(dArr,3));
-const dMat=new THREE.PointsMaterial({color:0xffa8f0,size:3,transparent:true,opacity:.75,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:false});
+const dMat=new THREE.PointsMaterial({color:0xffa8f0,size:2,transparent:true,opacity:.45,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:false});
 scene.add(new THREE.Points(dGeo,dMat));
 
 /* ================= PIANTE ================= */
@@ -389,7 +413,7 @@ function leafGeo(){const shapes=[];for(let i=0;i<7;i++){const k=i-3,L=1-Math.abs
  const sh=new THREE.Shape();sh.moveTo(0,0);pts.forEach(([x,y])=>sh.lineTo(x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)));sh.lineTo(0,0);shapes.push(sh)}
  return new THREE.ShapeGeometry(shapes)}
 const LG=leafGeo(),STEMG=new THREE.CylinderGeometry(.035,.065,1.6,6),BUDG=new THREE.IcosahedronGeometry(.11,0),BUGG=new THREE.SphereGeometry(.075,8,6);
-const potM=M(0x26222e,{roughness:.95}),soilM=M(0x3b2618),padM=M(0x3a3448,{roughness:.6,metalness:.2}),stemM=M(0x4c8a3a),bugM=M(0xff2d2d,{emissive:0x550000});
+const potM=M(0x4b3f66,{roughness:.6}),soilM=M(0x3b2618),padM=M(0x55496e,{roughness:.6,metalness:.2}),stemM=M(0x4c8a3a),bugM=M(0xff2d2d,{emissive:0x550000});
 const LEAFG=new THREE.Color(0x3fb24a),LEAFY=new THREE.Color(0xb8a63a);
 const POTPOS=[];ROWZ.forEach(z=>COLX.forEach(x=>POTPOS.push(new THREE.Vector3(x,0,z))));
 const hits=[];
@@ -401,6 +425,7 @@ const P=POTPOS.map((pos,i)=>{
  const body=new THREE.Group();root.add(body);
  const pot=cyl(.55,.42,.68,potM,0,.46,0,body,18);
  const soil=cyl(.5,.5,.04,soilM,0,.79,0,body,18);
+ {const rim=new THREE.Mesh(new THREE.TorusGeometry(.55,.055,8,24),M(0x7a6aa3,{roughness:.5}));rim.rotation.x=Math.PI/2;rim.position.y=.8;body.add(rim)}
  const plant=new THREE.Group();plant.position.y=.8;body.add(plant);
  const lm=M(0x3fb24a,{side:THREE.DoubleSide,roughness:.7,emissive:0x0a2a0a});
  const stem=new THREE.Mesh(STEMG,stemM);stem.position.y=.8;stem.castShadow=true;plant.add(stem);
@@ -593,7 +618,15 @@ function act(u,tap){if(!u)return;const key=u.k==='pot'?'p'+u.i:u.k==='cust'?u.c:
  else if(u.k==='cust'){if(u.c.state==='q'&&u.c.idx<=2)serve(u.c,false)}
  else if(u.k==='fuse'&&tap)fixFuse()}
 const cv=renderer.domElement;
-cv.addEventListener('pointerdown',e=>{if(!started)return;down=true;lx=e.clientX;ly=e.clientY;gest=new Set();act(pickAt(lx,ly),true);try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+const PTS=new Map();let pinch=null;
+function pinchState(){const a=[...PTS.values()];return{d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}}
+cv.addEventListener('pointerdown',e=>{PTS.set(e.pointerId,{x:e.clientX,y:e.clientY})},true);
+cv.addEventListener('pointermove',e=>{if(!PTS.has(e.pointerId))return;PTS.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(PTS.size===2){const n=pinchState();if(pinch){const u=FR.w/zoom/W;panX-=(n.x-pinch.x)*u;panY+=(n.y-pinch.y)*u;zoomAt(n.d/Math.max(1,pinch.d),n.x,n.y)}pinch=n;down=false;e.stopImmediatePropagation()}},true);
+const pEnd=e=>{PTS.delete(e.pointerId);if(PTS.size<2)pinch=null};cv.addEventListener('pointerup',pEnd,true);cv.addEventListener('pointercancel',pEnd,true);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
+cv.addEventListener('dblclick',()=>{zoom=1;panX=panY=0;applyCam()});
+cv.addEventListener('pointerdown',e=>{if(!started||PTS.size>1)return;down=true;lx=e.clientX;ly=e.clientY;gest=new Set();act(pickAt(lx,ly),true);try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-lx,dy=e.clientY-ly,d=Math.hypot(dx,dy),n=Math.max(1,Math.ceil(d/16));for(let k=1;k<=n;k++)act(pickAt(lx+dx*k/n,ly+dy*k/n),false);lx=e.clientX;ly=e.clientY});
 const up=()=>{down=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 document.addEventListener('contextmenu',e=>e.preventDefault());
@@ -685,7 +718,7 @@ function stepPots(dt){
   // visual
   o.pulse=Math.max(0,o.pulse-dt*3);const ps=1+Math.sin(o.pulse*Math.PI*2)*o.pulse*.12;o.body.scale.set(ps,1/ps*(1+o.pulse*.05),ps);
   const pl=o.plant;
-  if(open&&p.s){pl.visible=true;const g=p.g,s=SM[p.s];pl.scale.setScalar(.28+.72*g);
+  if(open&&p.s){pl.visible=true;const g=p.g,s=SM[p.s];pl.scale.setScalar((.35+.65*g)*1.15);
    o.nodes.forEach((nd,k)=>{const v=clamp((g-k*.16)/.2,0,1);nd.visible=v>0;nd.scale.setScalar(Math.max(.01,v))});
    const bs=clamp((g-.5)/.5,0,1);o.buds.forEach(b=>{b.visible=bs>0;b.scale.setScalar(Math.max(.01,bs*b.userData.s))});
    o.bm.color.setHex(s.hex);
@@ -789,8 +822,7 @@ function step(dt){
  if(panelOpen&&Math.floor(T*2)!==Math.floor((T-dt)*2))renderPanel();
 }
 function render(){
- const sway=Math.sin(T*.25)*.25;camera.position.copy(camTarget).add(camOff);camera.position.x+=sway;camera.lookAt(camTarget.x+sway*.5,camTarget.y,camTarget.z);
- if(useBloom)composer.render();else renderer.render(scene,camera);
+  if(useBloom)composer.render();else renderer.render(scene,camera);
 }
 function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000;last=now;const dt=Math.min(.05,raw);
  step(dt);render();
