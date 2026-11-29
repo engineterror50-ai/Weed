@@ -28,7 +28,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #c{position:fixed;inset:0;width:100%!important;height:100%!important;display:block}
 .hud{position:fixed;z-index:5}
 .pill{background:var(--card);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:4px 12px 4px 5px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
-#tl{top:max(8px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+#tl{top:max(8px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));right:calc(max(10px,env(safe-area-inset-right)) + var(--trw,230px));display:flex;flex-direction:row;align-items:center;gap:6px}
+#money,#lvl{flex:none}
+#mis .mt{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:860px){#money .r{display:none}#lvl .xb{width:44px}}
+.say{position:fixed;left:0;top:0;z-index:4;pointer-events:none;will-change:transform;--dy:60px}
+.say.solo{--dy:6px}
+.say>div{transform:translate(-50%,calc(-100% - var(--dy))) scale(.7);opacity:0;transition:opacity .18s,transform .2s cubic-bezier(.2,1.4,.4,1);background:#1e1234f0;color:#fff;border:1.5px solid #ff4fd899;border-radius:12px;padding:5px 9px;font-size:11.5px;font-weight:600;line-height:1.25;width:max-content;max-width:180px;text-align:center;box-shadow:0 6px 16px #0008;white-space:normal}
+.say.on>div{opacity:1;transform:translate(-50%,calc(-100% - var(--dy)))}
+.bub .nm{color:#b0187e}
+.card.cl h4 small{font-weight:400;opacity:.6;font-size:11px}.card.cl .ico{font-size:22px}.card.cl p i{opacity:.9}
 #money .v{font:22px/1 Bungee,Impact,sans-serif;color:var(--y);transition:transform .12s}
 #money.bump .v{transform:scale(1.18)}
 #money .r{font-size:11px;opacity:.65}
@@ -38,7 +47,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #lvl .xb{width:86px;height:7px;border-radius:9px;background:#ffffff1c;overflow:hidden}
 #lvl .xb i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--g),#c8ffe0);transition:width .3s}
 #lvl .st{font-size:12px;color:var(--y);white-space:nowrap}
-#mis{max-width:250px;font-size:12px;font-weight:600;padding:6px 12px;cursor:pointer;border-radius:14px}
+#mis{flex:0 1 270px;min-width:70px;max-width:270px;font-size:12px;font-weight:600;padding:6px 12px;cursor:pointer;border-radius:14px}
 #mis .mb{height:4px;border-radius:4px;background:#ffffff1c;margin-top:4px;overflow:hidden}#mis .mb i{display:block;height:100%;background:var(--p)}
 #mis.done{border-color:var(--y);animation:glow .8s infinite alternate}
 @keyframes glow{to{box-shadow:0 0 22px #ffd84a88}}
@@ -136,7 +145,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #modal .bx{background:#1e1236;border:1px solid #ffffff22;border-radius:20px;padding:20px 24px;max-width:380px;box-shadow:0 20px 60px #000}
 #modal h3{font:22px Bungee,sans-serif;margin:0 0 8px;color:var(--g)}
 #modal p{margin:0 0 16px;font-weight:400;line-height:1.45}
-@media (max-height:420px){#money .v{font-size:19px}.ib{width:42px;height:42px}#mis{max-width:200px}}
+@media (max-height:420px){#money .v{font-size:19px}.ib{width:42px;height:42px}#mis{max-width:220px}}
 @media (prefers-reduced-motion:reduce){#hint.on,.badge.on,#start .go,#start .lf,#mis.done{animation:none}}
 </style>
 </head>
@@ -225,7 +234,7 @@ const KEY='erbavoglio_v1';
 function fresh(gold=0){return{money:60,level:1,xp:0,gold,rating:4.2,open:3,sel:'kush',unl:['kush'],stock:{kush:8},
  up:{lamp:0,fert:0,irr:0,jar:0,decor:0,mkt:0,cash:0,drone:0},
  pots:Array.from({length:12},(_,i)=>({s:i<3?'kush':null,g:[.62,.34,.08][i]||0,w:i<3?.7:1,bug:false,q:1})),
- ms:[],tf:{w:0,h:0,s:0,p:0},rate:0,total:0,t:Date.now(),hq:true,music:true,served:0}}
+ ms:[],tf:{w:0,h:0,s:0,p:0},rate:0,total:0,t:Date.now(),hq:true,music:true,served:0,regs:[],rel:{},vu:{}}}
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S||!Array.isArray(S.pots)||S.pots.length!==12)S=fresh();
@@ -303,7 +312,8 @@ function fitCam(){
  const inv=camera.matrixWorldInverse,v=new THREE.Vector3(),pts=[];
  const add=(x,y,z,mt)=>{v.set(x,y,z).applyMatrix4(inv);pts.push([v.x,v.y,mt])};
  const tr=document.getElementById('tr'),tl=document.getElementById('tl');
- const hudT=Math.max(tr?tr.getBoundingClientRect().bottom:56,56)+6,ed=8;
+ if(tr)document.documentElement.style.setProperty('--trw',(tr.offsetWidth+18)+'px');
+ const hudT=Math.max(tr?tr.getBoundingClientRect().bottom:56,tl?tl.getBoundingClientRect().bottom:56,56)+6,ed=8;
  // pavimento e piante: sotto la riga HUD; muri: possono arrivare al bordo
  for(const x of[-10.45,10.45])for(const z of[-5.45,5.45]){add(x,-.7,z,ed);add(x,0,z,x<0?hudT:ed)}
  for(const x of[-10.3,10.3])add(x,3.5,-5.3,ed);
@@ -448,50 +458,88 @@ const P=POTPOS.map((pos,i)=>{
 });
 
 /* ================= PERSONAGGI ================= */
-const SKIN=[0xf1c27d,0xe0ac69,0xc68642,0x8d5524,0xffdbac,0x6b4226],SHIRT=[0xff5d73,0x4dd2ff,0xffd166,0x7bf1a8,0xb388ff,0xff9f43,0xf4f4f4,0x2ec4b6,0xef476f],HAIR=[0x1b1b1b,0x4a2c1a,0xd9a441,0x8b3a1a,0x2a2a40];
-const CAPG=new THREE.CapsuleGeometry(.3,.5,4,10),ARMG=new THREE.CapsuleGeometry(.075,.38,3,6),LEGG=new THREE.CylinderGeometry(.09,.08,.62,8),HEADG=new THREE.SphereGeometry(.26,16,12),EYEG=new THREE.SphereGeometry(.035,6,4),HAIRG=new THREE.SphereGeometry(.275,16,8,0,Math.PI*2,0,Math.PI/2);
+const SKIN=[0xf1c27d,0xe0ac69,0xc68642,0x8d5524,0xffdbac,0x6b4226,0xf6d5b8,0x4a2f1d],SHIRT=[0xff5d73,0x4dd2ff,0xffd166,0x7bf1a8,0xb388ff,0xff9f43,0xf4f4f4,0x2ec4b6,0xef476f,0x22223a,0x9b5de5,0x00bbf9,0xf15bb5,0x8ac926,0x6a4c93,0xe76f51],HAIR=[0x1b1b1b,0x4a2c1a,0xd9a441,0x8b3a1a,0x2a2a40,0xe86a92,0x5dd0ff,0xc0c0c0,0x7a3cff],PANTS=[0x2b3a67,0x222222,0x3d405b,0x5c4033,0x6b705c,0x1d3557,0x7f5539,0xa3a3a3];
+const HAIRS_F=['lungo','lungo','coda','ricci','chignon','corto','rasta','caschetto'],HAIRS_M=['corto','corto','ricci','cresta','calvo','rasta','lungo','coda','rasato'];
+function makeLook(type,f){
+ const L={skin:pick(SKIN),shirt:pick(SHIRT),pants:pick(PANTS),hair:Math.random()<.8?pick(HAIR.slice(0,5)):pick(HAIR),hs:pick(f?HAIRS_F:HAIRS_M),
+  hat:Math.random()<.35?pick(['berretto','cappellino','cuffia','cuffie','bandana']):'',hatC:pick(SHIRT),gl:Math.random()<.25?pick(['tondi','sole','nerd']):'',
+  beard:!f&&Math.random()<.35?pick(['barba','baffi','pizzetto']):'',bag:Math.random()<.25?pick(['zaino','borsa']):'',sc:R(.9,1.1),wd:R(.88,1.15),jk:Math.random()<.3?pick(SHIRT):0};
+ if(type==='nonna'){L.hair=0xdcdcdc;L.hs='chignon';L.hat='';L.gl='tondi';L.shirt=0x9b6bd6;L.pants=0x5b4a6b;L.sc=.9}
+ if(type==='vip'){L.shirt=0xffcc33;L.gl='sole';L.hat=''}
+ if(type==='infl'){L.shirt=0xff4fd8;L.hair=0xff8fe3;L.hat=''}
+ if(type==='turista'){L.hat='';L.gl=Math.random()<.5?'sole':''}
+ return L}
+const CAPG=new THREE.CapsuleGeometry(.3,.5,4,10),ARMG=new THREE.CapsuleGeometry(.075,.38,3,6),LEGG=new THREE.CylinderGeometry(.09,.08,.62,8),HEADG=new THREE.SphereGeometry(.26,16,12),EYEG=new THREE.SphereGeometry(.035,6,4),HAIRG=new THREE.SphereGeometry(.275,16,8,0,Math.PI*2,0,Math.PI/2),BALLG=new THREE.SphereGeometry(.1,8,6);
 function person(type,o={}){
- const g=new THREE.Group();const skinM=M(pick(SKIN));
- const shirt=o.shirt??(type==='vip'?0xffcc33:type==='nonna'?0x9b6bd6:type==='infl'?0xff4fd8:pick(SHIRT));
- const shM=M(shirt,type==='vip'?{metalness:.6,roughness:.35}:{}),pantM=M(type==='nonna'?0x5b4a6b:pick([0x2b3a67,0x222,0x3d405b,0x5c4033]));
- const legs=[-.13,.13].map(x=>{const p=new THREE.Group();p.position.set(x,.62,0);const l=new THREE.Mesh(LEGG,pantM);l.position.y=-.31;l.castShadow=true;p.add(l);g.add(p);return p});
- const bd=new THREE.Mesh(CAPG,shM);bd.position.y=1.06;bd.castShadow=true;g.add(bd);
- const arms=[-.38,.38].map(x=>{const p=new THREE.Group();p.position.set(x,1.38,0);const a=new THREE.Mesh(ARMG,shM);a.position.y=-.24;a.castShadow=true;p.add(a);g.add(p);return p});
- const hd=new THREE.Mesh(HEADG,skinM);hd.position.y=1.72;hd.castShadow=true;g.add(hd);
- [-.09,.09].forEach(x=>{const e=new THREE.Mesh(EYEG,B(0x111111));e.position.set(x,1.76,.235);g.add(e)});
- const hairC=type==='nonna'?0xdcdcdc:type==='infl'?0xff8fe3:pick(HAIR);
- const hr=new THREE.Mesh(HAIRG,M(hairC));hr.position.y=1.75;hr.rotation.x=-.25;g.add(hr);
- if(type==='vip'){box(.4,.08,.04,M(0x050505,{metalness:.9,roughness:.1}),0,1.77,.25,g,false);const t=new THREE.Mesh(new THREE.TorusGeometry(.2,.025,6,16),M(0xffd84a,{metalness:1,roughness:.2}));t.position.set(0,1.38,.12);t.rotation.x=1.2;g.add(t)}
- if(type==='turista'){cyl(.44,.44,.04,M(0xf2e2b0),0,2,0,g);cyl(.25,.27,.22,M(0xf2e2b0),0,2.1,0,g);box(.22,.15,.1,M(0x222),0,1.22,.3,g)}
- if(type==='nonna'){const b=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),M(0xdcdcdc));b.position.set(0,1.95,-.15);g.add(b)}
- if(type==='infl'){const ph=box(.13,.24,.03,B(0xffffff),.28,1.75,.38,g,false);ph.rotation.y=-.4}
- if(type==='normal'&&Math.random()<.45){cyl(.27,.28,.2,M(pick(SHIRT)),0,1.93,0,g)}
- if(o.apron){box(.5,.6,.05,M(0x1fbf72),0,1.02,.3,g,false)}
- return{g,legs,arms};
-}
+ const L=o.look||makeLook(type,Math.random()<.5);
+ const g=new THREE.Group(),body=new THREE.Group();body.scale.set(L.wd||1,L.sc||1,L.wd||1);g.add(body);const skinM=M(L.skin);
+ const shirt=o.shirt??L.shirt;
+ const shM=M(shirt,type==='vip'?{metalness:.6,roughness:.35}:{}),pantM=M(L.pants),hM=M(L.hair,{roughness:.7});
+ const legs=[-.13,.13].map(x=>{const p=new THREE.Group();p.position.set(x,.62,0);const l=new THREE.Mesh(LEGG,pantM);l.position.y=-.31;l.castShadow=true;p.add(l);body.add(p);return p});
+ const bd=new THREE.Mesh(CAPG,shM);bd.position.y=1.06;bd.castShadow=true;body.add(bd);
+ if(L.jk){const j=M(L.jk);box(.16,.62,.5,j,-.24,1.05,.05,body,false);box(.16,.62,.5,j,.24,1.05,.05,body,false)}
+ const arms=[-.38,.38].map(x=>{const p=new THREE.Group();p.position.set(x,1.38,0);const a=new THREE.Mesh(ARMG,L.jk?M(L.jk):shM);a.position.y=-.24;a.castShadow=true;p.add(a);body.add(p);return p});
+ const hd=new THREE.Mesh(HEADG,skinM);hd.position.y=1.72;hd.castShadow=true;body.add(hd);
+ [-.09,.09].forEach(x=>{const e=new THREE.Mesh(EYEG,B(0x111111));e.position.set(x,1.76,.235);body.add(e)});
+ // capelli
+ const hs=L.hs||'corto';
+ if(hs!=='calvo'&&hs!=='rasato'){const hr=new THREE.Mesh(HAIRG,hM);hr.position.y=1.75;hr.rotation.x=-.25;body.add(hr)}
+ if(hs==='rasato'){const hr=new THREE.Mesh(HAIRG,hM);hr.scale.set(.98,.5,.98);hr.position.y=1.8;body.add(hr)}
+ if(hs==='lungo'||hs==='caschetto'){box(.5,hs==='lungo'?.5:.25,.22,hM,0,hs==='lungo'?1.55:1.68,-.14,body)}
+ if(hs==='coda'){const b=new THREE.Mesh(BALLG,hM);b.scale.set(.9,1.6,.9);b.position.set(0,1.62,-.32);body.add(b)}
+ if(hs==='chignon'){const b=new THREE.Mesh(BALLG,hM);b.scale.setScalar(1.2);b.position.set(0,1.98,-.12);body.add(b)}
+ if(hs==='ricci'){for(let k=0;k<7;k++){const b=new THREE.Mesh(BALLG,hM);const a=k/7*Math.PI*2;b.position.set(Math.cos(a)*.2,1.9+Math.sin(k*2)*.04,Math.sin(a)*.2-.03);body.add(b)}}
+ if(hs==='cresta'){box(.07,.18,.4,hM,0,2.02,-.02,body)}
+ if(hs==='rasta'){for(let k=0;k<6;k++){const a=Math.PI*.15+k/5*Math.PI*.7;cyl(.03,.03,.45,hM,Math.cos(a)*.24,1.58,-Math.sin(a)*.2,body,5)}}
+ // cappelli
+ const hc=M(L.hatC||0x333333);
+ if(L.hat==='berretto'){cyl(.27,.28,.2,hc,0,1.93,0,body)}
+ if(L.hat==='cappellino'){cyl(.27,.28,.14,hc,0,1.92,0,body);box(.3,.03,.2,hc,0,1.88,.3,body,false)}
+ if(L.hat==='cuffia'){const h=new THREE.Mesh(HAIRG,hc);h.scale.set(1.05,1.1,1.05);h.position.y=1.77;body.add(h);const p=new THREE.Mesh(BALLG,M(0xffffff));p.position.y=2.1;body.add(p)}
+ if(L.hat==='cuffie'){const t=new THREE.Mesh(new THREE.TorusGeometry(.29,.035,6,16,Math.PI),hc);t.position.y=1.74;body.add(t);[-.29,.29].forEach(x=>cyl(.08,.08,.08,hc,x,1.72,0,body).rotation.z=Math.PI/2)}
+ if(L.hat==='bandana'){cyl(.275,.275,.08,hc,0,1.86,0,body)}
+ if(L.gl){const gm=L.gl==='sole'?M(0x050505,{metalness:.9,roughness:.1}):M(L.gl==='nerd'?0x111111:0xc98a00);[-.1,.1].forEach(x=>box(.14,L.gl==='sole'?.08:.1,.03,gm,x,1.77,.25,body,false));box(.06,.02,.02,gm,0,1.78,.25,body,false)}
+ if(L.beard==='barba'){box(.36,.2,.12,hM,0,1.56,.17,body,false)}
+ if(L.beard==='baffi'){box(.18,.04,.05,hM,0,1.66,.25,body,false)}
+ if(L.beard==='pizzetto'){box(.1,.1,.06,hM,0,1.52,.22,body,false)}
+ if(L.bag==='zaino'){box(.42,.5,.2,M(L.hatC||0x444444),0,1.15,-.34,body)}
+ if(L.bag==='borsa'){box(.08,.3,.26,M(0x7f5539),.36,1.0,0,body)}
+ if(type==='vip'){const t=new THREE.Mesh(new THREE.TorusGeometry(.2,.025,6,16),M(0xffd84a,{metalness:1,roughness:.2}));t.position.set(0,1.38,.12);t.rotation.x=1.2;body.add(t)}
+ if(type==='turista'){cyl(.44,.44,.04,M(0xf2e2b0),0,2,0,body);cyl(.25,.27,.22,M(0xf2e2b0),0,2.1,0,body);box(.22,.15,.1,M(0x222),0,1.22,.3,body)}
+ if(type==='infl'){const ph=box(.13,.24,.03,B(0xffffff),.28,1.75,.38,body,false);ph.rotation.y=-.4}
+ if(o.apron){box(.5,.6,.05,M(0x1fbf72),0,1.02,.3,body,false)}
+ return{g,legs,arms,h:(L.sc||1)}}
 const COUNTER=[[3.2,-.7],[5.5,-.7],[7.8,-.7]],WAIT=[[8.7,1.5],[7.3,2.3],[5.8,2.8],[4.3,3.2]],ENTRY=[9.4,3.4],EXIT=[12.5,3.4];
 const custs=[];
+let friendNext=null;
 function spawnCust(force){
- let type='normal';const r=Math.random(),vipC=.05+.02*lv('mkt');
- if(force)type=force;else if(r<vipC&&S.level>=2)type='vip';else if(r<vipC+.12)type='turista';else if(r<vipC+.22)type='nonna';else if(r<vipC+.36&&S.level>=2)type='indeciso';
- const pm=person(type==='indeciso'?'normal':type);pm.g.position.set(EXIT[0],0,EXIT[1]);pm.g.rotation.y=-Math.PI/2;scene.add(pm.g);
+ let type='normal';const r=Math.random(),vipC=.05+.02*lv('mkt');let reg=null;
+ if(!force){if(friendNext){reg=friendNext;friendNext=null;if(custs.some(c=>c.id===reg.id))reg=null}
+  else if((S.regs||[]).length&&Math.random()<Math.min(.6,.1*S.regs.length))reg=scegliHabitue()}
+ if(reg){type=reg.type||'normal';if(type==='normal'&&S.level>=2&&Math.random()<.15)type='indeciso'}
+ else if(force)type=force;else if(r<vipC&&S.level>=2)type='vip';else if(r<vipC+.12)type='turista';else if(r<vipC+.22)type='nonna';else if(r<vipC+.36&&S.level>=2)type='indeciso';
+ const id=reg?{id:reg.id,n:reg.n,f:reg.f,tr:reg.tr,int:reg.int,look:reg.look,type:reg.type||'normal'}:nuovaIdentita(type);
+ const pm=person(type==='indeciso'?'normal':type,{look:id.look});pm.g.position.set(EXIT[0],0,EXIT[1]);pm.g.rotation.y=-Math.PI/2;scene.add(pm.g);
  const hit=new THREE.Mesh(new THREE.BoxGeometry(1.1,2.8,1.1),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=1.3;pm.g.add(hit);hits.push(hit);
- const c={type,pm,hit,state:'in',wp:[ENTRY.slice()],idx:9,arr:false,walk:R(0,6),pat:0,patMax:type==='vip'?20:type==='nonna'?48:type==='infl'?22:32,grams:1,mood:0};
+ const c={type,pm,hit,state:'in',wp:[ENTRY.slice()],idx:9,arr:false,walk:R(0,6),pat:0,patMax:type==='vip'?20:type==='nonna'?48:type==='infl'?22:32,grams:1,id:id.id,name:id.n,f:id.f,tr:id.tr,int:id.int,look:id.look,baseType:id.type,reg,u:reg?(reg.u||0)*.6:R(-.3,.4),ud:reg?(reg.ud=reg.ud||[]):[],talkCd:R(1,4)};
+ {const pp=pers(c);c.patMax*=(.75+.5*pp.cal)*(1+Math.max(0,reg?reg.aff:0)/400)*(ev&&ev.type==='pioggia'?1.3:1)}
+ if(reg){const fr=amicoDi(reg);if(fr&&Math.random()<.4){friendNext=fr;spawnT=Math.min(spawnT,1.3)}}
  hit.userData={k:'cust',c};
  const unl=S.unl.map(id=>SM[id]);
  let g=RI(1,2+Math.floor(S.level/3));g=Math.min(g,3+S.level);if(type==='turista')g*=2;if(type==='infl')g=Math.max(3,g);g=Math.max(1,Math.round(g*(1+.1*lv('mkt'))));c.grams=g;
  if(type==='indeciso'){c.tag=pick([...new Set(unl.flatMap(s=>s.tags))])}
+ else if(reg&&reg.fav&&S.unl.includes(reg.fav)&&Math.random()<.6)c.s=reg.fav;
  else{const stocked=unl.filter(s=>(S.stock[s.id]||0)>=g);c.s=(Math.random()<.3?unl[unl.length-1]:stocked.length&&Math.random()<.65?pick(stocked):pick(unl)).id}
  c.pat=c.patMax;
  const el=document.createElement('div');el.className='bub'+(type==='vip'?' vip':type==='infl'?' infl':'');
  const s=c.s?SM[c.s]:null;
- el.innerHTML=`<div><div class="rq">${type==='vip'?ICONS.crown:type==='infl'?ICONS.cam:''}<span class="d" style="background:${s?s.c:'conic-gradient(#ff4fd8,#ffd84a,#5dff9b,#3ee9ff,#ff4fd8)'}"></span><span class="gr">${g}g</span></div><small>${esc(s?s.n.split(' ')[0]:c.tag)}</small><div class="pb"><u></u></div></div>`;
+ el.innerHTML=`<div><div class="rq">${type==='vip'?ICONS.crown:type==='infl'?ICONS.cam:''}<span class="d" style="background:${s?s.c:'conic-gradient(#ff4fd8,#ffd84a,#5dff9b,#3ee9ff,#ff4fd8)'}"></span><span class="gr">${g}g</span></div><small>${reg&&reg.v>=1?'<b class="nm">'+esc(c.name)+'</b> · ':''}${esc(s?s.n.split(' ')[0]:c.tag)}</small><div class="pb"><u></u></div></div>`;
  document.body.appendChild(el);c.el=el;c.bar=el.querySelector('u');
  custs.push(c);return c;
 }
-function removeCust(c){scene.remove(c.pm.g);c.el.remove();const h=hits.indexOf(c.hit);if(h>=0)hits.splice(h,1);custs.splice(custs.indexOf(c),1)}
+function removeCust(c){scene.remove(c.pm.g);c.el.remove();if(c.sayEl)c.sayEl.remove();const h=hits.indexOf(c.hit);if(h>=0)hits.splice(h,1);custs.splice(custs.indexOf(c),1)}
 function leave(c,angry){c.state='out';c.wp=[ENTRY.slice(),EXIT.slice()];c.el.style.display='none';
- if(angry){S.rating=Math.max(1,S.rating-.3);const[x,y]=scr(c.pm.g.position,2.4);ft(x,y,'Che attesa!','r s');SFX.angry()}}
+ if(angry){S.rating=Math.max(1,S.rating-(c.reg?.4:.3));SFX.angry();menteVia(c)}}
 
 // commesso
 const clerk=person('normal',{shirt:0xf4f4f4,apron:true});clerk.g.position.set(5.5,0,-3.25);scene.add(clerk.g);let cashT=3,clerkAnim=0;
@@ -586,12 +634,14 @@ function fixFuse(){if(!blackout)return;blackout=false;if(ev&&ev.type==='blackout
 function serve(c,auto){if(c.state!=='q'||c.idx>2||!c.arr)return false;
  let s=c.s?SM[c.s]:null;
  if(c.tag){s=S.unl.map(id=>SM[id]).filter(x=>x.tags.includes(c.tag)&&(S.stock[x.id]||0)>=c.grams).sort((a,b)=>b.p-a.p)[0]||null}
- if(!s||(S.stock[s.id]||0)<c.grams){if(!auto){c.el.classList.remove('no');void c.el.offsetWidth;c.el.classList.add('no');SFX.err();const[x,y]=scr(c.pm.g.position,2.6);ft(x,y,'Non basta!','r s')}return false}
+ if(!s||(S.stock[s.id]||0)<c.grams){if(!auto){c.el.classList.remove('no');void c.el.offsetWidth;c.el.classList.add('no');SFX.err();const[x,y]=scr(c.pm.g.position,2.6);ft(x,y,'Non basta!','r s');menteNonBasta(c)}return false}
  S.stock[s.id]=Math.round((S.stock[s.id]-c.grams)*10)/10;
  combo=comboT>0?Math.min(10,combo+1):1;comboT=4.5;const cm=1+.15*(combo-1);
  const tm=c.type==='vip'?3:c.type==='infl'?5:c.type==='turista'?1.2:1;
  const em=ev&&ev.type==='rush'?1.5:1;
- const pay=c.grams*s.p*tm*cm*em*pmul();let tip=0;if(c.type==='nonna'||Math.random()<.22+.06*lv('decor'))tip=pay*R(.1,.25+.03*lv('decor'));
+ const pay=c.grams*s.p*tm*cm*em*pmul();let tip=0;const tipP=.18+.06*lv('decor')+(c.tr.includes('generoso')?.3:0)+(c.reg?clamp(c.reg.aff,0,100)/400:0)+c.u*.1;
+ if(c.type==='nonna'||Math.random()<tipP)tip=pay*R(.1,.25+.03*lv('decor'))*(ev&&ev.type==='festa'?2:1);
+ const waitF=1-c.pat/c.patMax,nuova=!!(c.reg&&!(c.reg.fv||{})[s.id]);
  const[x,y]=scr(c.pm.g.position,2.4);earn(pay+tip,x,y);if(tip>0)setTimeout(()=>ft(x+30,y+18,'mancia €'+fmt(tip),'p s'),180);
  fly(JARS[s.i].g.position.clone().add(new THREE.Vector3(0,.7,0)),c.pm.g.position.clone().add(new THREE.Vector3(0,1.3,0)),s.c,4);JARS[s.i].pulse=1;
  if(combo>=2){const t=$('#combo .t');t.textContent='COMBO x'+combo;t.classList.remove('hit');void t.offsetWidth;t.classList.add('hit')}
@@ -599,23 +649,391 @@ function serve(c,auto){if(c.state!=='q'||c.idx>2||!c.arr)return false;
  prog('sell',c.grams,s.id);prog('serve',1);prog('combo',combo);if(c.type==='vip')prog('vip',1);
  if(c.type==='infl'){S.rating=Math.min(5,S.rating+.5);startEv('viral')}
  emit(c.pm.g.position.clone().add(new THREE.Vector3(0,2,0)),['#ff4fd8','#ffd84a'],10,2,-4,.8);
- c.happy=1;S.tf.s=1;if(auto)clerkAnim=1;else buzz(12);leave(c,false);return true}
+ c.happy=1;S.tf.s=1;if(auto)clerkAnim=1;else buzz(12);leave(c,false);menteServito(c,{wait:waitF,tip,s,combo,nuova});return true}
 
 /* ---- eventi ---- */
 let ev=null,evT=55;
-const EVD={rush:['Ora di punta!','Clienti x3 · guadagni x1,5'],viral:['Sei virale!','L\'influencer ti ha recensito: clienti x2'],blackout:['Blackout!','Tocca il quadro elettrico in fondo alla grow room'],pests:['Invasione di parassiti!','Passa il dito sulle piante infestate'],infl:['Arriva un influencer','Servilo in fretta: paga x5']};
-function startEv(t){ev={type:t,t:t==='rush'?25:t==='viral'?20:t==='blackout'?40:8};const e=$('#ev');e.querySelector('b').textContent=EVD[t][0];e.querySelector('span').textContent=EVD[t][1];e.classList.add('on');SFX.up();
+const EVD={rush:['Ora di punta!','Clienti x3 · guadagni x1,5'],viral:['Sei virale!','L\'influencer ti ha recensito: clienti x2'],blackout:['Blackout!','Tocca il quadro elettrico in fondo alla grow room'],pests:['Invasione di parassiti!','Passa il dito sulle piante infestate'],infl:['Arriva un influencer','Servilo in fretta: paga x5'],festa:['Serata a tema!','Musica e festa: mance x2'],pioggia:['Diluvio fuori','Arriva meno gente, ma più paziente']};
+function startEv(t){ev={type:t,t:t==='rush'?25:t==='viral'?20:t==='blackout'?40:t==='festa'?25:t==='pioggia'?30:8};menteEvento(t);if(t==='festa')custs.forEach(c=>c.u=clamp(c.u+.25,-1,1));const e=$('#ev');e.querySelector('b').textContent=EVD[t][0];e.querySelector('span').textContent=EVD[t][1];e.classList.add('on');SFX.up();
  if(t==='blackout'){blackout=true;SFX.zap()}
  if(t==='pests'){let n=0;S.pots.forEach((p,i)=>{if(i<S.open&&p.s&&p.g<1&&n<4&&Math.random()<.7){p.bug=true;n++}})}
  if(t==='infl')spawnCust('infl')}
 function endEv(){if(ev&&ev.type==='blackout')blackout=false;ev=null;$('#ev').classList.remove('on');evT=R(45,80)}
 
+/* ================= MENTE DEI CLIENTI =================
+   Stesso cervello di «Caffè sotto la pioggia», adattato al negozio: ogni cliente ha un nome, un carattere
+   (8 manopole), uno stile di parola, un umore e una memoria. Gli habitué tornano, si ricordano di te e degli altri,
+   chiacchierano in fila e fanno amicizia (o si stanno antipatici). Le frasi sono costruite a pezzi (GRAM) e
+   nessuno ripete la stessa frase finché ne ha di nuove (scegli). */
+const NOMI_M=['Luca','Marco','Davide','Matteo','Andrea','Simone','Tommaso','Pietro','Gabriele','Nicola','Samuele','Riccardo','Elia','Kevin','Omar','Yuri','Jonny','Bruno','Ettore','Franco','Gianni','Raffaele','Dario','Ivan','Leo','Mirko','Nando','Oscar','Paolo','Rocco','Sandro','Teo','Ugo','Walter','Zeno','Amir','Diego','Hiro','Malik','Fabio'];
+const NOMI_F=['Giulia','Sara','Chiara','Martina','Elena','Alice','Federica','Bianca','Irene','Marta','Noemi','Ludovica','Greta','Aurora','Camilla','Viola','Asia','Nadia','Rita','Silvia','Tina','Vanessa','Zoe','Ada','Brigitte','Carla','Dalia','Emma','Fiamma','Gaia','Ines','Jasmine','Katia','Lara','Mia','Nina','Olga','Priya','Rosa','Yasmin'];
+const TRATTI={
+ chiacchierone:{p:{soc:1,ene:.7},n:['chiacchierone','chiacchierona'],i:['pettegolezzi']},
+ timido:{p:{soc:0,cal:.7},n:['timido','timida'],i:[]},
+ brontolone:{p:{bro:1,iro:.5,cal:.35},n:['brontolone','brontolona'],i:['calcio']},
+ allegro:{p:{ene:.9,cal:.8,bro:0},n:['allegro','allegra'],i:['musica']},
+ ironico:{p:{iro:1},n:['ironico','ironica'],i:['serie']},
+ filosofo:{p:{ape:1,sens:.9,ene:.3},n:['filosofo','filosofa'],i:['universo','piante']},
+ ansioso:{p:{cal:0,sens:.8},n:['ansioso','ansiosa'],i:['lavoro']},
+ romantico:{p:{rom:1,sens:.8},n:['romantico','romantica'],i:['amore','musica']},
+ sportivo:{p:{ene:1,soc:.6},n:['sportivo','sportiva'],i:['palestra','calcio']},
+ artista:{p:{sens:1,ape:.9},n:['artista','artista'],i:['arte','musica']},
+ nerd:{p:{ape:.8,soc:.3,iro:.7},n:['nerd','nerd'],i:['videogiochi','serie','universo']},
+ nottambulo:{p:{ene:.4,cal:.8,ape:.7},n:['nottambulo','nottambula'],i:['musica','serie']},
+ impaziente:{p:{cal:0,bro:.6},n:['impaziente','impaziente'],i:['lavoro']},
+ generoso:{p:{soc:.8,rom:.6,cal:.8},n:['generoso','generosa'],i:['viaggi','cucina']},
+ buongustaio:{p:{sens:.8,ape:.6},n:['buongustaio','buongustaia'],i:['cucina','viaggi']},
+ gattaro:{p:{sens:.7,soc:.4},n:['gattaro','gattara'],i:['gatti']}
+};
+const TRK=Object.keys(TRATTI);
+const TEMI_K=['musica','serie','calcio','cucina','viaggi','videogiochi','arte','piante','lavoro','universo','gatti','palestra','amore','pettegolezzi'];
+const STILE_N={caldo:'cordiale',ironico:'battuta pronta',timido:'di poche parole',brontolone:'sempre da ridire',entusiasta:'esplosivo',filosofo:'pensieroso'};
+
+/* ---------- niente ripetizioni ---------- */
+function hT(t){let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return(h>>>0).toString(36)}
+const HCACHE=new WeakMap();
+function hashes(pool){let hs=HCACHE.get(pool);if(!hs||hs.length!==pool.length)HCACHE.set(pool,hs=pool.map(x=>hT(x)));return hs}
+function scegli(pool,key,own){
+ if(!pool||!pool.length)return'';if(pool.length===1)return pool[0];
+ S.vu=S.vu||{};const rec=S.vu[key]||(S.vu[key]=[]),ud=own?(own.ud=own.ud||[]):null,hs=hashes(pool),idx=pool.map((_,i)=>i);
+ const ua=i=>ud?ud.lastIndexOf(hs[i]):-1,ra=i=>rec.lastIndexOf(hs[i]);
+ let ok=idx.filter(i=>ua(i)<0&&ra(i)<0);if(!ok.length)ok=idx.filter(i=>ua(i)<0);
+ if(!ok.length){const m=Math.min(...idx.map(i=>Math.max(ua(i),ra(i)-1000)));ok=idx.filter(i=>Math.max(ua(i),ra(i)-1000)===m)}
+ const i=pick(ok);rec.push(hs[i]);while(rec.length>Math.ceil(pool.length*.75))rec.shift();
+ if(ud){ud.push(hs[i]);while(ud.length>50)ud.shift()}
+ return pool[i]}
+
+/* ---------- frasi a pezzi ---------- */
+const maiusc=t=>t?t.charAt(0).toUpperCase()+t.slice(1):t;
+const gramPool=(k,tags)=>(GRAM[k]||[]).concat(...(tags||[]).map(g=>GRAM[k+'@'+g]?GRAM[k+'@'+g].concat(GRAM[k+'@'+g]):[]));
+function gramEspandi(t,own,d,tags){return t.replace(/\{([a-z_]+)\}/g,(m,k)=>{const cap=k.endsWith('_cap');if(cap)k=k.slice(0,-4);if(!GRAM[k]||d>6)return m;const x=gramEspandi(scegli(gramPool(k,tags),'g:'+k,own),own,d+1,tags);return cap?maiusc(x):x})}
+// una frase intera: variante per stile (k_stile), e per circostanza (k@tag) che pesa il doppio; a volte la circostanza prende tutta la frase
+function gram(k,own,sty,tags){
+ tags=tags||[];const key=sty&&GRAM[k+'_'+sty]?k+'_'+sty:k;
+ const strong=tags.filter(g=>GRAM[k+'@'+g]);
+ if(strong.length&&Math.random()<.42){const g=pick(strong);return maiusc(gramEspandi(scegli(GRAM[k+'@'+g],'g:'+k+'@'+g,own),own,0,tags))}
+ if(!GRAM[key])return'';return maiusc(gramEspandi(scegli(GRAM[key],'g:'+key,own),own,0,tags))}
+
+/* ---------- carattere ---------- */
+const P0={soc:.5,cal:.55,iro:.4,sens:.5,ape:.5,rom:.3,bro:.2,ene:.5};
+function pers(o){if(o._p)return o._p;const p={};
+ for(const k in P0){let s=P0[k],w=1;(o.tr||[]).forEach(t=>{const a=TRATTI[t]&&TRATTI[t].p;if(a&&a[k]!=null){s+=a[k]*1.6;w+=1.6}});
+  const seed=parseInt(hT(String(o.id)+k),36)%1000;p[k]=clamp(s/w+(seed/1000-.5)*.16,0,1)}
+ Object.defineProperty(o,'_p',{value:p,enumerable:false,configurable:true});return p}
+function stileDi(o){const p=pers(o);if(p.bro>.5)return'brontolone';if(p.soc<.3)return'timido';if(p.iro>.6)return'ironico';if(p.ape>.62&&p.sens>.55)return'filosofo';if(p.ene>.62)return'entusiasta';return'caldo'}
+function interessi(o){const s=new Set(o.int||[]);(o.tr||[]).forEach(t=>(TRATTI[t].i||[]).forEach(x=>s.add(x)));return[...s]}
+const gO=o=>o.f?'a':'o';
+function trattoN(o,t){return TRATTI[t].n[o.f?1:0]}
+
+/* ---------- identità ---------- */
+let uidN=0;const uid=()=>Date.now().toString(36)+(uidN++).toString(36);
+function nuovaIdentita(type){
+ const f=type==='nonna'?1:type==='vip'||type==='turista'?(Math.random()<.5?1:0):(Math.random()<.5?1:0);
+ const used=new Set((S.regs||[]).map(r=>r.n).concat(custs.map(c=>c.name)));
+ const pool=(f?NOMI_F:NOMI_M).filter(n=>!used.has(n));const n=pick(pool.length?pool:(f?NOMI_F:NOMI_M));
+ const tr=[];while(tr.length<2){const t=pick(TRK);if(!tr.includes(t)&&!(t==='timido'&&tr.includes('chiacchierone'))&&!(t==='chiacchierone'&&tr.includes('timido')))tr.push(t)}
+ if(type==='nonna'&&!tr.includes('generoso'))tr[1]='generoso';
+ const int=[pick(TEMI_K)];
+ return{id:uid(),n,f,tr,int,look:makeLook(type,f),type:type==='indeciso'?'normal':type}}
+
+/* ---------- habitué ---------- */
+const memo=(r,k,x)=>{if(!r)return;r.mem=r.mem||[];r.mem.push({k,x:x||'',t:Date.now()});while(r.mem.length>12)r.mem.shift()};
+function regDi(c){return c.reg||null}
+function diventaHabitue(c){
+ if(c.reg)return c.reg;S.regs=S.regs||[];
+ const r={id:c.id,n:c.name,f:c.f,tr:c.tr,int:c.int,look:c.look,type:c.baseType||'normal',v:0,aff:20,u:0,fav:null,mem:[],last:0,ud:c.ud||[]};
+ S.regs.push(r);
+ if(S.regs.length>40){S.regs.sort((a,b)=>(b.aff+b.v*2)-(a.aff+a.v*2));const out=S.regs.pop();Object.keys(S.rel||{}).forEach(k=>{if(k.split('|').includes(out.id))delete S.rel[k]})}
+ c.reg=r;return r}
+function scegliHabitue(){
+ const pres=new Set(custs.map(c=>c.id)),now=S.pt||0;
+ const av=(S.regs||[]).filter(r=>!pres.has(r.id)&&now-(r.last||0)>40);
+ if(!av.length)return null;
+ const w=av.map(r=>Math.max(.2,1+r.aff/25+Math.min(3,(now-(r.last||0))/300)));let t=Math.random()*w.reduce((a,b)=>a+b,0);
+ for(let i=0;i<av.length;i++){t-=w[i];if(t<=0)return av[i]}return av[0]}
+function relK(a,b){return a<b?a+'|'+b:b+'|'+a}
+function relOf(a,b){S.rel=S.rel||{};return S.rel[relK(a.id,b.id)]||null}
+function relLabel(R){if(!R)return'sconosciuti';if(R.a<=-25)return'si stanno antipatici';if(R.a>=75)return'migliori amici';if(R.a>=40)return'amici';return'conoscenti'}
+function compat(a,b){let c=1;const sa=stileDi(a),sb=stileDi(b),ia=interessi(a),ib=interessi(b);
+ if(ia.some(x=>ib.includes(x)))c+=.6;if(sa===sb)c+=.3;
+ if((sa==='brontolone'&&sb==='entusiasta')||(sb==='brontolone'&&sa==='entusiasta'))c-=1.1;
+ if((sa==='ironico'&&sb==='filosofo')||(sb==='ironico'&&sa==='filosofo'))c-=.5;
+ if(sa==='brontolone'&&sb==='brontolone')c+=.4;
+ return c}
+
+/* ---------- fumetti ---------- */
+function fillT(t,c,o){const s=c.s?SM[c.s]:SM[(c.reg&&c.reg.fav)||S.sel]||ST[0];
+ return t.replace(/\{o\}/g,gO(c)).replace(/\{N\}/g,c.name).replace(/\{X\}/g,o?o.name:'').replace(/\{V\}/g,s.n).replace(/\{G\}/g,c.grams).replace(/\{T\}/g,c.tag?TAGN[c.tag]:s.n)}
+const sayActive=()=>custs.filter(c=>c.sayT>0).length;
+function say(c,text,prio=1,dur){
+ if(!text||c.state==='gone')return false;
+ if(prio<2&&sayActive()>=(W<700?2:3)&&!(c.sayT>0))return false;
+ if(!c.sayEl){c.sayEl=document.createElement('div');c.sayEl.className='say';c.sayEl.innerHTML='<div></div>';document.body.appendChild(c.sayEl)}
+ c.sayEl.firstChild.textContent=text;c.sayEl.classList.remove('on');void c.sayEl.offsetWidth;c.sayEl.classList.add('on');
+ c.sayT=dur||clamp(1.8+text.length*.055,2.4,5.5);c.talkCd=R(5,9);return true}
+function tags(c){const t=[];const h=new Date().getHours();t.push(h<6?'notte':h<12?'mattina':h<19?'pomeriggio':h<23?'sera':'notte');
+ if(c){if(c.u>.4)t.push('felice');else if(c.u<-.3)t.push('giu');if(c.patMax&&c.pat/c.patMax<.45)t.push('attesa')}
+ const q=custs.filter(x=>x.state==='q'||x.state==='in').length;if(q>=6)t.push('pieno');else if(q<=2)t.push('vuoto');
+ if(ev&&(ev.type==='festa'||ev.type==='pioggia'))t.push(ev.type);if(lv('drone'))t.push('drone');if(lv('decor')>=2)t.push('decor');
+ return t}
+function parla(c,k,prio,o,extra){const t=gram(k,c,stileDi(c),tags(c).concat(extra||[]));return say(c,fillT(t,c,o),prio)}
+
+/* ---------- momenti ---------- */
+// all'ingresso in fila
+function menteArrivo(c){
+ if(c.reg){const r=c.reg,m=r.mem&&r.mem[r.mem.length-1];
+  if(m&&Math.random()<.6&&GRAM['ricordo_'+m.k]){const o={name:m.x};setTimeout(()=>{if(c.state==='q'||c.state==='in')say(c,fillT(gram('ricordo_'+m.k,c,stileDi(c),tags(c)),c,o),1)},300);return}
+  parla(c,'saluto_reg',1)}
+ else if(Math.random()<.55)parla(c,'saluto',1);
+ // amici già in fila si salutano
+ const fr=custs.find(o=>o!==c&&o.reg&&c.reg&&(o.state==='q'||o.state==='in')&&(relOf(c,o)||{}).a>=40);
+ if(fr)setTimeout(()=>{if(c.state==='q')say(c,fillT(scegli(GRAM.saluta_amico,'g:sa',c),c,fr),2)},2600)}
+// arrivato al bancone: ordina
+function menteOrdine(c){
+ if(c.tag)return parla(c,'ordine_tag',1);
+ if(c.reg&&c.reg.fav===c.s&&c.reg.v>=2)return parla(c,'ordine_solito',1);
+ parla(c,'ordine',1)}
+function menteServito(c,info){
+ const r=diventaHabitueForse(c);const fast=info.wait<.35,slow=info.wait>.7;
+ const t=[];if(fast)t.push('veloce');if(slow)t.push('lento');if(info.tip>0)t.push('mancia');if(r&&r.fav===info.s.id&&r.v>=2)t.push('preferita');
+ c.u=clamp(c.u+(fast?.25:slow?-.15:.08)+(info.combo>=3?.1:0),-1,1);
+ say(c,fillT(gram('servito',c,stileDi(c),tags(c).concat(t)),c),2);
+ if(r){r.v++;r.last=S.pt||0;r.u=c.u;r.aff=clamp(r.aff+(fast?6:slow?1:3)+(info.combo>=3?2:0),-50,100);
+  const fv=r.fv||(r.fv={});fv[info.s.id]=(fv[info.s.id]||0)+1;r.fav=Object.keys(fv).sort((a,b)=>fv[b]-fv[a])[0];
+  memo(r,fast?'veloce':slow?'lento':info.nuova?'nuova':'servito',info.s.n);if(info.tip>0&&Math.random()<.5)memo(r,'mancia');
+  if(r.v===3)ft(...scr(c.pm.g.position,3.2),c.name+' è un habitué!','p s')}}
+function diventaHabitueForse(c){if(c.reg)return c.reg;if(c.type==='infl')return null;if(Math.random()<.4||S.served<4){const r=diventaHabitue(c);r.v=0;return r}return null}
+function menteVia(c){const r=c.reg;parla(c,'via',2);c.u=clamp(c.u-.4,-1,1);if(r){r.aff=clamp(r.aff-8,-50,100);r.u=c.u;r.last=S.pt||0;memo(r,'via')}}
+function menteNonBasta(c){parla(c,'non_basta',2);c.u=clamp(c.u-.1,-1,1)}
+function menteTocco(c){if(c.sayT>0)return;parla(c,'tocco',2);if(c.reg)c.reg.aff=clamp(c.reg.aff+.5,-50,100)}
+function menteEvento(t){if(!GRAM['ev_'+t])return;const q=custs.filter(c=>c.state==='q'||c.state==='in');
+ q.sort(()=>Math.random()-.5).slice(0,2).forEach((c,k)=>setTimeout(()=>{if(c.state==='q'||c.state==='in')say(c,fillT(scegli(GRAM['ev_'+t],'g:ev'+t,c),c),2)},400+k*900))}
+// cose che il cliente nota nel negozio (e che aiutano a giocare)
+function consiglio(c){
+ const P_=S.pots.slice(0,S.open);
+ if(blackout)return'buio';
+ if(P_.some(p=>p.s&&p.bug))return'bug';
+ if(P_.filter(p=>p.s&&p.g>=1).length>=2)return'oro';
+ if(P_.some(p=>p.s&&p.g<1&&p.w<.2))return'sete';
+ if(c.s&&(S.stock[c.s]||0)<c.grams)return'vuoto';
+ if(UPS.some(u=>lv(u.id)<u.max&&S.money>=upCost(u)*1.5)&&Math.random()<.4)return'potenzia';
+ return null}
+let mindT=4,conv=null,consCd=8;
+function mindTick(dt){
+ consCd-=dt;custs.forEach(c=>{if(c.sayT>0){c.sayT-=dt;if(c.sayT<=0&&c.sayEl)c.sayEl.classList.remove('on')}c.talkCd=(c.talkCd||0)-dt});
+ if(conv){conv.t-=dt;if(conv.t<=0){const l=conv.lines.shift();
+   if(!l||[conv.a,conv.b].some(x=>x.state!=='q')){finisciConv();}
+   else{const[w,txt]=l;say(w,txt,2);conv.t=clamp(1.4+txt.length*.05,2.2,4.2);if(!conv.lines.length)finisciConv(true)}}
+  return}
+ mindT-=dt;if(mindT>0)return;
+ const q=custs.filter(c=>c.state==='q'&&c.talkCd<=0&&!(c.sayT>0));
+ mindT=R(3,6.5)*(q.length>3?.8:1.1);
+ if(!q.length)return;
+ // due vicini in fila chiacchierano
+ if(Math.random()<.5){const pairs=[];q.forEach(a=>q.forEach(b=>{if(a!==b&&Math.abs(a.idx-b.idx)===1&&a.idx<b.idx)pairs.push([b,a])}));
+  if(pairs.length){const[a,b]=pick(pairs);const pa=pers(a);if(Math.random()<.35+pa.soc*.6){iniziaConv(a,b);return}}}
+ const w=q.map(c=>.4+pers(c).soc);let t=Math.random()*w.reduce((x,y)=>x+y,0),c=q[0];for(let i=0;i<q.length;i++){t-=w[i];if(t<=0){c=q[i];break}}
+ const cs=consCd<=0?consiglio(c):null;
+ if(cs&&Math.random()<.6){consCd=R(14,22);say(c,fillT(scegli(GRAM['cons_'+cs],'g:cons'+cs,c),c),1);return}
+ if(c.patMax&&c.pat/c.patMax<.3&&!c.impD){c.impD=1;parla(c,'impaziente',1);return}
+ parla(c,'pensiero',0)}
+function iniziaConv(a,b){
+ const R0=a.reg&&b.reg?relOf(a,b):null,lines=[],sa=stileDi(a),sb=stileDi(b),tg=tags(a);
+ const g=(k,c,o,extra)=>fillT(gram(k,c,stileDi(c),tg.concat(extra||[])),c,o);
+ if(R0&&R0.a<=-25){lines.push([a,fillT(scegli(GRAM.apri_rivale,'g:ar',a),a,b)],[b,fillT(scegli(GRAM.risp_rivale,'g:rr',b),b,a)])}
+ else{
+  lines.push([a,R0&&R0.a>=40?fillT(scegli(GRAM.apri_amico,'g:aa',a),a,b):g('apri',a,b)]);
+  lines.push([b,R0&&R0.a>=40?fillT(scegli(GRAM.risp_amico,'g:ra',b),b,a):g('risposta',b,a)]);
+  // un argomento: quello che interessa di più a chi apre, meglio se in comune
+  const ia=interessi(a),ib=interessi(b),com=ia.filter(x=>ib.includes(x));const tema=pick(com.length?com:ia.length?ia:TEMI_K);
+  if(Math.random()<.85&&TEMI[tema]){lines.push([a,fillT(scegli(TEMI[tema].d,'t:'+tema+'d',a),a,b)]);lines.push([b,fillT(scegli(TEMI[tema].r,'t:'+tema+'r',b),b,a)]);
+   lines.push([a,g('reazione',a,b,com.length?['comune']:[])])}
+ }
+ conv={a,b,lines,t:.2};a.talkCd=b.talkCd=99}
+function finisciConv(ok){const{a,b}=conv||{};conv=null;mindT=R(2,4);if(!a)return;a.talkCd=R(6,10);b.talkCd=R(6,10);if(!ok)return;
+ // il legame cresce (solo tra habitué: gli altri lo diventano servendoli)
+ if(a.type==='infl'||b.type==='infl')return;diventaHabitue(a);diventaHabitue(b);S.rel=S.rel||{};const k=relK(a.id,b.id),R0=S.rel[k]||(S.rel[k]={a:0,n:0});
+ const prev=relLabel(R0);R0.n++;R0.a=clamp(R0.a+11*compat(a,b)*R(.6,1.4)-3,-60,100);const now=relLabel(R0);
+ if(prev!==now&&now!=='conoscenti'){const[x,y]=scr(a.pm.g.position,3.4);
+  const txt=now==='amici'?`${a.name} e ${b.name} sono diventati amici!`:now==='migliori amici'?`${a.name} e ${b.name}: migliori amici!`:`${a.name} e ${b.name} non si sopportano...`;
+  ft(x,y,txt,now==='si stanno antipatici'?'r s':'p s');memo(a.reg,now==='si stanno antipatici'?'rivale':'amico',b.name);memo(b.reg,now==='si stanno antipatici'?'rivale':'amico',a.name);
+  if(now!=='si stanno antipatici'){a.u=clamp(a.u+.2,-1,1);b.u=clamp(b.u+.2,-1,1)}}}
+function amicoDi(r){const pres=new Set(custs.map(c=>c.id));let best=null,ba=39;Object.entries(S.rel||{}).forEach(([k,R0])=>{if(R0.a<=ba)return;const ids=k.split('|');if(!ids.includes(r.id))return;const o=ids[0]===r.id?ids[1]:ids[0];const ro=(S.regs||[]).find(x=>x.id===o);if(ro&&!pres.has(ro.id)){best=ro;ba=R0.a}});return best}
+function umoreE(u){return u>.4?'😄':u>.05?'🙂':u>-.3?'😐':'😔'}
+const MEM_T={veloce:'Servit{o} al volo ({x})',lento:'Ha aspettato parecchio',nuova:'Ha provato il {x}',servito:'Ha preso il {x}',mancia:'Ti ha lasciato la mancia',via:'Se n\'è andat{o} arrabbiat{o}',amico:'Ha fatto amicizia con {x}',rivale:'Ha litigato con {x}'};
+function memTxt(r,m){return(MEM_T[m.k]||m.k).replace(/\{o\}/g,gO(r)).replace(/\{x\}/g,m.x||'')}
+function clientiHTML(){
+ const rs=(S.regs||[]).slice().sort((a,b)=>b.aff-a.aff);
+ let h=`<p class="note">Chi serve bene torna. Gli habitué hanno un carattere, un umore e una memoria: si ricordano come li hai trattati e fanno amicizia tra loro in fila. Tocca un cliente in fila per sentire cosa pensa.</p>`;
+ if(!rs.length)return h+'<p class="note">Ancora nessun habitué: servi qualche cliente.</p>';
+ h+=rs.map(r=>{const fr=Object.entries(S.rel||{}).filter(([k,R0])=>k.split('|').includes(r.id)&&(R0.a>=40||R0.a<=-25)).map(([k,R0])=>{const o=k.split('|').find(x=>x!==r.id),ro=(S.regs||[]).find(x=>x.id===o);return ro?(R0.a<0?'⚡':'♥')+' '+esc(ro.n):''}).filter(Boolean);
+  const m=r.mem&&r.mem[r.mem.length-1],fav=r.fav&&SM[r.fav];
+  return`<div class="card cl"><div class="ico" style="background:#${(r.look&&r.look.shirt||0x888888).toString(16).padStart(6,'0')}">${umoreE(r.u||0)}</div><div class="tx"><h4>${esc(r.n)} <small>${r.tr.map(t=>trattoN(r,t)).join(' · ')}</small></h4><p>${STILE_N[stileDi(r)]} · ${r.v} visite${fav?' · ama il '+esc(fav.n):''}</p>${m?`<p><i>${esc(memTxt(r,m))}</i></p>`:''}${fr.length?`<p>${fr.join(' &nbsp; ')}</p>`:''}<div class="pips" style="display:block;height:4px;background:#ffffff1c;border-radius:4px;overflow:hidden"><i class="on" style="display:block;height:100%;width:${clamp(r.aff,0,100)}%;background:var(--p)"></i></div></div></div>`}).join('');
+ return h}
+
+/* ---------- le parole ---------- */
+const GRAM={
+ ciao:['ciao','buonasera','ehi','salve','eccomi','ciao a tutti','yo','ehilà'],
+ saluto:['{ciao_cap}! {prima_cap}.','{ciao_cap}. {prima_cap}, {aspettativa}.','{prima_cap}. {aspettativa_cap}.'],
+ saluto_timido:['{ciao_cap}... {prima}.','*{gesto_timido}*'],
+ saluto_brontolone:['{ciao_cap}. {prima_cap}, vediamo se ne vale la pena.','{ciao_cap}. Spero non ci sia da aspettare.'],
+ saluto_entusiasta:['{ciao_cap}! {prima_cap}, che luci pazzesche!','{ciao_cap}! {aspettativa_cap}!'],
+ saluto_ironico:['{ciao_cap}. {prima_cap}: se non mi piace, mi lamento online.','{ciao_cap}. Questa è la fila per il paradiso?'],
+ prima:['è la prima volta che entro','un amico mi ha parlato di questo posto','ho visto le luci rosa da fuori','passavo di qui per caso','ho letto le recensioni','mi hanno detto che qui si sta bene','abito qui dietro e non ero mai entrat{o}','mi ha mandato mia cugina'],
+ aspettativa:['speriamo bene','dicono che il {V} sia speciale','sono curios{o}','ho sentito grandi cose','vediamo cosa mi consigli','mi fido del passaparola'],
+ saluto_reg:['{ciao_cap}! {tornato_cap}.','{ciao_cap}, {tornato}.','{tornato_cap}! {come_va_cap}?','*{gesto}* {tornato_cap}.'],
+ saluto_reg_brontolone:['{ciao_cap}. {tornato_cap}, che ci vuoi fare.','Sempre qui, eh. Come me.'],
+ saluto_reg_entusiasta:['{ciao_cap}! {tornato_cap}! {come_va_cap}?','Eccomiii! {tornato_cap}!'],
+ saluto_reg_timido:['{ciao_cap}... {tornato}.','*fa un piccolo cenno*'],
+ 'saluto_reg@giu':['Ciao... giornata no, oggi.','Eccomi. Mi serviva proprio passare.'],
+ 'saluto_reg@felice':['Ciao! Oggi è una giornata stupenda!','Eccomi! Ho delle notizie bellissime!'],
+ tornato:['eccomi di nuovo','sono tornat{o}','non riuscivo a stare lontan{o}','ormai sono di casa','solita ora, solito posto','mi mancava questo posto','rieccomi qui','non potevo saltare il giro'],
+ come_va:['come va il raccolto','tutto bene con le piante','come gira oggi','novità in negozio','come stai'],
+ ricordo_veloce:['L\'ultima volta mi hai servito in un lampo. Rifacciamo?','Torno perché qui sei velocissim{o}.'],
+ ricordo_lento:['Speriamo che oggi la fila vada più veloce di ieri...','L\'altra volta ho aspettato un secolo. Oggi?'],
+ ricordo_nuova:['Il {X} dell\'altra volta era spaziale!','Sono tornat{o} per il bis del {X}.'],
+ ricordo_servito:['Eccomi, come promesso.','Il solito giro, il solito sorriso.'],
+ ricordo_mancia:['Ciao! Oggi niente mancia... scherzo.','Mi sei piaciut{o} l\'ultima volta, ti ricordi di me?'],
+ ricordo_via:['Ci riprovo. L\'altra volta me ne sono andat{o}...','Ok, seconda possibilità. Non deludermi.'],
+ ricordo_amico:['Chissà se c\'è anche {X} oggi.','Ho detto a {X} di passare, magari arriva.'],
+ ricordo_rivale:['Spero di non incontrare {X}...','Se vedo {X} faccio finta di niente.'],
+ ordine:['{G}g di {V}, {grazie}.','Mi dai {G}g di {V}?','Vorrei {G}g di {V}.','{V}, {G}g. {grazie_cap}.'],
+ ordine_brontolone:['{G}g di {V}. E che sia buono.','{V}. Con calma... ma veloce.'],
+ ordine_entusiasta:['{G}g di {V}! Non vedo l\'ora!','Dammi il {V}! Tutto il {V}!'],
+ ordine_timido:['Ehm... {G}g di {V}? Se c\'è...','*indica il barattolo* Quello... il {V}.'],
+ ordine_ironico:['{G}g di {V}, e un sorriso se avanza.','Il {V}. Per la scienza, ovvio.'],
+ ordine_solito:['Il solito: {G}g di {V}.','Lo sai già: {V}!','Il mio {V}, come sempre.','Il {V}, e fai finta che non sia la terza volta questa settimana.','Indovina? {V}, {G}g.'],
+ ordine_tag:['Vorrei {T}. Mi consigli tu?','Non so... {T}?','Sorprendimi con {T}.'],
+ grazie:['grazie','per favore','se puoi','grazie mille','dai'],
+ pensiero:['{scena_cap}. {sensazione_cap}.','{ora_cap} {desiderio}.','*{gesto}* {sensazione_cap}.','{scena_cap}, e {pensierino}.','{sensazione_cap}: {motivo}.'],
+ pensiero_brontolone:['{scena_cap}. {lamento_cap}.','*{gesto}* {lamento_cap}. Però non è male.','{lamento_cap}. Almeno la musica è buona.'],
+ pensiero_entusiasta:['{scena_cap}! {gioia_cap}!','*{gesto}* {gioia_cap}!','{ora_cap} {desiderio}! {gioia_cap}!'],
+ pensiero_timido:['*{gesto_timido}*','{scena_cap}... {piano}.','*{gesto_timido}* ...{piano}.'],
+ pensiero_ironico:['{scena_cap}. {battuta_cap}.','*{gesto}* {battuta_cap}.','{ora_cap} {desiderio}. {battuta_cap}.'],
+ pensiero_filosofo:['{scena_cap}. {riflessione_cap}.','*{gesto}* {riflessione_cap}.','{riflessione_cap}.'],
+ 'pensiero@attesa':['{lamento_attesa_cap}.','*guarda l\'orologio* {lamento_attesa_cap}.','{lamento_attesa_cap}... {pensierino}.'],
+ 'pensiero@pieno':['Quanta gente, è il posto giusto.','Fila lunga: buon segno, no?','Pieno così non l\'avevo mai visto.'],
+ 'pensiero@vuoto':['Che bello quando è tranquillo.','Nessuno in fila, il paradiso.','Silenzio e luci rosa. Perfetto.'],
+ 'pensiero@felice':['Oggi gira tutto bene.','Mi sento leggerissim{o}.','Oggi sorrido a tutti, scusate.','Sono di buon umore, si vede?'],
+ 'pensiero@giu':['Giornata storta... speriamo migliori.','Avevo proprio bisogno di passare di qui.','*sospira* Che settimana.','Oggi non è giornata, ma qui un po\' passa.'],
+ 'pensiero@notte':['A quest\'ora il mondo è più gentile.','Gente della notte, la mia gente.'],
+ 'pensiero@mattina':['Così presto e già qui. Non giudicatemi.','Colazione dei campioni.'],
+ 'pensiero@festa':['Che serata! Si sente la festa nell\'aria.','Con questa musica mi viene da ballare.'],
+ 'pensiero@pioggia':['Fuori diluvia, qui dentro si sta da dio.','Ho le scarpe fradicie, ma ne valeva la pena.'],
+ scena:['le luci rosa della grow room sembrano un acquario','quella pianta in fondo è enorme','il bancone profuma di {V}','la musica arriva dritta allo stomaco','il barattolo del {V} brilla come una caramella','le foglie luccicano sotto le lampade','qualcuno in fila canticchia','il pavimento di legno scricchiola','l\'insegna verde fa un ronzio rilassante','dalla grow room arriva un tepore piacevole','le piante sembrano ballare','i barattoli sono allineati come soldatini','la polvere luminosa galleggia nell\'aria'],
+ 'scena@drone':['quel drone annaffia meglio di me','il drone fa un ronzio da gatto contento'],
+ 'scena@decor':['l\'arredamento qui è sempre più bello','quell\'angolo nuovo ha un\'aria comodissima'],
+ sensazione:['si sta bene','mi rilassa','mi piace un sacco','mi fa sentire a casa','è proprio la mia atmosfera','mi mette di buon umore','respiro meglio','ci voleva'],
+ piano:['bello','si sta bene','mi piace','ci voleva'],
+ desiderio:['mi farei una dormita di tre giorni','mi guarderei un film sul divano','voglio ascoltare un disco intero','mi mangerei una pizza gigante','starei sul tetto a guardare le stelle','mi metterei a disegnare','andrei al mare','chiamerei un vecchio amico'],
+ gesto:['si stiracchia','tamburella sul bancone','canticchia','guarda le piante','sorride','si sistema il cappuccio','controlla il telefono','annusa l\'aria','muove la testa a ritmo'],
+ gesto_timido:['guarda per terra','si tormenta la manica','sorride appena','fa un mezzo saluto','si nasconde dietro il telefono'],
+ motivo:['la settimana è stata lunghissima','domani non lavoro','il capo mi ha fatto impazzire','ho appena finito un esame','fuori è tutto troppo veloce','ho bisogno di staccare','oggi è il mio giorno libero'],
+ pensierino:['tutto il resto può aspettare','fuori il mondo corre','stasera niente pensieri','mi sa che torno presto','il telefono resta in tasca'],
+ lamento:['ai miei tempi le piante crescevano da sole','la musica è troppo alta','c\'è sempre qualcuno davanti a me','i prezzi sono saliti, eh','ho le gambe stanche','fa caldo qui dentro'],
+ gioia:['adoro questo posto','che vibes','sto benissimo','è il negozio più bello della città','voglio vivere qui','cinque stelle, anzi sei'],
+ battuta:['se aspetto ancora mi crescono le foglie','qui pure le piante hanno più vita sociale di me','dovrei pagare l\'affitto, ormai','il drone ha un futuro più roseo del mio','credo di essere diventat{o} fotosintetic{o}','mi sono innamorat{o} di un barattolo'],
+ riflessione:['ogni pianta è un piccolo universo','in fondo anche noi cresciamo verso la luce','il tempo qui dentro scorre in un altro modo','chissà se le piante sognano','siamo tutti semi che aspettano la pioggia giusta','la pazienza è una forma di gentilezza'],
+ lamento_attesa:['ma quanto ci vuole','sto mettendo radici','dai che si fa notte','qui si invecchia','sono in fila da un\'era geologica','il mio turno arriva o no'],
+ ora:['stasera','adesso','dopo il lavoro','prima di tornare a casa','a quest\'ora','dopo una giornata così'],
+ servito:['{grazie_cap}! {complimento_cap}.','Perfetto, {complimento}.','{complimento_cap}! Ci vediamo presto.','*{gesto}* {complimento_cap}.'],
+ servito_brontolone:['Era ora. Però {complimento}.','Mh. Buono. Non dirlo in giro.','Grazie. La prossima volta più veloce, eh.'],
+ servito_entusiasta:['Sìì! {complimento_cap}!','Grazie milleee! {gioia_cap}!','Wow! {complimento_cap}!'],
+ servito_timido:['Grazie... davvero.','*sorride* Grazie.','Ah, grazie... {complimento}.'],
+ servito_ironico:['Ti darei cinque stelle, ma ne ho solo quattro.','Grazie, ora posso tornare a fissare il muro.','Perfetto, il mio divano ringrazia.'],
+ servito_filosofo:['Grazie. {riflessione_cap}.','Il ciclo si compie. Grazie.'],
+ 'servito@veloce':['Già fatto? Sei velocissim{o}!','Servizio lampo, così mi piace!','Neanche il tempo di guardarmi intorno. Grande!','Più veloce della luce!','Così sì che si lavora.','Wow, non ho fatto in tempo a scegliere la canzone.','Velocità da campione.'],
+ 'servito@lento':['Finalmente... comunque grazie.','Ci è voluto, ma eccoci.','La prossima volta mi porto un panino.','Mi era cresciuta la barba. Grazie.','Ok, ma la prossima volta corri.'],
+ 'servito@preferita':['Il mio {V}! Mi conosci bene.','Ah, il {V}. Sapore di casa.','Non tradirò mai il {V}.'],
+ 'servito@mancia':['Tieni il resto, te lo meriti.','Ecco qualcosa in più per te.','Una mancia per le piante.','Questa è per il drone.','Offro io un fertilizzante alle piante.'],
+ complimento:['sei il top','qui si sta da dio','profuma da paura','sempre una garanzia','sei gentilissim{o}','servizio da cinque stelle','torno sicuro'],
+ non_basta:['Come, è finito il {V}?','Niente {V}? Peccato...','Aspetto che raccogli, ok?','Ma il barattolo è vuoto!'],
+ non_basta_brontolone:['Niente {V}? E io che sono venut{o} a fare?','Vuoto?! Ma che negozio è?'],
+ via:['Basta, me ne vado.','Torno un\'altra volta... forse.','Troppa attesa per me.','Ciao, eh.'],
+ via_brontolone:['Mai più! ...fino a domani.','Una vergogna. Lo scrivo nelle recensioni.','Me ne vado, e lo dico a tutti.'],
+ via_timido:['*se ne va in silenzio*','Scusate... devo andare.'],
+ via_entusiasta:['Nooo, devo scappare! Ci riprovo!','Peccato! Torno, giuro!'],
+ via_ironico:['Torno quando avrete il teletrasporto.','Ho fatto la muffa. Ciao.'],
+ impaziente:['{lamento_attesa_cap}!','Ehi, ci sono anch\'io!','*sbuffa*','Allora, si muove questa fila?'],
+ impaziente_timido:['*guarda l\'orologio*','Ehm... scusa...'],
+ impaziente_brontolone:['Ma è possibile?!','Sto invecchiando qui!'],
+ tocco:['Ciao! Aspetto il mio turno.','Tranquill{o}, aspetto.','Ehi! Sì, sono in fila.','Prima loro, poi io.'],
+ tocco_entusiasta:['Ciaooo! Arrivo arrivo!','Sei il miglior negoziante del mondo!'],
+ tocco_brontolone:['Sì sì, aspetto. Che altro posso fare.','Non spingere, sono in fila.'],
+ tocco_timido:['Oh! Ehm... ciao.','*arrossisce*'],
+ tocco_ironico:['Faccio la fila da professionista.','Mi stai controllando?'],
+ tocco_filosofo:['L\'attesa è parte del viaggio.','Il mio turno verrà, come la primavera.'],
+ cons_oro:['Quelle piante con la stella sono pronte: raccogli!','Le piante dorate aspettano solo te!','Guarda che quelle piante sono pronte da un po\'.','Raccogli, che poi si sciupano!'],
+ cons_sete:['Le piante con la goccia hanno sete, poverine.','Annaffia quelle piante, hanno la goccia!','Quelle foglie gialle chiedono acqua.'],
+ cons_bug:['C\'è un parassita su una pianta! Schiaccialo!','Quella pianta ha un ospite rosso...'],
+ cons_buio:['Il quadro elettrico in fondo! Toccalo!','Riaccendi la luce dal quadro nella grow room!'],
+ cons_vuoto:['Il barattolo del {V} è quasi vuoto...','Ti sta finendo il {V}, sai?'],
+ cons_potenzia:['Con tutti quei soldi potresti potenziare qualcosa!','Hai pensato a delle lampade nuove?','Un commesso ti farebbe comodo, eh.'],
+ apri:['Anche tu qui per il {V}?','Che fila oggi, eh?','Scusa, è buono il {V}?','Prima volta qui?','Bella questa musica, no?','Hai visto quanto sono grandi quelle piante?'],
+ apri_timido:['Ehm... scusa, è lunga la fila?','*sorride timidamente*'],
+ apri_brontolone:['Questa fila non finisce mai, eh?','Ma tu hai capito come funziona qui?'],
+ risposta:['Eh sì, ormai è un rito.','Sì! Me l\'hanno consigliato.','Già, ma ne vale la pena.','Ahah, vero.','Assolutamente.','Ogni tanto ci vuole.'],
+ risposta_brontolone:['Mh. Sì.','Purtroppo sì.','Non parlarmene.','Se la fila si muovesse...'],
+ risposta_entusiasta:['Sìì! È il mio posto preferito!','Assolutamente! Che vibes!','Troppo bello qui!'],
+ risposta_timido:['Ah... sì.','*annuisce*','S-sì, credo.'],
+ risposta_ironico:['No, sono qui per l\'idromassaggio.','Sì, mi hanno detto che regalano piante.','Ovvio, è la mia palestra.'],
+ risposta_filosofo:['Siamo tutti qui per qualcosa, no?','Le strade portano sempre qui.'],
+ reazione:['Ahah, mi piaci.','Ma dai! Pensa te.','Ci sta.','Ti capisco benissimo.','Vero!','Bello sentirlo.'],
+ 'reazione@comune':['Anch\'io! Dobbiamo parlarne meglio.','No, ma siamo uguali!','Finalmente qualcuno che mi capisce.'],
+ reazione_brontolone:['Mh, se lo dici tu.','Contento tu.','Bah.'],
+ reazione_entusiasta:['Ma è fantastico!','Noo, troppo bello!'],
+ reazione_timido:['*annuisce sorridendo*','Che bello...'],
+ reazione_ironico:['Questa me la segno.','E io che pensavo di essere strano.'],
+ apri_amico:['Ehi {X}! Che ci fai qui?','{X}! Ti stavo pensando.','Guarda chi c\'è: {X}!','{X}! Ancora tu? Ahah'],
+ risp_amico:['{X}! Che bello vederti!','Lo sapevo che ti trovavo qui.','Il destino, {X}.','Ciao {X}! Ti tengo il posto.'],
+ saluta_amico:['Ehi {X}! Sei qui anche tu!','{X}! Ciao!','*saluta {X} con la mano*'],
+ apri_rivale:['Oh. {X}.','Ancora tu, {X}?','Ma guarda chi c\'è...'],
+ risp_rivale:['Già. Purtroppo.','Non cominciare.','Fai finta di non vedermi.'],
+ ev_blackout:['Chi ha spento la luce?!','Aiuto, il buio!','Le piante! Riaccendete!'],
+ ev_pests:['Ehm... quella pianta si muove?','Bleah, parassiti!'],
+ ev_rush:['Ma quanta gente!','Tutti qui oggi?'],
+ ev_viral:['Ti ho visto online! Sei famos{o}!','Il negozio è diventato virale!'],
+ ev_infl:['Ma quello è un influencer?','Facciamoci una foto!'],
+ ev_festa:['Musica! Si fa festa!','Stasera si balla!'],
+ ev_pioggia:['Che diluvio fuori!','Mi riparo qui un po\'.']
+};
+const TEMI={
+ musica:{d:['Che musica ascolti ultimamente?','Sei andat{o} a qualche concerto?'],r:['Solo vinili, ormai.','Lo-fi tutto il giorno.','Rap italiano, a palla.','Jazz, quando piove.','Ho visto un concerto pazzesco settimana scorsa.']},
+ serie:{d:['Stai guardando qualche serie?','Hai visto l\'ultima stagione?'],r:['Sì, una al giorno, è un problema.','Mi hanno spoilerato tutto, che rabbia.','Riguardo sempre la stessa, è più sicuro.','Una di fantascienza, bellissima.']},
+ calcio:{d:['Hai visto la partita?','Per chi tifi?'],r:['Non me ne parlare, che disastro.','Abbiamo vinto all\'ultimo minuto!','Tifo per chi perde, soffro meglio.','L\'arbitro era cieco.']},
+ cucina:{d:['Cosa cucini stasera?','Sai fare la carbonara vera?'],r:['Pasta e patate, la mia specialità.','Ho un forno che fa paura.','Stasera ordino, onestamente.','Sto imparando il ramen.']},
+ viaggi:{d:['Dove vorresti andare?','Sei mai stat{o} ad Amsterdam?'],r:['Giappone, prima o poi.','Un viaggio in treno senza meta.','Sono appena tornat{o} dal mare.','Islanda, per vedere l\'aurora.']},
+ videogiochi:{d:['Giochi a qualcosa?','Hai provato quel gioco nuovo?'],r:['Ci gioco fino alle tre di notte.','Sono bloccat{o} al boss finale da settimane.','Solo giochi tranquilli, sono una persona serena.','Ho ricominciato un classico.']},
+ arte:{d:['Disegni ancora?','Sei andat{o} alla mostra?'],r:['Sto dipingendo piante, guarda caso.','Un murale nel quartiere, vieni a vederlo.','Ho il blocco dell\'artista.','Bellissima, ci torno.']},
+ piante:{d:['Hai piante a casa?','Come fanno a crescere così?'],r:['Un cactus, e muore pure lui.','Ho una giungla in salotto.','Le parlo ogni mattina.','Il segreto è la luce rosa, credo.']},
+ lavoro:{d:['Come va il lavoro?','Ancora in quell\'ufficio?'],r:['Il capo è un incubo.','Mi sono licenziat{o}, mi sento liber{o}.','Turno di notte, sono uno zombie.','Tutto bene, ma ho bisogno di ferie.']},
+ universo:{d:['Secondo te ci sono gli alieni?','Hai mai pensato a quanto è grande lo spazio?'],r:['Ci stanno guardando, ne sono sicur{o}.','Siamo polvere di stelle, letteralmente.','Ogni volta che ci penso mi gira la testa.','Gli alieni verrebbero qui, ovvio.']},
+ gatti:{d:['Hai animali?','Come sta il tuo gatto?'],r:['Il mio gatto mi ignora, lo adoro.','Ho adottato un cane enorme.','Due gatti e un pesce rosso.','Il gatto dorme sulla mia tastiera.']},
+ palestra:{d:['Vai ancora in palestra?','Corri ancora la mattina?'],r:['Tre volte a settimana, in teoria.','Ho fatto 10 km stamattina!','La tessera ce l\'ho, conta?','Yoga, per l\'equilibrio interiore.']},
+ amore:{d:['Come va col tuo amore?','Sei ancora single?'],r:['Una cena perfetta, ieri.','Single e felice.','Ci siamo conosciuti in un posto così.','È complicato, come sempre.']},
+ pettegolezzi:{d:['Hai saputo le ultime?','Sai chi ho visto ieri?'],r:['Racconta tutto!','Non ci credo!','Lo sapevo già, ovvio.','Mi servono i dettagli.']}
+};
+
 /* ================= INPUT ================= */
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let down=false,lx=0,ly=0,gest=new Set(),started=false;
-function pickAt(x,y){ndc.set(x/W*2-1,-(y/H)*2+1);ray.setFromCamera(ndc,camera);const h=ray.intersectObjects(hits.concat([fuseHit]),false);return h.length?h[0].object.userData:null}
+// tocco: vince l'oggetto più vicino sullo schermo (pianta, icona sopra la pianta, cliente o il suo fumetto), non la prima scatola invisibile
+function pickAt(x,y,swipe){
+ const u=W/(camera.right-camera.left),rad=swipe?Math.max(18,.6*u):Math.max(28,1*u);let best=null,bd=rad;
+ const seg=(a,b)=>{const vx=b[0]-a[0],vy=b[1]-a[1],l=vx*vx+vy*vy||1,t=clamp(((x-a[0])*vx+(y-a[1])*vy)/l,0,1);return Math.hypot(a[0]+vx*t-x,a[1]+vy*t-y)};
+ const pt=(a,k=1)=>Math.hypot(a[0]-x,a[1]-y)*k;
+ P.forEach((o,i)=>{if(i>S.open||i>=12)return;const p=o.root.position,ps=S.pots[i];
+  const top=i<S.open&&ps.s?.9+1.9*(.35+.65*ps.g)*1.15*.75:.7;let d=seg(scr(p,.2),scr(p,top));
+  if(o.lbl.style.display!=='none')d=Math.min(d,pt(scr(p,o.st==='em'?1.2:2.9),.75));
+  if(i===S.open){const b=scr(p,.6);d=Math.abs(b[0]-x)<52&&Math.abs(b[1]-y)<18?0:1e9}
+  if(d<bd){bd=d;best=o.hit.userData}});
+ custs.forEach(c=>{if(c.state==='out')return;const p=c.pm.g.position;let d=seg(scr(p,.2),scr(p,1.9*c.pm.h));
+  if(c.bxy&&c.el.style.display!=='none')d=Math.min(d,Math.hypot(c.bxy[0]-x,c.bxy[1]-28-y)*.7);
+  if(d<bd){bd=d;best=c.hit.userData}});
+ {const d=pt(scr(fuse.position,0),.8);if(d<bd){bd=d;best=fuseHit.userData}}
+ return best}
 function act(u,tap){if(!u)return;const key=u.k==='pot'?'p'+u.i:u.k==='cust'?u.c:u.k;if(gest.has(key))return;gest.add(key);
  if(u.k==='pot'){if(u.i>=S.open){if(tap&&u.i===S.open)buyPot();return}potAction(u.i,tap)}
- else if(u.k==='cust'){if(u.c.state==='q'&&u.c.idx<=2)serve(u.c,false)}
+ else if(u.k==='cust'){if(u.c.state==='q'&&u.c.idx<=2&&u.c.arr)serve(u.c,false);else if(tap&&(u.c.state==='q'||u.c.state==='in'))menteTocco(u.c)}
  else if(u.k==='fuse'&&tap)fixFuse()}
 const cv=renderer.domElement;
 const PTS=new Map();let pinch=null;
@@ -627,7 +1045,7 @@ const pEnd=e=>{PTS.delete(e.pointerId);if(PTS.size<2)pinch=null};cv.addEventList
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
 cv.addEventListener('dblclick',()=>{zoom=1;panX=panY=0;applyCam()});
 cv.addEventListener('pointerdown',e=>{if(!started||PTS.size>1)return;down=true;lx=e.clientX;ly=e.clientY;gest=new Set();act(pickAt(lx,ly),true);try{cv.setPointerCapture(e.pointerId)}catch(_){}});
-cv.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-lx,dy=e.clientY-ly,d=Math.hypot(dx,dy),n=Math.max(1,Math.ceil(d/16));for(let k=1;k<=n;k++)act(pickAt(lx+dx*k/n,ly+dy*k/n),false);lx=e.clientX;ly=e.clientY});
+cv.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-lx,dy=e.clientY-ly,d=Math.hypot(dx,dy),n=Math.max(1,Math.ceil(d/16));for(let k=1;k<=n;k++)act(pickAt(lx+dx*k/n,ly+dy*k/n,true),false);lx=e.clientX;ly=e.clientY});
 const up=()=>{down=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 document.addEventListener('contextmenu',e=>e.preventDefault());
 
@@ -642,7 +1060,7 @@ function hud(dt){
  $('#money .r').textContent=S.rate>0.5?'€'+fmt(S.rate*60)+'/min':'';
  $('#lvl .b').textContent='LV '+S.level;$('#lvl .xb i').style.width=(S.xp/xpNeed(S.level)*100)+'%';$('#lvl .st').textContent='★ '+S.rating.toFixed(1).replace('.',',');
  const mi=S.ms.findIndex(m=>m.done),m=S.ms[mi>=0?mi:0],me=$('#mis');
- if(m){const html=(m.done?'Riscatta: ':'')+esc(MT[m.t](m))+` · €${fmt(m.rew)}<div class="mb"><i style="width:${m.have/m.need*100}%"></i></div>`;if(me.dataset.h!==html){me.innerHTML=html;me.dataset.h=html}me.classList.toggle('done',m.done)}
+ if(m){const html='<span class="mt">'+(m.done?'Riscatta: ':'')+esc(MT[m.t](m))+` · €${fmt(m.rew)}</span><div class="mb"><i style="width:${m.have/m.need*100}%"></i></div>`;if(me.dataset.h!==html){me.innerHTML=html;me.dataset.h=html}me.classList.toggle('done',m.done)}
  const cb=$('#combo');cb.style.opacity=combo>=2&&comboT>0?1:0;$('#combo .cb i').style.width=(comboT/4.5*100)+'%';
  const n=UPS.filter(u=>lv(u.id)<u.max&&S.money>=upCost(u)).length+S.ms.filter(m=>m.done).length,bd=$('#bdg');bd.textContent=n;bd.classList.toggle('on',n>0);
  renderStrains();
@@ -652,7 +1070,7 @@ $('#mis').addEventListener('click',()=>{const i=S.ms.findIndex(m=>m.done);if(i>=
 
 /* ---- pannello ---- */
 let tab='up',panelOpen=false,prestigeArm=false,resetArm=false;
-const TABS=[['up','Potenzia'],['str','Varietà'],['mis','Missioni'],['fr','Franchising'],['opt','Opzioni']];
+const TABS=[['up','Potenzia'],['str','Varietà'],['cl','Clienti'],['mis','Missioni'],['fr','Franchising'],['opt','Opzioni']];
 function openPanel(t){if(t)tab=t;panelOpen=true;$('#panel').classList.add('open');S.tf.p=1;renderPanel();SFX.tap()}
 function closePanel(){panelOpen=false;$('#panel').classList.remove('open');prestigeArm=resetArm=false}
 $('#bShop').addEventListener('click',()=>panelOpen?closePanel():openPanel());$('#bClose').addEventListener('click',closePanel);
@@ -667,6 +1085,7 @@ function renderPanel(force){if(!panelOpen)return;
  }
  if(tab==='str'){h+='<p class="note">La varietà selezionata in basso viene piantata a ogni raccolto. Le varietà rare valgono molto di più al grammo ma crescono più lente.</p>';
   h+=ST.map(s=>{const un=S.unl.includes(s.id);return`<div class="card"><div class="ico" style="background:${s.c}">${ICONS.leaf}</div><div class="tx"><h4>${esc(s.n)}</h4><p>€${s.p}/g · ${s.y}g a pianta · ${Math.round(s.g/growMul())}s · ${s.tags.join(', ')}</p></div>${un?`<button class="btn${S.sel===s.id?' gold':''}" data-a="sel" data-s="${s.id}">${S.sel===s.id?'IN USO':'USA'}</button>`:`<button class="btn${S.money>=s.u?' pink':' no'}" data-a="unl" data-s="${s.id}">€${fmt(s.u)}</button>`}</div>`}).join('')}
+ if(tab==='cl')h+=clientiHTML();
  if(tab==='mis'){h+='<p class="note">Completa le missioni per soldi ed esperienza. Ne arrivano sempre di nuove.</p>';
   h+=S.ms.map((m,i)=>`<div class="card"><div class="ico">${ICONS.star}</div><div class="tx"><h4>${esc(MT[m.t](m))}</h4><p>${fmt(m.have)}/${fmt(m.need)} · premio €${fmt(m.rew)} + ${m.xp} XP</p><div class="pips" style="display:block;height:5px;background:#ffffff1c;border-radius:4px;overflow:hidden"><i class="on" style="display:block;height:100%;width:${m.have/m.need*100}%"></i></div></div>${m.done?`<button class="btn gold" data-a="claim" data-i="${i}">RISCATTA</button>`:'<button class="btn no">...</button>'}</div>`).join('')}
  if(tab==='fr'){const g=Math.max(1,Math.floor(S.level/4)),ok=S.level>=12;
@@ -686,7 +1105,7 @@ $('#pc').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  if(a==='unl'){const s=SM[b.dataset.s];if(spend(s.u)){S.unl.push(s.id);S.sel=s.id;S.stock[s.id]=S.stock[s.id]||0;SFX.level();flash(s.n.toUpperCase(),'Nuova varietà sbloccata');JARS[s.i].pulse=2}else SFX.err()}
  if(a==='sel'){S.sel=b.dataset.s;SFX.tap()}
  if(a==='claim')claim(+b.dataset.i);
- if(a==='pres'&&S.level>=12){if(!prestigeArm)prestigeArm=true;else{const g=Math.max(1,Math.floor(S.level/4)),keep={hq:S.hq,music:S.music,tf:S.tf};S=fresh(S.gold+g);Object.assign(S,keep);S.ms=[];while(S.ms.length<3)S.ms.push(newMission());custs.slice().forEach(removeCust);save();closePanel();flash('NUOVO NEGOZIO','+'+g+' Semi d\'Oro · guadagni x'+pmul().toFixed(1).replace('.',','));SFX.level()}}
+ if(a==='pres'&&S.level>=12){if(!prestigeArm)prestigeArm=true;else{const g=Math.max(1,Math.floor(S.level/4)),keep={hq:S.hq,music:S.music,tf:S.tf,regs:S.regs,rel:S.rel};S=fresh(S.gold+g);Object.assign(S,keep);S.ms=[];while(S.ms.length<3)S.ms.push(newMission());custs.slice().forEach(removeCust);save();closePanel();flash('NUOVO NEGOZIO','+'+g+' Semi d\'Oro · guadagni x'+pmul().toFixed(1).replace('.',','));SFX.level()}}
  if(a==='hq'){S.hq=!S.hq;applyQ()}
  if(a==='mus'){S.music=!S.music;if(musG)musG.gain.value=S.music?.2:0}
  if(a==='reset'){if(!resetArm)resetArm=true;else{try{localStorage.removeItem(KEY)}catch(_){}S=fresh();while(S.ms.length<3)S.ms.push(newMission());custs.slice().forEach(removeCust);closePanel();flash('SI RICOMINCIA','')}}
@@ -748,25 +1167,26 @@ function walkTo(c,tx,tz,dt,spd){const g=c.pm.g,dx=tx-g.position.x,dz=tz-g.positi
  return true}
 function stepCusts(dt){
  const rush=ev&&(ev.type==='rush'||ev.type==='viral');
- if(started){spawnT-=dt*(ev&&ev.type==='rush'?3:ev&&ev.type==='viral'?2:1);
+ if(started){spawnT-=dt*(ev&&ev.type==='rush'?3:ev&&ev.type==='viral'?2:ev&&ev.type==='festa'?1.3:ev&&ev.type==='pioggia'?.6:1);
   const active=custs.filter(c=>c.state!=='out').length;
   if(spawnT<=0&&active<7){spawnCust();spawnT=Math.max(1.6,8/(1+.12*lv('decor')+.04*S.level))*R(.7,1.3)*(1.4-.08*S.rating)}}
  const q=custs.filter(c=>c.state!=='out');
  q.forEach((c,i)=>{c.idx=i});
  custs.slice().forEach(c=>{const g=c.pm.g;let moving=false;
-  if(c.wp.length){if(walkTo(c,c.wp[0][0],c.wp[0][1],dt,c.state==='out'?3.4:3)){c.wp.shift();if(!c.wp.length){if(c.state==='out'){removeCust(c);return}c.state='q'}}else moving=true}
-  else if(c.state==='q'){const sp=c.idx<3?COUNTER[c.idx]:WAIT[Math.min(c.idx-3,WAIT.length-1)];const ok=walkTo(c,sp[0],sp[1],dt,2.6);c.arr=ok&&c.idx<3;moving=!ok;if(ok){let da=Math.PI-g.rotation.y;while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;g.rotation.y+=da*Math.min(1,dt*8)}}
+  if(c.wp.length){if(walkTo(c,c.wp[0][0],c.wp[0][1],dt,c.state==='out'?3.4:3)){c.wp.shift();if(!c.wp.length){if(c.state==='out'){removeCust(c);return}c.state='q';menteArrivo(c)}}else moving=true}
+  else if(c.state==='q'){const sp=c.idx<3?COUNTER[c.idx]:WAIT[Math.min(c.idx-3,WAIT.length-1)];const ok=walkTo(c,sp[0],sp[1],dt,2.6);c.arr=ok&&c.idx<3;moving=!ok;if(c.arr&&!c.ord){c.ord=1;menteOrdine(c)}if(ok){let da=Math.PI-g.rotation.y;while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;g.rotation.y+=da*Math.min(1,dt*8)}}
   // animazione
   const sw=moving?Math.sin(c.walk)*.5:0;c.pm.legs[0].rotation.x=sw;c.pm.legs[1].rotation.x=-sw;c.pm.arms[0].rotation.x=-sw*.8;c.pm.arms[1].rotation.x=sw*.8;
   g.position.y=moving?Math.abs(Math.sin(c.walk))*.07:0;
   if(c.happy){c.happy=Math.max(0,c.happy-dt*1.2);c.pm.arms[0].rotation.z=-2.4*c.happy;c.pm.arms[1].rotation.z=2.4*c.happy}
   if(c.state==='in'||c.state==='q'){
-   c.pat-=dt*(c.idx<3&&c.arr?1:.35);if(c.pat<=0){leave(c,true);return}
-   const[x,y]=scr(g.position,2.4+(c.type==='turista'?.3:0)+(c.idx===1?.5:0));c.el.style.transform=`translate3d(${x|0}px,${y|0}px,0)`;
+   c.pat-=dt*(c.idx<3&&c.arr?1:.35)*(ev&&ev.type==='pioggia'?.6:1)*(conv&&(conv.a===c||conv.b===c)?.5:1);if(c.pat<=0){leave(c,true);return}
+   const[x,y]=scr(g.position,2.4*c.pm.h+(c.type==='turista'?.3:0)+(c.idx===1?.5:0));c.el.style.transform=`translate3d(${x|0}px,${y|0}px,0)`;c.bxy=[x,y];
    const f=c.pat/c.patMax;c.bar.style.width=(f*100)+'%';c.bar.style.background=f>.5?'#22c47a':f>.25?'#ffab3d':'#ff3b3b';
    c.el.classList.toggle('wait',!(c.idx<3&&c.arr));
    if(f<.25&&c.idx<3)g.position.x+=Math.sin(T*40)*.006;
   }
+  if(c.sayEl&&c.sayT>0){const out=c.state==='out';c.sayEl.classList.toggle('solo',out);const[x,y]=c.bxy&&!out?c.bxy:scr(g.position,2.15*c.pm.h);c.sayEl.style.transform=`translate3d(${x|0}px,${y|0}px,0)`}
  });
 }
 let spawnT=3;
@@ -788,10 +1208,10 @@ function stepStaff(dt){
 function serveable(c){if(c.s)return(S.stock[c.s]||0)>=c.grams;return S.unl.some(id=>SM[id].tags.includes(c.tag)&&(S.stock[id]||0)>=c.grams)}
 function stepWorld(dt){
  // lampade/blackout
- const lc=blackout?(Math.random()<.04?.5:.06):1;lampMat.color.setRGB(2.4*lc,.75*lc,2.1*lc);growL.intensity=2.1*lc;fuseLed.material.color.setHex(blackout?(Math.sin(T*12)>0?0xff2222:0x330000):0x5dff9b).multiplyScalar(2.2);
+ const lc=blackout?(Math.random()<.04?.5:.06):1;lampMat.color.setRGB(2.4*lc,.75*lc,2.1*lc);growL.intensity=1.35*lc;fuseLed.material.color.setHex(blackout?(Math.sin(T*12)>0?0xff2222:0x330000):0x5dff9b).multiplyScalar(2.2);
  signM.opacity=Math.random()<.008?.3:1;
  // polvere
- const a=dGeo.attributes.position.array;for(let i=0;i<DN;i++){a[i*3+1]+=dt*.12;a[i*3]+=Math.sin(T+i)*dt*.05;if(a[i*3+1]>3.3)a[i*3+1]=.2}dGeo.attributes.position.needsUpdate=true;dMat.opacity=blackout?.1:.75;
+ const a=dGeo.attributes.position.array;for(let i=0;i<DN;i++){a[i*3+1]+=dt*.12;a[i*3]+=Math.sin(T+i)*dt*.05;if(a[i*3+1]>3.3)a[i*3+1]=.2}dGeo.attributes.position.needsUpdate=true;dMat.opacity=blackout?.08:.45;
  // barattoli
  JARS.forEach((j,i)=>{const s=ST[i],un=S.unl.includes(s.id),f=un?clamp((S.stock[s.id]||0)/cap(),0,1):0;j.fill.visible=un&&f>0.01;j.fill.scale.y+=(Math.max(.01,f)-j.fill.scale.y)*Math.min(1,dt*6);j.lid.material.color.setHex(un?s.hex:0x444455);j.pulse=Math.max(0,j.pulse-dt*3);j.g.scale.setScalar(1+Math.sin(j.pulse*6)*j.pulse*.06)});
  // arredo
@@ -813,10 +1233,10 @@ function step(dt){
  T+=dt;
  if(started){playT+=dt;
   if(comboT>0){comboT-=dt;if(comboT<=0)combo=0}
-  if(ev){ev.t-=dt;if(ev.t<=0||(ev.type==='blackout'&&!blackout))endEv()}else if(S.tf.s&&S.tf.h&&S.level>=2){evT-=dt;if(evT<=0)startEv(pick(['rush','pests','blackout','infl','rush']))}
+  if(ev){ev.t-=dt;if(ev.t<=0||(ev.type==='blackout'&&!blackout))endEv()}else if(S.tf.s&&S.tf.h&&S.level>=2){evT-=dt;if(evT<=0)startEv(pick(['rush','pests','blackout','infl','rush','festa','pioggia']))}
   saveT+=dt;if(saveT>5){saveT=0;save()}
   rateT+=dt;if(rateT>=5){S.rate=S.rate*.75+winEarn/rateT*.25;winEarn=0;rateT=0}
-  music();tutorial();
+  music();tutorial();mindTick(dt);S.pt=(S.pt||0)+dt;
  }
  stepPots(started?dt:0);stepCusts(started?dt:0);if(started)stepStaff(dt);stepWorld(dt);partStep(dt);hud(dt);
  if(panelOpen&&Math.floor(T*2)!==Math.floor((T-dt)*2))renderPanel();
@@ -839,7 +1259,7 @@ function offline(){const away=Math.min(4*3600,(Date.now()-(S.t||Date.now()))/100
 $('#start').addEventListener('click',()=>{if(started)return;goFS();audioInit();if(AC&&AC.state==='suspended')AC.resume();started=true;$('#start').style.display='none';last=performance.now();offline();SFX.up()});
 addEventListener('visibilitychange',()=>{if(document.hidden)save();else if(AC&&AC.state==='suspended')AC.resume()});
 addEventListener('pagehide',save);
-window.__G={S,custs,P,step:dt=>step(dt)};
+window.__G={get S(){return S},custs,P,step:dt=>step(dt),serveC:c=>serve(c,false),pickAt:(x,y,s)=>pickAt(x,y,s),scr:(v,d)=>scr(v,d)};
 }
 </script>
 </body>
