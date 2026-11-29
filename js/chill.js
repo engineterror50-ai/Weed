@@ -21,7 +21,7 @@ const SEATS=[
  {x:2.4,z:3.55,y:-.06,need:2,path:[[3.7,1.3],[3.45,3.05]]}];
 SEATS.forEach(s=>{s.a=Math.atan2(TABLE[0]-s.x,TABLE[1]-s.z);s.who=null;
  if(s.bb){const b=new THREE.Mesh(new THREE.SphereGeometry(.5,20,14),M(s.col,{roughness:.95}));b.scale.set(1,.5,1);b.position.set(s.x,.25,s.z);b.castShadow=b.receiveShadow=true;lng.add(b);
-  const d=new THREE.Mesh(new THREE.SphereGeometry(.3,14,10),M(s.col,{roughness:.95}));d.scale.set(1,.45,.6);d.position.set(s.x-Math.sin(s.a)*.32,.47,s.z-Math.cos(s.a)*.32);lng.add(d)}});
+  const d=new THREE.Mesh(new THREE.SphereGeometry(.3,14,10),M(s.col,{roughness:.95}));d.scale.set(1.15,.85,.45);d.rotation.y=s.a;d.position.set(s.x-Math.sin(s.a)*.36,.52,s.z-Math.cos(s.a)*.36);lng.add(d)}});
 // insegne sul vetro della grow room, lato negozio
 function leafTex(col){return ctex(256,256,(x,w,h)=>{x.translate(w/2,h*.82);x.shadowColor=col;x.shadowBlur=22;x.strokeStyle=col;x.lineWidth=9;x.lineJoin='round';
  const leaf=(a,s)=>{x.save();x.rotate(a);x.scale(s,s);x.beginPath();x.moveTo(0,0);x.bezierCurveTo(-26,-60,-18,-130,0,-175);x.bezierCurveTo(18,-130,26,-60,0,0);x.stroke();x.restore()};
@@ -65,13 +65,13 @@ function stepLounger(c,dt){
  else if(c.hitT>0){const was=c.hitT;c.hitT-=dt;armT=c.hitT>.55?-2.25:-.35;c.ember.material.color.setHex(c.hitT>.6&&c.hitT<1.3?0xffd04a:0xff5a1f);
   if(was>.45&&c.hitT<=.45)puff(mouthPos(c,_v3),4,1,0xe2dcf2,_v4.set(Math.sin(g.rotation.y),.1,Math.cos(g.rotation.y)))}
  else if(c.smk<=0){c.smk=R(2.8,5.5);
-  if(s.bb&&!bongBusy&&Math.random()<.28){bongBusy=c;c.bongT=2.4}else c.hitT=1.6}
+  if(s.bb&&!bongBusy&&Math.random()<.28){bongBusy=c;c.bongT=2.4;SFX.bong()}else{c.hitT=1.6;SFX.lighter()}}
  c.pm.arms[1].rotation.x+=(armT-c.pm.arms[1].rotation.x)*Math.min(1,dt*7);body.rotation.x+=(lean-body.rotation.x)*Math.min(1,dt*5);
  c.puffT-=dt;if(c.puffT<=0&&c.ember.visible){c.puffT=R(.5,.9);c.ember.getWorldPosition(_v3);puff(_v3,1,.32,0xd8d2e8)}
  if(c.snT<=0){c.snT=R(9,15);if(Math.random()<.5){const v=Math.max(2,Math.round(SM[c.s||'kush'].p*R(.4,.9)*pmul()));const[x,y]=scr(g.position,2);earn(v,x,y);ft(x+20,y-16,'snack','p s');if(Math.random()<.5)say(c,fillT(scegli(GRAM.snack,'g:snack',c),c),1)}}
  if(c.lt<=0)leaveLounge(c)}
 function leaveLounge(c){const s=c.seat;if(s)s.who=null;if(bongBusy===c)bongBusy=null;c.seat=null;c.bongT=0;
- c.state='out';c.wp=[[3.7,1.3],ENTRY.slice(),EXIT.slice()];c.pm.g.children[0].rotation.x=0;
+ c.state='out';c.wp=[[3.7,1.3]].concat(outPath());c.pm.g.children[0].rotation.x=0;
  if(Math.random()<.5)say(c,fillT(scegli(GRAM.via_lounge,'g:vl',c),c),1);
  if(c.reg){c.reg.aff=clamp(c.reg.aff+3,-50,100);c.reg.u=clamp(c.u+.15,-1,1)}S.rating=Math.min(5,S.rating+.02)}
 

@@ -19,6 +19,7 @@ function fitCam(){
  if(tr)document.documentElement.style.setProperty('--trw',(tr.offsetWidth+18)+'px');
  const hudT=Math.max(tr?tr.getBoundingClientRect().bottom:56,tl?tl.getBoundingClientRect().bottom:56,56)+6,ed=8;
  // pavimento e piante: sotto la riga HUD; muri: possono arrivare al bordo
+ for(const z of[-5.45,5.45])add(12.35,0,z,ed);
  for(const x of[-10.45,10.45])for(const z of[-5.45,5.45]){add(x,-.7,z,ed);add(x,0,z,x<0?hudT:ed)}
  for(const x of[-10.3,10.3])add(x,3.5,-5.3,ed);
  for(const x of[-8.6,-2.2])for(const z of[-3.1,1.3])add(x,2.9,z,hudT+14);
@@ -64,7 +65,7 @@ function colaGeo(len,r,n,hairs=5,frost=7){
 const TOPC=[0,1,2].map(()=>colaGeo(.62,.15,8,6,9)),SIDEC=[0,1,2].map(()=>colaGeo(.26,.085,4,4,5)),JARB=[0,1,2,3].map(()=>colaGeo(.14,.085,3,4,5));
 const hairM=new THREE.MeshBasicMaterial({vertexColors:true});
 function mkCola(geo,mat,s=1){const g=new THREE.Group(),b=new THREE.Mesh(geo.body,mat);b.castShadow=true;g.add(b);g.add(new THREE.Mesh(geo.hair,hairM));g.userData.s=s;return g}
-const BUDC=ST.map(s=>new THREE.Color(0x5f9e34).lerp(new THREE.Color(s.hex),.5));
+const budC=s=>s._bc||(s._bc=new THREE.Color(0x5f9e34).lerp(new THREE.Color(s.hex),.5));
 
 /* ---- vetro, bong e accessori ---- */
 const glassM=(col,op=.4)=>new THREE.MeshStandardMaterial({color:col,transparent:true,opacity:op,roughness:.06,metalness:.1,emissive:col,emissiveIntensity:.3,depthWrite:false,side:THREE.DoubleSide});
@@ -134,9 +135,9 @@ box(.5,.5,.5,M(0x2c7a4a),3,1.4,-2.2);box(.42,.18,.42,M(0x8dff6a),3,1.73,-2.2);
 box(6.4,.09,.7,M(0xd9b38c),5.5,1.5,-4.62);box(6.4,.09,.7,M(0xd9b38c),5.5,2.45,-4.62);
 box(6.3,.03,.03,B(0xff4fd8),5.5,1.44,-4.28,scene,false);
 const JAR_SPOTS=[[-.12,.03,-.07],[.12,.03,.05],[-.01,.03,.13],[-.07,.2,.02],[.11,.2,-.08],[.01,.36,-.02],[-.11,.36,.1]];
-const JARS=ST.map((s,i)=>{
+const JARS=ST.slice(0,BASE_N).map((s,i)=>{
  const g=new THREE.Group();g.position.set(2.9+i*1.04,1.545,-4.6);scene.add(g);
- const bm=M(BUDC[i].getHex(),{roughness:.8,flatShading:true});
+ const bm=M(budC(s).getHex(),{roughness:.8,flatShading:true});
  const buds=JAR_SPOTS.map((p,k)=>{const b=mkCola(JARB[k%JARB.length],bm);b.position.set(p[0],p[1],p[2]);b.rotation.y=k*1.7;b.children[0].castShadow=false;g.add(b);return b});
  const gl=new THREE.Mesh(new THREE.CylinderGeometry(.33,.33,.74,22,1,true),new THREE.MeshStandardMaterial({color:0xeaf6ff,transparent:true,opacity:.16,roughness:.03,metalness:.2,depthWrite:false,side:THREE.DoubleSide}));gl.position.y=.37;g.add(gl);
  const bot=cyl(.33,.33,.03,new THREE.MeshStandardMaterial({color:0xeaf6ff,transparent:true,opacity:.25,depthWrite:false}),0,.015,0,g,22);bot.castShadow=false;
@@ -179,3 +180,8 @@ const dGeo=new THREE.BufferGeometry();dGeo.setAttribute('position',new THREE.Buf
 const dMat=new THREE.PointsMaterial({color:0xffa8f0,size:2,transparent:true,opacity:.45,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:false});
 scene.add(new THREE.Points(dGeo,dMat));
 
+
+// le varietà del laboratorio vanno nel barattolone sul bancone
+const LABJAR=new THREE.Vector3(3,1.5,-2.2);
+const jarPos=s=>JARS[s.i]?JARS[s.i].g.position:LABJAR;
+const jarPulse=s=>{if(JARS[s.i])JARS[s.i].pulse=1};

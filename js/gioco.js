@@ -43,7 +43,7 @@ function squash(i){const p=S.pots[i],o=P[i];p.bug=false;o.pulse=1;emit(o.root.po
 function plantSel(i,sid){const p=S.pots[i],s=SM[sid];if(!spend(s.seed)){const[x,y]=scr(P[i].root.position,2);ft(x,y,'Servono €'+s.seed,'r s');SFX.err();return false}p.s=s.id;p.g=0;p.q=1;p.bug=false;p.w=Math.max(p.w,.7);P[i].pulse=1;emit(P[i].root.position.clone().add(new THREE.Vector3(0,.9,0)),['#3b2618','#8dff6a'],10,2,-9,.6);SFX.plant();return true}
 function harvest(i,byDrone){const p=S.pots[i],o=P[i],s=SM[p.s];let g=Math.round(s.y*p.q*yieldMul()*10)/10;const have=S.stock[s.id]||0,space=Math.max(0,cap()-have),got=Math.min(g,space);
  S.stock[s.id]=Math.round((have+got)*10)/10;o.pulse=1;const pos=o.root.position.clone().add(new THREE.Vector3(0,1.8,0));
- emit(pos,[s.c,'#ffffff','#5dff9b'],20,3.5,-8,.9,1.1);fly(pos,JARS[s.i].g.position.clone().add(new THREE.Vector3(0,.6,0)),s.c,Math.min(10,4+Math.round(g/2)));JARS[s.i].pulse=1.6;
+ emit(pos,[s.c,'#ffffff','#5dff9b'],20,3.5,-8,.9,1.1);fly(pos,jarPos(s).clone().add(new THREE.Vector3(0,.6,0)),s.c,Math.min(10,4+Math.round(g/2)));jarPulse(s);
  const[x,y]=scr(o.root.position,2.4);ft(x,y,'+'+got.toFixed(1).replace('.',',')+'g','g');if(got<g)setTimeout(()=>ft(x,y+20,'Barattolo pieno!','r s'),250);
  SFX.harvest();buzz(15);prog('harvest',1);addXP(1);S.tf.h=1;
  const ns=byDrone?s:SM[S.sel];p.s=null;p.g=0;p.q=1;p.bug=false;
@@ -68,14 +68,16 @@ function serve(c,auto){if(c.state!=='q'||c.idx>2||!c.arr)return false;
  const pay=c.grams*s.p*tm*cm*em*pmul();let tip=0;const tipP=.18+.06*lv('decor')+(c.tr.includes('generoso')?.3:0)+(c.reg?clamp(c.reg.aff,0,100)/400:0)+c.u*.1;
  if(c.type==='nonna'||Math.random()<tipP)tip=pay*R(.1,.25+.03*lv('decor'))*(ev&&ev.type==='festa'?2:1);
  const waitF=1-c.pat/c.patMax,nuova=!!(c.reg&&!(c.reg.fv||{})[s.id]);
+ const gusto=(s.ef===c.ge?1:0)+(c.ga&&s.ar.includes(c.ga)?1:0);tip+=pay*.12*gusto;
+ const reqOk=c.req?richiestaOk(c.req,s):null;
  const[x,y]=scr(c.pm.g.position,2.4);earn(pay+tip,x,y);if(tip>0)setTimeout(()=>ft(x+30,y+18,'mancia €'+fmt(tip),'p s'),180);
- fly(JARS[s.i].g.position.clone().add(new THREE.Vector3(0,.7,0)),c.pm.g.position.clone().add(new THREE.Vector3(0,1.3,0)),s.c,4);JARS[s.i].pulse=1;
+ fly(jarPos(s).clone().add(new THREE.Vector3(0,.7,0)),c.pm.g.position.clone().add(new THREE.Vector3(0,1.3,0)),s.c,4);jarPulse(s);
  if(combo>=2){const t=$('#combo .t');t.textContent='COMBO x'+combo;t.classList.remove('hit');void t.offsetWidth;t.classList.add('hit')}
  addXP(c.grams+(c.type==='vip'?5:0));S.rating=Math.min(5,S.rating+(5-S.rating)*.05);S.served++;
  prog('sell',c.grams,s.id);prog('serve',1);prog('combo',combo);if(c.type==='vip')prog('vip',1);
  if(c.type==='infl'){S.rating=Math.min(5,S.rating+.5);startEv('viral')}
  emit(c.pm.g.position.clone().add(new THREE.Vector3(0,2,0)),['#ff4fd8','#ffd84a'],10,2,-4,.8);
- c.happy=1;S.tf.s=1;if(auto)clerkAnim=1;else buzz(12);if(!vaInLounge(c))leave(c,false);menteServito(c,{wait:waitF,tip,s,combo,nuova});return true}
+ c.happy=1;S.tf.s=1;if(auto)clerkAnim=1;else buzz(12);if(!vaInLounge(c))leave(c,false);menteServito(c,{wait:waitF,tip,s,combo,nuova,gusto,reqOk,pay});return true}
 
 /* ---- eventi ---- */
 let ev=null,evT=55;

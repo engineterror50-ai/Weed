@@ -148,3 +148,25 @@ const TEMI={
  pettegolezzi:{d:['Hai saputo le ultime?','Sai chi ho visto ieri?'],r:['Racconta tutto!','Non ci credo!','Lo sapevo già, ovvio.','Mi servono i dettagli.']}
 };
 
+
+// Richieste personali: ask (te lo chiedono), ok (tornano contenti), ko (non c'era). {G} grammi, {V} la loro varietà.
+const RICHIESTE=[
+ {id:'esame',ef:'sonno',ask:'Domani ho un esame e prima non dormo mai. Mi tieni {G}g di qualcosa per dormire? Ripasso più tardi.',ok:'Ho dormito come un sasso e l\'esame è andato alla grande! Grazie!',ko:'Niente? Vabbè, stanotte conto le pecore...'},
+ {id:'mostra',ef:'creativo',ask:'Sto preparando una mostra e ho il blocco. Mi serve qualcosa per la creatività, {G}g. Passo dopo!',ok:'Ho dipinto tutta la notte! Alla mostra ti metto in prima fila.',ko:'Peccato... il blocco resta.'},
+ {id:'trasloco',ef:'rilassante',ask:'Sto traslocando e ho la schiena a pezzi. Mi metti da parte {G}g di qualcosa di rilassante?',ok:'Scatoloni finiti e schiena salva. Sei un mito.',ko:'Ahia. Torno a casa a soffrire.'},
+ {id:'film',ef:'risate',ask:'Stasera maratona di film comici: serve qualcosa che faccia ridere, {G}g! Torno a prenderlo.',ok:'Abbiamo riso fino alle quattro. Ti salutano tutti!',ko:'Ok, rideremo... forse.'},
+ {id:'consegna',ef:'focus',ask:'Ho una consegna di lavoro enorme. Mi serve qualcosa per concentrarmi, {G}g, quando ripasso.',ok:'Consegnato in anticipo! Il capo non ci credeva.',ko:'Niente concentrazione... sarà una lunga notte.'},
+ {id:'festa',ef:'energico',ask:'Stasera festa fino all\'alba! Qualcosa che dia energia, {G}g, mi raccomando.',ok:'Ho ballato tutta la notte! Leggenda.',ko:'Vabbè, andrò a dormire presto.'},
+ {id:'suoceri',ar:'dolce',ask:'Cena con i suoceri stasera. Dopo mi serve qualcosa dal gusto dolce, {G}g. Ti prego!',ok:'Cena sopravvissuta, e il dopocena è stato divino.',ko:'Niente dolce... solo amarezza.'},
+ {id:'grigliata',ar:'agrumi',ask:'Grigliata in terrazza: cerco qualcosa che sappia di agrumi, {G}g!',ok:'Profumava di limone, tutti a chiedermi dove l\'ho preso!',ko:'Vabbè, porterò le patatine.'},
+ {id:'vacanza',ar:'tropicale',ask:'Quest\'anno niente vacanze. Fammi sentire ai tropici: {G}g di qualcosa di tropicale!',ok:'Chiudo gli occhi e sono alle Maldive. Grazie!',ko:'Niente tropici. Resto in città.'},
+ {id:'montagna',ar:'pino',ask:'Mi manca la montagna. Hai qualcosa che sappia di pino? {G}g, ripasso dopo.',ok:'Sembrava di stare in baita. Che bella nostalgia.',ko:'Niente pino... vabbè.'},
+ {id:'sorpresa',ar:'fruttato',ask:'Festa a sorpresa per un amico: qualcosa di fruttato, {G}g. Mi raccomando!',ok:'La festa è stata un successo, tutti chiedevano di te!',ko:'Festa un po\' fiacca, senza.'},
+ {id:'falo',ar:'terroso',ask:'Falò in spiaggia stasera: qualcosa dal gusto terroso, {G}g, come piace a me.',ok:'Falò perfetto, stelle e chitarra. Grazie davvero.',ko:'Il falò si farà lo stesso... ma non è uguale.'},
+ {id:'chili',ar:'speziato',ask:'Gara di peperoncino domani! Serve qualcosa di speziato, {G}g, per entrare nel mood.',ok:'Ho vinto la gara! Il premio lo divido con te... a parole.',ko:'Niente spezie... ho perso in partenza.'},
+ {id:'officina',ar:'diesel',ask:'Week-end in officina sulla mia moto: qualcosa di forte, tipo diesel, {G}g!',ok:'La moto ora canta. E anch\'io.',ko:'Moto ferma e io pure.'},
+ {id:'anniversario',s:'fav',ask:'È il nostro anniversario e il {V} è la nostra varietà. Me ne tieni {G}g?',ok:'Serata perfetta. Il {V} non delude mai.',ko:'Senza il {V} non è la stessa cosa...'}
+];
+GRAM.ordine_richiesta=['Eccomi! Hai {T} che ti avevo chiesto?','Sono tornat{o}! Allora, {T}?','Ciao! Mi hai tenuto da parte {T}?'];
+GRAM['servito@gusto']=['Sa di {A}, proprio come piace a me!','Questo è esattamente il mio genere.','Mi conosci meglio di quanto pensassi!','Profumo di {A}... perfetto.'];
+GRAM['servito@nogusto']=['Mh, io di solito preferisco qualcosa che sappia di {A}.','Buono, ma la prossima volta cerco qualcosa {E}.','Va bene, anche se io vado matt{o} per il profumo di {A}.'];

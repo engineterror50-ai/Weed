@@ -56,30 +56,32 @@ let friendNext=null;
 function spawnCust(force){
  let type='normal';const r=Math.random(),vipC=.05+.02*lv('mkt');let reg=null;
  if(!force){if(friendNext){reg=friendNext;friendNext=null;if(custs.some(c=>c.id===reg.id))reg=null}
-  else if((S.regs||[]).length&&Math.random()<Math.min(.6,.1*S.regs.length))reg=scegliHabitue()}
- if(reg){type=reg.type||'normal';if(type==='normal'&&S.level>=2&&Math.random()<.15)type='indeciso'}
+  else{reg=richiestaPronta();if(!reg&&(S.regs||[]).length&&Math.random()<Math.min(.6,.1*S.regs.length))reg=scegliHabitue()}}
+ if(reg){gustiDi(reg);type=reg.type||'normal';if(type==='normal'&&S.level>=2&&Math.random()<.15&&!reg.req)type='indeciso'}
  else if(force)type=force;else if(r<vipC&&S.level>=2)type='vip';else if(r<vipC+.12)type='turista';else if(r<vipC+.22)type='nonna';else if(r<vipC+.36&&S.level>=2)type='indeciso';
- const id=reg?{id:reg.id,n:reg.n,f:reg.f,tr:reg.tr,int:reg.int,look:reg.look,type:reg.type||'normal'}:nuovaIdentita(type);
- const pm=person(type==='indeciso'?'normal':type,{look:id.look});pm.g.position.set(EXIT[0],0,EXIT[1]);pm.g.rotation.y=-Math.PI/2;scene.add(pm.g);
+ const id=reg?{id:reg.id,n:reg.n,f:reg.f,tr:reg.tr,int:reg.int,look:reg.look,type:reg.type||'normal',ge:reg.ge,ga:reg.ga}:nuovaIdentita(type);
+ const pm=person(type==='indeciso'?'normal':type,{look:id.look});{const d=pick([-1,1]);pm.g.position.set(SIDEX,0,d*SIDE_END);pm.g.rotation.y=d>0?Math.PI:0}scene.add(pm.g);
  const hit=new THREE.Mesh(new THREE.BoxGeometry(1.1,2.8,1.1),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=1.3;pm.g.add(hit);hits.push(hit);
- const c={type,pm,hit,state:'in',wp:[ENTRY.slice()],idx:9,arr:false,walk:R(0,6),pat:0,patMax:type==='vip'?20:type==='nonna'?48:type==='infl'?22:32,grams:1,id:id.id,name:id.n,f:id.f,tr:id.tr,int:id.int,look:id.look,baseType:id.type,reg,u:reg?(reg.u||0)*.6:R(-.3,.4),ud:reg?(reg.ud=reg.ud||[]):[],talkCd:R(1,4)};
+ const c={type,pm,hit,state:'in',wp:[[SIDEX,3.4],ENTRY.slice()],idx:9,arr:false,walk:R(0,6),pat:0,patMax:type==='vip'?20:type==='nonna'?48:type==='infl'?22:32,grams:1,id:id.id,name:id.n,f:id.f,tr:id.tr,int:id.int,look:id.look,baseType:id.type,ge:id.ge,ga:id.ga,reg,u:reg?(reg.u||0)*.6:R(-.3,.4),ud:reg?(reg.ud=reg.ud||[]):[],talkCd:R(1,4)};
  {const pp=pers(c);c.patMax*=(.75+.5*pp.cal)*(1+Math.max(0,reg?reg.aff:0)/400)*(ev&&ev.type==='pioggia'?1.3:1)}
  if(reg){const fr=amicoDi(reg);if(fr&&Math.random()<.4){friendNext=fr;spawnT=Math.min(spawnT,1.3)}}
  hit.userData={k:'cust',c};
  const unl=S.unl.map(id=>SM[id]);
  let g=RI(1,2+Math.floor(S.level/3));g=Math.min(g,3+S.level);if(type==='turista')g*=2;if(type==='infl')g=Math.max(3,g);g=Math.max(1,Math.round(g*(1+.1*lv('mkt'))));c.grams=g;
- if(type==='indeciso'){c.tag=pick([...new Set(unl.flatMap(s=>s.tags))])}
+ if(reg&&reg.req&&S.pt>=reg.req.due){c.req=reg.req;g=c.grams=reg.req.g;c.patMax*=1.6;if(reg.req.s)c.s=SM[reg.req.s]?reg.req.s:S.unl[0];else c.tag=reg.req.ef||reg.req.ar}
+ else if(type==='indeciso'){const own=[c.ge,c.ga].filter(t=>unl.some(s=>s.tags.includes(t)));c.tag=own.length&&Math.random()<.7?pick(own):pick([...new Set(unl.flatMap(s=>s.tags))])}
+ else if(Math.random()<.3&&unl.some(s=>s.ef===c.ge))c.s=pick(unl.filter(s=>s.ef===c.ge)).id
  else if(reg&&reg.fav&&S.unl.includes(reg.fav)&&Math.random()<.6)c.s=reg.fav;
  else{const stocked=unl.filter(s=>(S.stock[s.id]||0)>=g);c.s=(Math.random()<.3?unl[unl.length-1]:stocked.length&&Math.random()<.65?pick(stocked):pick(unl)).id}
  c.pat=c.patMax;
  const el=document.createElement('div');el.className='bub'+(type==='vip'?' vip':type==='infl'?' infl':'');
  const s=c.s?SM[c.s]:null;
- el.innerHTML=`<div><div class="rq">${type==='vip'?ICONS.crown:type==='infl'?ICONS.cam:''}<span class="d" style="background:${s?s.c:'conic-gradient(#ff4fd8,#ffd84a,#5dff9b,#3ee9ff,#ff4fd8)'}"></span><span class="gr">${g}g</span></div><small>${reg&&reg.v>=1?'<b class="nm">'+esc(c.name)+'</b> · ':''}${esc(s?s.n.split(' ')[0]:c.tag)}</small><div class="pb"><u></u></div></div>`;
+ el.innerHTML=`<div><div class="rq">${type==='vip'?ICONS.crown:type==='infl'?ICONS.cam:''}${c.req?'<span class="rqs">⭐</span>':''}<span class="d" style="background:${s?s.c:'conic-gradient(#ff4fd8,#ffd84a,#5dff9b,#3ee9ff,#ff4fd8)'}"></span><span class="gr">${g}g</span></div><small>${reg&&reg.v>=1?'<b class="nm">'+esc(c.name)+'</b> · ':''}${esc(s?s.n.split(' ')[0]:(EF_IC[c.tag]||AR_IC[c.tag]||'')+' '+TAGS_N[c.tag])}</small><div class="pb"><u></u></div></div>`;
  document.body.appendChild(el);c.el=el;c.bar=el.querySelector('u');
  custs.push(c);return c;
 }
 function removeCust(c){scene.remove(c.pm.g);c.el.remove();if(c.sayEl)c.sayEl.remove();const h=hits.indexOf(c.hit);if(h>=0)hits.splice(h,1);custs.splice(custs.indexOf(c),1)}
-function leave(c,angry){c.state='out';c.wp=[ENTRY.slice(),EXIT.slice()];c.el.style.display='none';
+function leave(c,angry){c.state='out';c.wp=outPath();c.el.style.display='none';
  if(angry){S.rating=Math.max(1,S.rating-(c.reg?.4:.3));SFX.angry();menteVia(c)}}
 
 // commesso

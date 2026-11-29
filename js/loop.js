@@ -17,7 +17,7 @@ function stepPots(dt){
   if(open&&p.s){pl.visible=true;const g=p.g,s=SM[p.s];pl.scale.setScalar((.35+.65*g)*1.15*o.vs);
    o.nodes.forEach((nd,k)=>{const v=clamp((g-k*.14)/.2,0,1);nd.visible=v>0;nd.scale.setScalar(Math.max(.01,v))});
    const bs=clamp((g-.5)/.5,0,1);o.buds.forEach(b=>{b.visible=bs>0;b.scale.setScalar(Math.max(.01,bs*b.userData.s))});
-   o.bm.color.copy(BUDC[s.i]);
+   o.bm.color.copy(budC(s));
    if(g>=1){o.bm.emissive.setHex(s.hex);o.bm.emissiveIntensity=.12+.1*Math.sin(T*5+i)}else{o.bm.emissive.setHex(0);}
    const thirsty=p.w<.3&&g<1;o.lm.color.copy(o.leafC).lerp(LEAFY,thirsty?clamp((.3-p.w)/.3,0,1):0);
    pl.rotation.z=Math.sin(T*1.3+o.sway)*.03-(thirsty?.12*(1-p.w/.3):0);pl.rotation.x=Math.cos(T*1.1+o.sway)*.03;
@@ -97,7 +97,7 @@ function stepWorld(dt){
  const a=dGeo.attributes.position.array;for(let i=0;i<DN;i++){a[i*3+1]+=dt*.12;a[i*3]+=Math.sin(T+i)*dt*.05;if(a[i*3+1]>3.3)a[i*3+1]=.2}dGeo.attributes.position.needsUpdate=true;dMat.opacity=blackout?.08:.45;
  // barattoli
  JARS.forEach((j,i)=>{const s=ST[i],un=S.unl.includes(s.id),f=un?clamp((S.stock[s.id]||0)/cap(),0,1):0,n=un?Math.ceil(f*j.buds.length-.01):0;j.buds.forEach((b,k)=>b.visible=k<n);j.lid.material.color.setHex(un?s.hex:0x444455);j.lblM.color.setHex(un?0xffffff:0x3a3448);j.pulse=Math.max(0,j.pulse-dt*3);j.g.scale.setScalar(1+Math.sin(j.pulse*6)*j.pulse*.06)});
- smokeStep(dt);ashEmber.material.color.setRGB(2.2,.5+.3*Math.sin(T*3),.1);lngL.intensity=.55+.15*Math.sin(T*1.3)+(DEC[4]&&DEC[4].visible?.2:0);
+ labVis();smokeStep(dt);stepStreet(dt);ashEmber.material.color.setRGB(2.2,.5+.3*Math.sin(T*3),.1);lngL.intensity=.55+.15*Math.sin(T*1.3)+(DEC[4]&&DEC[4].visible?.2:0);
  // arredo
  DEC.forEach((d,i)=>{const on=i<lv('decor');if(on&&!d.visible){d.visible=true}if(!on)d.visible=false;if(d.userData.pop>0){d.userData.pop=Math.max(0,d.userData.pop-dt*1.5);const s=1-d.userData.pop;d.scale.setScalar(.01+s*(1+Math.sin(s*Math.PI)*.2))}});
  const disco=DEC[4];if(disco.visible){disco.userData.ball.rotation.y+=dt*1.5;disco.userData.discoL.intensity=.9;disco.userData.discoL.color.setHSL((T*.15)%1,1,.55);DEC[3].userData.scr&&0}
@@ -120,7 +120,7 @@ function step(dt){
   if(ev){ev.t-=dt;if(ev.t<=0||(ev.type==='blackout'&&!blackout))endEv()}else if(S.tf.s&&S.tf.h&&S.level>=2){evT-=dt;if(evT<=0)startEv(pick(['rush','pests','blackout','infl','rush','festa','pioggia']))}
   saveT+=dt;if(saveT>5){saveT=0;save()}
   rateT+=dt;if(rateT>=5){S.rate=S.rate*.75+winEarn/rateT*.25;winEarn=0;rateT=0}
-  music();tutorial();mindTick(dt);S.pt=(S.pt||0)+dt;
+  music();tutorial();mindTick(dt);labTick(dt);S.pt=(S.pt||0)+dt;
  }
  stepPots(started?dt:0);stepCusts(started?dt:0);sayLayout();if(started)stepStaff(dt);stepWorld(dt);partStep(dt);hud(dt);
  if(panelOpen&&Math.floor(T*2)!==Math.floor((T-dt)*2))renderPanel();

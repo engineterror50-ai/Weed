@@ -7,14 +7,23 @@ if(!window.THREE){ $('#load').textContent='Caricamento del motore 3D non riuscit
 
 /* ================= DATI ================= */
 const ST=[
- {id:'kush',n:'Kush Lunare',c:'#8dff6a',p:10,g:18,y:6,u:0,tags:['rilassante']},
- {id:'mango',n:'Mango Nebula',c:'#ffab3d',p:17,g:26,y:7,u:300,tags:['fruttato']},
- {id:'purple',n:'Purple Dusk',c:'#b77bff',p:28,g:34,y:8,u:1500,tags:['rilassante','dolce']},
- {id:'gelato',n:'Gelato Cosmico',c:'#ff6fcf',p:45,g:44,y:9,u:6000,tags:['dolce','fruttato']},
- {id:'diesel',n:'Diesel Neon',c:'#3ee9ff',p:75,g:56,y:10,u:25000,tags:['energico']},
- {id:'oro',n:'Oro Nero',c:'#ffd84a',p:130,g:72,y:12,u:100000,tags:['energico','premium']}
+ {id:'kush',n:'Kush Lunare',c:'#8dff6a',p:10,g:18,y:6,u:0,ef:'rilassante',ar:['terroso','pino'],in:2},
+ {id:'mango',n:'Mango Nebula',c:'#ffab3d',p:17,g:26,y:7,u:300,ef:'risate',ar:['tropicale','fruttato'],in:2},
+ {id:'purple',n:'Purple Dusk',c:'#b77bff',p:28,g:34,y:8,u:1500,ef:'sonno',ar:['dolce','fruttato'],in:3},
+ {id:'gelato',n:'Gelato Cosmico',c:'#ff6fcf',p:45,g:44,y:9,u:6000,ef:'creativo',ar:['dolce','agrumi'],in:3},
+ {id:'diesel',n:'Diesel Neon',c:'#3ee9ff',p:75,g:56,y:10,u:25000,ef:'energico',ar:['diesel','agrumi'],in:4},
+ {id:'oro',n:'Oro Nero',c:'#ffd84a',p:130,g:72,y:12,u:100000,ef:'focus',ar:['speziato','pino'],in:5}
 ];
-const SM={};ST.forEach((s,i)=>{s.i=i;SM[s.id]=s;s.seed=Math.max(2,Math.round(s.p*s.y*.18));s.hex=parseInt(s.c.slice(1),16)});
+const BASE_N=ST.length;
+// effetti e aromi: i clienti hanno i loro gusti, le varietà li soddisfano (o no)
+const EFN={rilassante:'rilassante',energico:'energico',creativo:'creativo',sonno:'per dormire',risate:'che fa ridere',focus:'per concentrarsi'};
+const ARN={terroso:'terroso',pino:'pino',tropicale:'tropicale',fruttato:'fruttato',dolce:'dolce',agrumi:'agrumi',diesel:'diesel',speziato:'speziato'};
+const AR_DI={terroso:'terra bagnata',pino:'pino',tropicale:'frutta tropicale',fruttato:'frutti rossi',dolce:'caramella',agrumi:'agrumi',diesel:'benzina',speziato:'spezie'};
+const EF_K=Object.keys(EFN),AR_K=Object.keys(ARN);
+const EF_IC={rilassante:'🛋️',energico:'⚡',creativo:'🎨',sonno:'🌙',risate:'😂',focus:'🎯'},AR_IC={terroso:'🌰',pino:'🌲',tropicale:'🥭',fruttato:'🍓',dolce:'🍬',agrumi:'🍋',diesel:'⛽',speziato:'🌶️'};
+const SM={};
+function regStrain(s){s.i=ST.indexOf(s);if(s.i<0){ST.push(s);s.i=ST.length-1}SM[s.id]=s;s.seed=Math.max(2,Math.round(s.p*s.y*.18));s.hex=parseInt(s.c.slice(1),16);s.tags=[s.ef].concat(s.ar);return s}
+ST.slice().forEach(regStrain);
 const UPS=[
  {id:'lamp',n:'Lampade LED',max:10,base:90,k:1.72,ic:'sun',d:l=>`Crescita +${25*l}%`},
  {id:'fert',n:'Fertilizzante',max:10,base:140,k:1.8,ic:'drop2',d:l=>`Raccolto +${20*l}%`},
@@ -24,7 +33,10 @@ const UPS=[
  {id:'mkt',n:'Marketing',max:8,base:400,k:2,ic:'mega',d:l=>`VIP +${2*l}% · ordini +${10*l}%`},
  {id:'cash',n:'Commesso',max:6,base:600,k:2.4,ic:'user',d:l=>l?`Vende da solo ogni ${cashInt(l).toFixed(1)}s`:'Assumi chi vende al bancone'},
  {id:'drone',n:'Drone giardiniere',max:6,base:900,k:2.4,ic:'drone',d:l=>l?`Cura le piante ogni ${droneInt(l).toFixed(1)}s`:'Annaffia, raccoglie e scaccia i parassiti'}
+  ,{id:'lab',n:'Laboratorio incroci',max:4,base:2500,k:2.6,ic:'lab',d:l=>l?`Incroci in ${labDur(l)}s · ${3+l*2} varietà create`:'Incrocia due varietà e creane di nuove'}
 ];
+const labDur=l=>Math.round(150/(1+.5*(l-1)));
+const labMax=()=>3+lv('lab')*2;
 const cashInt=l=>Math.max(1.1,6/(1+.45*(l-1)));
 const droneInt=l=>Math.max(.3,2.4-.35*l);
 const ICONS={
@@ -36,6 +48,7 @@ const ICONS={
  mega:'<svg viewBox="0 0 24 24" fill="none" stroke="#ffd84a" stroke-width="2.2" stroke-linejoin="round"><path d="M3 10v4h4l8 5V5L7 10z"/><path d="M18.5 9a4 4 0 010 6"/></svg>',
  user:'<svg viewBox="0 0 24 24" fill="none" stroke="#3ee9ff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>',
  drone:'<svg viewBox="0 0 24 24" fill="none" stroke="#b77bff" stroke-width="2.2" stroke-linecap="round"><rect x="8" y="10" width="8" height="5" rx="2"/><path d="M8 11L4 8M16 11l4-3M2 7h5M17 7h5"/></svg>',
+ lab:'<svg viewBox="0 0 24 24" fill="none" stroke="#3ee9ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 006.2 21h11.6a2 2 0 001.7-2.5L14 9V3"/><path d="M7.5 15h9"/></svg>',
  bug:'<svg viewBox="0 0 24 24"><path d="M7 11L3 9M7 15H3M7 18l-3 2M17 11l4-2M17 15h4M17 18l3 2" stroke="#111" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="12" cy="14.5" rx="5" ry="6" fill="#ff3b3b"/><circle cx="12" cy="7.5" r="3" fill="#222"/><circle cx="10" cy="13" r="1.2" fill="#111"/><circle cx="14" cy="16" r="1.2" fill="#111"/></svg>',
  star:'<svg viewBox="0 0 24 24"><path d="M12 1.5l2.6 7.4H22l-6 4.6 2.3 7.4L12 16.4 5.7 20.9 8 13.5l-6-4.6h7.4z" fill="#ffd84a" stroke="#8a5d00" stroke-width="1"/></svg>',
  plus:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#5dff9b"/><path d="M12 7v10M7 12h10" stroke="#0b2616" stroke-width="3" stroke-linecap="round"/></svg>',
@@ -43,18 +56,23 @@ const ICONS={
  crown:'<svg viewBox="0 0 24 24" width="14" height="14"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="#c98a00"/></svg>',
  cam:'<svg viewBox="0 0 24 24" width="14" height="14" fill="#b0187e"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 011 1v11a1 1 0 01-1 1H4a1 1 0 01-1-1V8a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.5" fill="#fff"/></svg>'
 };
-const TAGN={rilassante:'qualcosa di rilassante',fruttato:'qualcosa di fruttato',dolce:'qualcosa di dolce',energico:'qualcosa che dia energia',premium:'il top che hai'};
+const TAGN={rilassante:'qualcosa di rilassante',energico:'qualcosa che dia energia',creativo:'qualcosa per la creatività',sonno:'qualcosa per dormire',risate:'qualcosa che faccia ridere',focus:'qualcosa per concentrarmi',
+ terroso:'qualcosa dal gusto terroso',pino:'qualcosa che sappia di pino',tropicale:'qualcosa di tropicale',fruttato:'qualcosa di fruttato',dolce:'qualcosa di dolce',agrumi:'qualcosa che sappia di agrumi',diesel:'qualcosa di forte, tipo diesel',speziato:'qualcosa di speziato'};
+const TAGS_N={...EFN,...ARN};
 
 /* ================= STATO ================= */
 const KEY='erbavoglio_v1';
 function fresh(gold=0){return{money:60,level:1,xp:0,gold,rating:4.2,open:3,sel:'kush',unl:['kush'],stock:{kush:8},
- up:{lamp:0,fert:0,irr:0,jar:0,decor:0,mkt:0,cash:0,drone:0},
+ up:{lamp:0,fert:0,irr:0,jar:0,decor:0,mkt:0,cash:0,drone:0,lab:0},
  pots:Array.from({length:12},(_,i)=>({s:i<3?'kush':null,g:[.62,.34,.08][i]||0,w:i<3?.7:1,bug:false,q:1})),
- ms:[],tf:{w:0,h:0,s:0,p:0},rate:0,total:0,t:Date.now(),hq:true,music:true,served:0,regs:[],rel:{},vu:{}}}
+ ms:[],tf:{w:0,h:0,s:0,p:0},rate:0,total:0,t:Date.now(),hq:true,music:true,served:0,regs:[],rel:{},vu:{},bred:[],lab:null,pt:0}}
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S||!Array.isArray(S.pots)||S.pots.length!==12)S=fresh();
 else{const f=fresh();S=Object.assign(f,S);S.up=Object.assign(f.up,S.up);S.tf=Object.assign(f.tf,S.tf);S.stock=S.stock||{}}
+// le varietà nate in laboratorio
+(S.bred||[]).forEach(d=>regStrain(Object.assign({},d)));
+S.unl=S.unl.filter(id=>SM[id]);S.pots.forEach(p=>{if(p.s&&!SM[p.s])p.s=null});if(!SM[S.sel])S.sel='kush';
 const lv=id=>S.up[id]||0;
 const growMul=()=>1+.25*lv('lamp');
 const yieldMul=()=>1+.2*lv('fert');
@@ -90,6 +108,8 @@ const SFX={
  level(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,.35,'square',.1,0,sfxG,AC&&AC.currentTime+i*.09))},
  tap(){tone(660,.05,'sine',.1)},
  angry(){tone(220,.3,'sawtooth',.08,.6)},
+ lighter(){if(!AC)return;noise(.04,.25,5000,'highpass');noise(.5,.05,700,'bandpass',sfxG,AC.currentTime+.25)},
+ bong(){if(!AC)return;for(let i=0;i<14;i++)tone(R(160,330),.07,'sine',.07,1.7,sfxG,AC.currentTime+.1+i*.11)},
  zap(){noise(.4,.5,3000,'highpass');tone(80,.4,'sawtooth',.15,3)}
 };
 const CH=[[45,57,60,64,67],[50,57,60,65,69],[43,55,59,62,66],[48,55,59,64,67]];

@@ -71,15 +71,39 @@ function nuovaIdentita(type){
  const pool=(f?NOMI_F:NOMI_M).filter(n=>!used.has(n));const n=pick(pool.length?pool:(f?NOMI_F:NOMI_M));
  const tr=[];while(tr.length<2){const t=pick(TRK);if(!tr.includes(t)&&!(t==='timido'&&tr.includes('chiacchierone'))&&!(t==='chiacchierone'&&tr.includes('timido')))tr.push(t)}
  if(type==='nonna'&&!tr.includes('generoso'))tr[1]='generoso';
- const int=[pick(TEMI_K)];
- return{id:uid(),n,f,tr,int,look:makeLook(type,f),type:type==='indeciso'?'normal':type}}
+ const int=[pick(TEMI_K)],o={id:uid(),n,f,tr,int,look:makeLook(type,f),type:type==='indeciso'?'normal':type};gustiDi(o);return o}
+/* ---------- gusti: l'effetto che cerca e l'aroma che ama ---------- */
+const TR_EF={ansioso:'rilassante',timido:'rilassante',impaziente:'rilassante',brontolone:'rilassante',sportivo:'energico',allegro:'risate',chiacchierone:'risate',ironico:'risate',generoso:'risate',artista:'creativo',filosofo:'creativo',buongustaio:'creativo',nerd:'focus',nottambulo:'sonno',romantico:'sonno',gattaro:'sonno'};
+const TR_AR={buongustaio:'dolce',sportivo:'agrumi',romantico:'fruttato',artista:'tropicale',filosofo:'terroso',brontolone:'diesel',nottambulo:'speziato',gattaro:'pino'};
+function gustiDi(o){if(!o.ge){const t=(o.tr||[]).find(t=>TR_EF[t]);o.ge=t&&Math.random()<.75?TR_EF[t]:pick(EF_K)}
+ if(!o.ga){const t=(o.tr||[]).find(t=>TR_AR[t]);o.ga=t&&Math.random()<.6?TR_AR[t]:pick(AR_K)}return o}
+
+/* ---------- richieste personali ---------- */
+// un habitué ti chiede un favore, poi torna a ritirarlo: se lo accontenti è un premio grosso e un ricordo
+const reqAttive=()=>(S.regs||[]).filter(r=>r.req);
+function richiestaPronta(){const pres=new Set(custs.map(c=>c.id));return(S.regs||[]).find(r=>r.req&&S.pt>=r.req.due&&!pres.has(r.id))||null}
+function richiestaOk(q,s){return q.s?s.id===q.s:q.ef?s.ef===q.ef:s.ar.includes(q.ar)}
+function richiestaNuova(c){const r=c.reg;if(!r||r.req||r.v<2||reqAttive().length>=3)return false;
+ const have=new Set(S.unl.flatMap(id=>SM[id].tags));
+ let pool=RICHIESTE.filter(q=>q.s?r.fav&&SM[r.fav]:true);
+ // di solito chiedono cose che hai, a volte cose che ancora non hai (per il laboratorio)
+ const ok=pool.filter(q=>q.s||have.has(q.ef||q.ar)),no=pool.filter(q=>!q.s&&!have.has(q.ef||q.ar));
+ pool=(no.length&&S.level>=4&&Math.random()<.35)?no:ok.length?ok:pool;
+ const pref=pool.filter(q=>q.ef===r.ge||q.ar===r.ga);const t=pick(pref.length&&Math.random()<.6?pref:pool);
+ const g=RI(3,6)+Math.floor(S.level/4);
+ r.req={id:t.id,ef:t.ef||null,ar:t.ar||null,s:t.s?r.fav:null,g,due:(S.pt||0)+R(70,140),t0:S.pt||0};
+ const txt=fillReq(t.ask,c,r.req);setTimeout(()=>say(c,txt,2,6.5),2800);
+ setTimeout(()=>{const[x,y]=scr(c.pm.g.position,3.2);ft(x,y,'Richiesta di '+c.name+'!','p s');SFX.up()},2800);return true}
+const reqCosa=q=>q.s&&SM[q.s]?SM[q.s].n:q.ef?TAGN[q.ef]:TAGN[q.ar];
+const reqTpl=q=>RICHIESTE.find(t=>t.id===q.id)||RICHIESTE[0];
+function fillReq(t,c,q){return fillT(t.replace(/\{V\}/g,q.s&&SM[q.s]?SM[q.s].n:'{V}').replace(/\{G\}/g,q.g),c)}
 
 /* ---------- habitué ---------- */
 const memo=(r,k,x)=>{if(!r)return;r.mem=r.mem||[];r.mem.push({k,x:x||'',t:Date.now()});while(r.mem.length>12)r.mem.shift()};
 function regDi(c){return c.reg||null}
 function diventaHabitue(c){
  if(c.reg)return c.reg;S.regs=S.regs||[];
- const r={id:c.id,n:c.name,f:c.f,tr:c.tr,int:c.int,look:c.look,type:c.baseType||'normal',v:0,aff:20,u:0,fav:null,mem:[],last:0,ud:c.ud||[]};
+ const r={id:c.id,n:c.name,f:c.f,tr:c.tr,int:c.int,ge:c.ge,ga:c.ga,look:c.look,type:c.baseType||'normal',v:0,aff:20,u:0,fav:null,mem:[],last:0,ud:c.ud||[]};
  S.regs.push(r);
  if(S.regs.length>40){S.regs.sort((a,b)=>(b.aff+b.v*2)-(a.aff+a.v*2));const out=S.regs.pop();Object.keys(S.rel||{}).forEach(k=>{if(k.split('|').includes(out.id))delete S.rel[k]})}
  c.reg=r;return r}
@@ -101,7 +125,7 @@ function compat(a,b){let c=1;const sa=stileDi(a),sb=stileDi(b),ia=interessi(a),i
 
 /* ---------- fumetti ---------- */
 function fillT(t,c,o){const s=c.s?SM[c.s]:SM[(c.reg&&c.reg.fav)||S.sel]||ST[0];
- return t.replace(/\{o\}/g,gO(c)).replace(/\{N\}/g,c.name).replace(/\{X\}/g,o?o.name:'').replace(/\{V\}/g,s.n).replace(/\{G\}/g,c.grams).replace(/\{T\}/g,c.tag?TAGN[c.tag]:s.n)}
+ return t.replace(/\{A\}/g,AR_DI[c.ga]||'').replace(/\{E\}/g,EFN[c.ge]||'').replace(/\{o\}/g,gO(c)).replace(/\{N\}/g,c.name).replace(/\{X\}/g,o?o.name:'').replace(/\{V\}/g,s.n).replace(/\{G\}/g,c.grams).replace(/\{T\}/g,c.tag?TAGN[c.tag]:s.n)}
 const sayActive=()=>custs.filter(c=>c.sayT>0).length;
 function say(c,text,prio=1,dur){
  if(!text||c.state==='gone')return false;
@@ -128,6 +152,7 @@ function menteArrivo(c){
  if(fr)setTimeout(()=>{if(c.state==='q')say(c,fillT(scegli(GRAM.saluta_amico,'g:sa',c),c,fr),2)},2600)}
 // arrivato al bancone: ordina
 function menteOrdine(c){
+ if(c.req)return say(c,fillT(scegli(GRAM.ordine_richiesta,'g:or',c).replace('{T}',reqCosa(c.req)),c),2);
  if(c.tag)return parla(c,'ordine_tag',1);
  if(c.reg&&c.reg.fav===c.s&&c.reg.v>=2)return parla(c,'ordine_solito',1);
  parla(c,'ordine',1)}
@@ -135,13 +160,23 @@ function menteServito(c,info){
  const r=diventaHabitueForse(c);const fast=info.wait<.35,slow=info.wait>.7;
  const t=[];if(fast)t.push('veloce');if(slow)t.push('lento');if(info.tip>0)t.push('mancia');if(r&&r.fav===info.s.id&&r.v>=2)t.push('preferita');
  c.u=clamp(c.u+(fast?.25:slow?-.15:.08)+(info.combo>=3?.1:0),-1,1);
- say(c,fillT(gram('servito',c,stileDi(c),tags(c).concat(t)),c),2);
+  if(info.gusto>=1&&Math.random()<.6)t.push('gusto');else if(info.gusto===0&&Math.random()<.3)t.push('nogusto');
+ if(info.reqOk!=null)richiestaFine(c,r,info);
+ else{say(c,fillT(gram('servito',c,stileDi(c),tags(c).concat(t)),c),2);
+  if(r&&(t.includes('gusto')||t.includes('nogusto'))){r.kga=1;if(info.gusto>=1&&info.s.ef===c.ge)r.kge=1}
+  if(r){r.aff=clamp(r.aff+info.gusto*2,-50,100);c.u=clamp(c.u+info.gusto*.1,-1,1)}
+  if(r&&r.v>=1&&Math.random()<.2)richiestaNuova(c)}
  if(r){r.v++;r.last=S.pt||0;r.u=c.u;r.aff=clamp(r.aff+(fast?6:slow?1:3)+(info.combo>=3?2:0),-50,100);
   const fv=r.fv||(r.fv={});fv[info.s.id]=(fv[info.s.id]||0)+1;r.fav=Object.keys(fv).sort((a,b)=>fv[b]-fv[a])[0];
   memo(r,fast?'veloce':slow?'lento':info.nuova?'nuova':'servito',info.s.n);if(info.tip>0&&Math.random()<.5)memo(r,'mancia');
   if(r.v===3)ft(...scr(c.pm.g.position,3.2),c.name+' è un habitué!','p s')}}
 function diventaHabitueForse(c){if(c.reg)return c.reg;if(c.type==='infl')return null;if(Math.random()<.4||S.served<4){const r=diventaHabitue(c);r.v=0;return r}return null}
-function menteVia(c){const r=c.reg;parla(c,'via',2);c.u=clamp(c.u-.4,-1,1);if(r){r.aff=clamp(r.aff-8,-50,100);r.u=c.u;r.last=S.pt||0;memo(r,'via')}}
+function richiestaFine(c,r,info){const q=c.req,tp=reqTpl(q);if(!r)return;r.req=null;
+ if(info.reqOk){const b=Math.round(info.pay*2+40*S.level);const[x,y]=scr(c.pm.g.position,2.8);setTimeout(()=>{earn(b,x,y,true);flash('RICHIESTA COMPLETATA',c.name+' · bonus €'+fmt(b))},400);
+  say(c,fillReq(tp.ok,c,q),2,6);r.aff=clamp(r.aff+15,-50,100);c.u=clamp(c.u+.4,-1,1);memo(r,'favore',tp.id);addXP(5+S.level);S.reqF=(S.reqF||0)+1;prog('req',1)}
+ else{say(c,fillReq(tp.ko,c,q),2,6);r.aff=clamp(r.aff-6,-50,100);memo(r,'delusione',tp.id)}}
+function menteVia(c){const r=c.reg;if(c.req&&r){r.req=null;r.aff=clamp(r.aff-10,-50,100);memo(r,'delusione',c.req.id);say(c,fillReq(reqTpl(c.req).ko,c,c.req),2,5);c.u=clamp(c.u-.4,-1,1);r.u=c.u;r.last=S.pt||0;return}
+ parla(c,'via',2);c.u=clamp(c.u-.4,-1,1);if(r){r.aff=clamp(r.aff-8,-50,100);r.u=c.u;r.last=S.pt||0;memo(r,'via')}}
 function menteNonBasta(c){parla(c,'non_basta',2);c.u=clamp(c.u-.1,-1,1)}
 function menteTocco(c){if(c.sayT>0)return;parla(c,'tocco',2);if(c.reg)c.reg.aff=clamp(c.reg.aff+.5,-50,100)}
 function menteEvento(t){if(!GRAM['ev_'+t])return;const q=custs.filter(c=>c.state==='q'||c.state==='in');
@@ -198,14 +233,17 @@ function finisciConv(ok){const{a,b}=conv||{};conv=null;mindT=R(2,4);if(!a)return
   if(now!=='si stanno antipatici'){a.u=clamp(a.u+.2,-1,1);b.u=clamp(b.u+.2,-1,1)}}}
 function amicoDi(r){const pres=new Set(custs.map(c=>c.id));let best=null,ba=39;Object.entries(S.rel||{}).forEach(([k,R0])=>{if(R0.a<=ba)return;const ids=k.split('|');if(!ids.includes(r.id))return;const o=ids[0]===r.id?ids[1]:ids[0];const ro=(S.regs||[]).find(x=>x.id===o);if(ro&&!pres.has(ro.id)){best=ro;ba=R0.a}});return best}
 function umoreE(u){return u>.4?'😄':u>.05?'🙂':u>-.3?'😐':'😔'}
-const MEM_T={lounge:'Si è fermat{o} in Chill Zone',veloce:'Servit{o} al volo ({x})',lento:'Ha aspettato parecchio',nuova:'Ha provato il {x}',servito:'Ha preso il {x}',mancia:'Ti ha lasciato la mancia',via:'Se n\'è andat{o} arrabbiat{o}',amico:'Ha fatto amicizia con {x}',rivale:'Ha litigato con {x}'};
+const MEM_T={favore:'Gli hai fatto un favore (richiesta)',delusione:'Non hai esaudito la sua richiesta',lounge:'Si è fermat{o} in Chill Zone',veloce:'Servit{o} al volo ({x})',lento:'Ha aspettato parecchio',nuova:'Ha provato il {x}',servito:'Ha preso il {x}',mancia:'Ti ha lasciato la mancia',via:'Se n\'è andat{o} arrabbiat{o}',amico:'Ha fatto amicizia con {x}',rivale:'Ha litigato con {x}'};
 function memTxt(r,m){return(MEM_T[m.k]||m.k).replace(/\{o\}/g,gO(r)).replace(/\{x\}/g,m.x||'')}
 function clientiHTML(){
  const rs=(S.regs||[]).slice().sort((a,b)=>b.aff-a.aff);
  let h=`<p class="note">Chi serve bene torna. Gli habitué hanno un carattere, un umore e una memoria: si ricordano come li hai trattati e fanno amicizia tra loro in fila. Tocca un cliente in fila per sentire cosa pensa.</p>`;
  if(!rs.length)return h+'<p class="note">Ancora nessun habitué: servi qualche cliente.</p>';
+ const rq=reqAttive();
+ if(rq.length){h+='<h5 class="sec">Richieste in sospeso</h5>'+rq.map(r=>{const q=r.req,have=S.unl.some(id=>richiestaOk(q,SM[id])),st=S.unl.filter(id=>richiestaOk(q,SM[id])).reduce((a,id)=>a+(S.stock[id]||0),0),t=Math.max(0,Math.ceil(q.due-(S.pt||0)));
+  return`<div class="card rq"><div class="ico">⭐</div><div class="tx"><h4>${esc(r.n)}: ${esc(reqCosa(q))}</h4><p>${q.g}g · ${t>0?'torna tra '+t+'s':'sta arrivando'} · ${!have?'<b class="warn">non hai ancora una varietà così: prova il laboratorio</b>':st>=q.g?'<b class="okk">ce l\'hai</b>':'scorte: '+Math.floor(st)+'g, raccogline ancora'}</p></div></div>`}).join('')+'<h5 class="sec">Habitué</h5>'}
  h+=rs.map(r=>{const fr=Object.entries(S.rel||{}).filter(([k,R0])=>k.split('|').includes(r.id)&&(R0.a>=40||R0.a<=-25)).map(([k,R0])=>{const o=k.split('|').find(x=>x!==r.id),ro=(S.regs||[]).find(x=>x.id===o);return ro?(R0.a<0?'⚡':'♥')+' '+esc(ro.n):''}).filter(Boolean);
   const m=r.mem&&r.mem[r.mem.length-1],fav=r.fav&&SM[r.fav];
-  return`<div class="card cl"><div class="ico" style="background:#${(r.look&&r.look.shirt||0x888888).toString(16).padStart(6,'0')}">${umoreE(r.u||0)}</div><div class="tx"><h4>${esc(r.n)} <small>${r.tr.map(t=>trattoN(r,t)).join(' · ')}</small></h4><p>${STILE_N[stileDi(r)]} · ${r.v} visite${fav?' · ama il '+esc(fav.n):''}</p>${m?`<p><i>${esc(memTxt(r,m))}</i></p>`:''}${fr.length?`<p>${fr.join(' &nbsp; ')}</p>`:''}<div class="pips" style="display:block;height:4px;background:#ffffff1c;border-radius:4px;overflow:hidden"><i class="on" style="display:block;height:100%;width:${clamp(r.aff,0,100)}%;background:var(--p)"></i></div></div></div>`}).join('');
+  return`<div class="card cl"><div class="ico" style="background:#${(r.look&&r.look.shirt||0x888888).toString(16).padStart(6,'0')}">${umoreE(r.u||0)}</div><div class="tx"><h4>${esc(r.n)} <small>${r.tr.map(t=>trattoN(r,t)).join(' · ')}</small></h4><p>${STILE_N[stileDi(r)]} · ${r.v} visite${fav?' · ama il '+esc(fav.n):''}</p><p>Cerca: ${r.kge?EF_IC[r.ge]+' '+EFN[r.ge]:'❔'} · Gusto: ${r.kga?AR_IC[r.ga]+' '+ARN[r.ga]:'❔ da scoprire'}</p>${m?`<p><i>${esc(memTxt(r,m))}</i></p>`:''}${fr.length?`<p>${fr.join(' &nbsp; ')}</p>`:''}<div class="pips" style="display:block;height:4px;background:#ffffff1c;border-radius:4px;overflow:hidden"><i class="on" style="display:block;height:100%;width:${clamp(r.aff,0,100)}%;background:var(--p)"></i></div></div></div>`}).join('');
  return h}
 
