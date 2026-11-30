@@ -35,6 +35,9 @@ Sito statico, nessuna build: `index.html`, `css/stile.css` e gli script in `js/`
 | `magazzino.js` | magazzino, magazziniere, giardiniere |
 | `storie.js` | i cinque personaggi con le storie a capitoli |
 | `quartiere.js` | vite personali, relazioni fuori scena, Gazzetta, Fumo |
+| `eventi.js` | eventi del quartiere e ordini grossi |
+| `dialoghi.js` | chiacchierate a scelta con gli habitué, la tua fama |
+| `staff.js` | commesso, magazziniere e giardiniere con carattere, energia e umore |
 | `negozio.js` | il negozio e i clienti |
 | `ui.js` | HUD, barra delle stanze, pannelli, menu dei semi, guida, tocchi |
 | `main.js` | ciclo principale |

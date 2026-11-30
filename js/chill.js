@@ -118,7 +118,8 @@ function drawChill(T) {
     const seduto = c.state === 'chill';
     const A = seduto ? c.act : { k: '' }, tiro = A.k === 'tiro' && A.t > 0.5, ox = A.k === 'ride' ? (Math.floor(T * 22) % 2 ? 1 : -1) : A.k === 'bong' ? c.dir * 3 : A.k === 'dorme' ? -c.dir : 0, oy = A.k === 'dondola' ? Math.round(Math.sin(T * 8)) : A.k === 'bong' ? 1 : 0;
     drawPerson(c.x + ox, (seduto ? c.y - 3 : c.y) + oy, c.look, { dir: c.dir || -1, step: seduto ? 0 : c.step, sit: seduto, smoke: seduto && c.hasJ && A.k !== 'rolla', roll: A.k === 'rolla', hit: tiro, ember: tiro && A.t < 1.3 ? '#ffd04a' : '#ff6a1f', blink: c.blinkT < 0 || A.k === 'dorme' || (A.k === 'ride' && Math.sin(T * 6) > 0), talk: c.sayT > 0 && Math.sin(T * 14) > 0, mood: c.u, emote: c.emote });
-    if (seduto && c.snack > 0) drawIcon('snack', c.x - 3, c.y - 42 + Math.round(Math.sin(T * 6) * 1.5));
+    if (seduto && c.talk > 0) drawIcon('chat', c.x - 3, c.y - 42 + Math.round(Math.sin(T * 6) * 1.5));
+    else if (seduto && c.snack > 0) drawIcon('snack', c.x - 3, c.y - 42 + Math.round(Math.sin(T * 6) * 1.5));
     else if (seduto && A.k === 'dorme' && Math.sin(T * 2) > 0) drawIcon('zz', c.x + 2, c.y - 40);
     else if (seduto && A.k === 'ride') drawIcon('lol', c.x - 3, c.y - 42 + Math.round(Math.sin(T * 12)));
     if (c.sayEl && c.sayT > 0) { const [x, y] = toCss(c.x, c.y - 34); c.sxy = [x, y]; }

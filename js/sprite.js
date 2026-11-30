@@ -177,10 +177,11 @@ const ICON = {
   note: ['0001110', '0001010', '0001000', '0001000', '0111000', '1111000', '0110000'],
   plus: ['0001000', '0001000', '0001000', '1111111', '0001000', '0001000', '0001000'],
   zz: ['1111000', '0010000', '0100000', '1111000', '0001111', '0000010', '0000111'],
+  chat: ['1111111', '1000001', '1010101', '1000001', '1111111', '0110000', '0100000'],
   lol: ['0111110', '1000001', '1010101', '1000001', '1011101', '1000001', '0111110'],
   snack: ['0111110', '1010101', '0111110', '0100010', '0100010', '0100010', '0111110']
 };
-const ICOL = { lol: ['#ffd84a', '#ffd84a'], snack: ['#ffd84a', '#ff4f6d'], drop: ['#4db8ff', '#bfe6ff'], star: ['#ffd84a', '#fff3b0'], bug: ['#ff3b3b', '#1b1420'], heart: ['#ff4f8b', '#ffb0c8'], angry: ['#ff3b3b', '#ff9a3c'], coin: ['#ffd84a', '#c98a00'], note: ['#ff4fd8', '#ffb0f0'], plus: ['#5dff9b', '#d0ffe0'], zz: ['#cfd8ff', '#cfd8ff'] };
+const ICOL = { chat: ['#ffffff', '#ffffff'], lol: ['#ffd84a', '#ffd84a'], snack: ['#ffd84a', '#ff4f6d'], drop: ['#4db8ff', '#bfe6ff'], star: ['#ffd84a', '#fff3b0'], bug: ['#ff3b3b', '#1b1420'], heart: ['#ff4f8b', '#ffb0c8'], angry: ['#ff3b3b', '#ff9a3c'], coin: ['#ffd84a', '#c98a00'], note: ['#ff4fd8', '#ffb0f0'], plus: ['#5dff9b', '#d0ffe0'], zz: ['#cfd8ff', '#cfd8ff'] };
 function drawIcon(k, x, y, sc = 1) {
   const m = ICON[k], [c1] = ICOL[k]; if (!m) return;
   g.fillStyle = '#1b1420'; for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) if (m[j][i] === '1') { g.fillRect(x + i * sc - 1, y + j * sc, sc, sc); g.fillRect(x + i * sc + 1, y + j * sc, sc, sc); g.fillRect(x + i * sc, y + j * sc - 1, sc, sc); g.fillRect(x + i * sc, y + j * sc + 1, sc, sc); }

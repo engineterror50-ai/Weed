@@ -38,7 +38,7 @@ function vitaArrivo(c) {
 /* ---------- relazioni fuori scena: ogni tanto due habitué si incontrano in giro ---------- */
 let quartT = 15;
 function stepQuartiere(dt) {
-  quartT -= dt; if (quartT > 0) return; quartT = rnd(7, 13);
+  quartT -= dt; if (quartT > 0) return; quartT = rnd(7, 13); staffQuartiere();
   const rs = S.regs.filter(r => r.v >= 1); if (rs.length < 2) return;
   // di solito si rincontra chi si conosce già; a volte nasce una conoscenza nuova (meglio se con interessi in comune)
   let a, b; const noti = Object.entries(S.rel).filter(([k, R0]) => R0.n > 0 && k.split('|').every(id => regDi(id)));
@@ -63,7 +63,7 @@ const NOT_T = {
 function pettegolezzo(c) { const rec = S.news.filter(n => S.pt - n.pt < 500 && n.a !== c.id && n.b !== c.id && NOT_T[n.k]); if (!rec.length) return null; const n = pick(rec); return NOT_T[n.k](n); }
 
 /* ---------- la Gazzetta della Foglia ---------- */
-const PESO = { nozze: 7, virale: 5, evento: 3, ordine: 2, coppia: 6, storia: 6, vita: 5, litigio: 4, amici: 3, pace: 3, antipatia: 2 };
+const PESO = { staffamore: 6, staffamico: 2, nozze: 7, virale: 5, evento: 3, ordine: 2, coppia: 6, storia: 6, vita: 5, litigio: 4, amici: 3, pace: 3, antipatia: 2 };
 const TIT = {
   coppia: n => [`Amore in Chill Zone: ${n.an} e ${n.bn} fanno coppia`, `I due si sono conosciuti in fila al bancone. «È stato un colpo di fulmine tra un Kush e un Mango», raccontano gli amici.`],
   vita: n => [VM[n.x] ? VM[n.x].tit : 'Grande notizia', `${n.an} ${fineDi(n.x, n.a)}. «Non ce l'avrei fatta senza il negozio sotto casa», giura.`],
@@ -74,6 +74,8 @@ const TIT = {
   storia: n => [`La storia di ${n.an}`, `${n.x}. Tutto il quartiere ne parla.`],
   nozze: n => [`Fiori d'arancio: ${n.an} e ${n.bn} si sono sposati`, `Festa grande, e il negozio ha pensato a tutto. Gli invitati giurano che è stato il matrimonio più rilassato della storia.`],
   evento: n => ({ festa: ['La festa di strada più bella di sempre', 'Musica, bancarelle e una fila lunghissima davanti al negozio.'], blackout: ['Blackout nel quartiere', 'Luci spente per mezz\'ora. Le piante, dicono, non l\'hanno presa bene.'], vigili: ['Controllo a sorpresa al negozio', 'I vigili hanno passato tutto al setaccio. Il negoziante sorride.'], influencer: ['Kiki in città!', 'La famosa influencer è passata dal negozio. Fan in delirio.'], mercatino: ['Il mercatino della domenica', 'Bancarelle, chiacchiere e prezzi da festa.'] }[n.x] || ['Giornata movimentata', 'Ne è successa una al minuto.']),
+  staffamico: n => [`${n.an} dello staff e ${n.bn}: nasce un'amicizia`, `Si fermano a chiacchierare dopo ogni turno. «Il negozio è anche questo», dicono.`],
+  staffamore: n => [`Amore dietro il bancone: ${n.an} e ${n.bn}`, `Sguardi tra uno scaffale e l'altro, poi la prima uscita. Il quartiere tifa per loro.`],
   virale: () => ['Il negozio è virale', 'Un video di Kiki ha fatto il giro del web. Da oggi tutti vogliono venire qui.'],
   ordine: n => [`Grande ordine consegnato`, `${n.x} ha ricevuto tutto in tempo. «Professionali e simpatici», commentano.`]
 };
