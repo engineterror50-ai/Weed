@@ -140,3 +140,4 @@ button{font:inherit;color:inherit;cursor:pointer}
 .lbig{font-size:18px;color:var(--y);margin:2px 0}.lsec.res{box-shadow:0 0 0 3px var(--c)}.pb.big{height:10px}
 .btn.big{width:100%;margin-top:6px;padding:10px}.btn.sm{padding:5px 8px;font-size:12px;min-width:0}
 .lcol2{display:flex;flex-direction:column;gap:4px}
+#storia .tx .io{display:block;color:var(--c);font-size:14px;margin-bottom:6px;opacity:.9}
