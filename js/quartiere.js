@@ -58,12 +58,13 @@ const coppiaDi = r => Object.entries(S.rel).some(([k, R0]) => R0.cp && k.split('
 const NOT_T = {
   amici: n => `Hai saputo? ${n.an} e ${n.bn} sono diventati amici.`, coppia: n => `Lo sai che ${n.an} e ${n.bn} stanno insieme? Che carini!`, litigio: n => `${n.an} e ${n.bn} hanno litigato per ${n.x}. Assurdo.`,
   pace: n => `${n.an} e ${n.bn} hanno fatto pace, finalmente.`, vita: n => `Hai sentito di ${n.an}? ${maiusc(fineDi(n.x, n.a))}!`, antipatia: n => `${n.an} e ${n.bn} non si sopportano proprio.`,
+  segreto: n => `Hai letto? Pare che ${n.an} ${n.x}. Che figura...`,
   storia: n => `Hai sentito di ${n.an}? Una storia incredibile, l'ha scritta pure la Gazzetta.`
 };
 function pettegolezzo(c) { const rec = S.news.filter(n => S.pt - n.pt < 500 && n.a !== c.id && n.b !== c.id && NOT_T[n.k]); if (!rec.length) return null; const n = pick(rec); return NOT_T[n.k](n); }
 
 /* ---------- la Gazzetta della Foglia ---------- */
-const PESO = { staffamore: 6, staffamico: 2, nozze: 7, virale: 5, evento: 3, ordine: 2, coppia: 6, storia: 6, vita: 5, litigio: 4, amici: 3, pace: 3, antipatia: 2 };
+const PESO = { segreto: 5, crisi: 2, staffamore: 6, staffamico: 2, nozze: 7, virale: 5, evento: 3, ordine: 2, coppia: 6, storia: 6, vita: 5, litigio: 4, amici: 3, pace: 3, antipatia: 2 };
 const TIT = {
   coppia: n => [`Amore in Chill Zone: ${n.an} e ${n.bn} fanno coppia`, `I due si sono conosciuti in fila al bancone. «È stato un colpo di fulmine tra un Kush e un Mango», raccontano gli amici.`],
   vita: n => [VM[n.x] ? VM[n.x].tit : 'Grande notizia', `${n.an} ${fineDi(n.x, n.a)}. «Non ce l'avrei fatta senza il negozio sotto casa», giura.`],
@@ -77,6 +78,8 @@ const TIT = {
   staffamico: n => [`${n.an} dello staff e ${n.bn}: nasce un'amicizia`, `Si fermano a chiacchierare dopo ogni turno. «Il negozio è anche questo», dicono.`],
   staffamore: n => [`Amore dietro il bancone: ${n.an} e ${n.bn}`, `Sguardi tra uno scaffale e l'altro, poi la prima uscita. Il quartiere tifa per loro.`],
   lab: n => [`Nasce una nuova varietà: ${n.x}`, `Creata nel laboratorio del negozio. Chi l'ha provata dice che è «una rivoluzione».`],
+  segreto: n => [`Indiscrezione: ${n.an} ${n.x}!`, `Lo racconta una fonte vicina al bancone del negozio. Pare che non l'abbia presa bene.`],
+  crisi: n => [`${n.an} racconta: «${n.x}»`, `Merito, o colpa, di un consiglio ricevuto al bancone del negozio.`],
   virale: () => ['Il negozio è virale', 'Un video di Kiki ha fatto il giro del web. Da oggi tutti vogliono venire qui.'],
   ordine: n => [`Grande ordine consegnato`, `${n.x} ha ricevuto tutto in tempo. «Professionali e simpatici», commentano.`]
 };

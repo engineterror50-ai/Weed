@@ -84,7 +84,7 @@ function compat(a, b) { let c = 1; const sa = stileDi(a), sb = stileDi(b), ia = 
 /* ---------- fumetti ---------- */
 function fillT(t, c, o) { const s = SM[c.s] || STRAINS[0]; return t.replace(/\{o\}/g, gO(c)).replace(/\{N\}/g, c.name).replace(/\{X\}/g, o ? o.name : '').replace(/\{V\}/g, s.n).replace(/\{G\}/g, c.g); }
 function say(c, text, prio = 1, dur) {
-  if (!text) return false; const act = custs.filter(x => x.sayT > 0).length;
+  if (!text) return false; text = voce(c, text); const act = custs.filter(x => x.sayT > 0).length;
   if (prio < 2 && act >= 2 && !(c.sayT > 0)) return false;
   if (!c.sayEl) { c.sayEl = document.createElement('div'); c.sayEl.className = 'say'; c.sayEl.innerHTML = '<div></div>'; document.body.appendChild(c.sayEl); }
   c.sayEl.firstChild.textContent = text; c.sayEl.classList.remove('on'); void c.sayEl.offsetWidth; c.sayEl.classList.add('on');
@@ -96,7 +96,7 @@ function parla(c, k, prio, o, extra) { return say(c, fillT(gram(k, c, stileDi(c)
 /* ---------- momenti ---------- */
 function menteArrivo(c) {
   const r = c.reg;
-  if (vitaArrivo(c) || gazArrivo(c)) return;
+  if (crisiArrivo(c) || vitaArrivo(c) || gazArrivo(c)) return;
   if (r && r.v >= 1) { const m = r.mem[r.mem.length - 1]; if (m && GRAM['ricordo_' + m.k] && Math.random() < 0.6) say(c, fillT(scegli(GRAM['ricordo_' + m.k], 'g:r' + m.k, c), c, { name: m.x }), 1); else parla(c, 'saluto_reg', 1); }
   else if (Math.random() < 0.5) parla(c, 'saluto', 1);
   const fr = custs.find(o => o !== c && o.reg && c.reg && o.state === 'q' && (relOf(c, o) || {}).a >= 40);
@@ -123,7 +123,7 @@ function menteServito(c, info) {
 }
 function menteVia(c) { const r = c.reg; if (c.req && r) { r.req = null; r.aff = clamp(r.aff - 10, -50, 100); memo(r, 'delusione'); say(c, fillT(scegli(GRAM.richiesta_ko, 'g:rko', c), c), 2); return; } parla(c, 'via', 2); c.u = clamp(c.u - 0.4, -1, 1); if (r) { r.aff = clamp(r.aff - 8, -50, 100); r.u = c.u; memo(r, 'via'); } }
 function menteNonBasta(c) { parla(c, 'non_basta', 2); }
-function menteTocco(c) { if (c.sayT > 0) return; parla(c, 'tocco', 2); if (c.reg) c.reg.aff = clamp(c.reg.aff + 0.5, -50, 100); }
+function menteTocco(c) { if (puoParlare(c)) { apriChat(c); return; } if (c.sayT > 0) return; parla(c, 'tocco', 2); if (c.reg) c.reg.aff = clamp(c.reg.aff + 0.5, -50, 100); }
 
 /* ---------- pensieri e chiacchiere in fila ---------- */
 let mindT = 4, conv = null;
@@ -162,5 +162,5 @@ function finisciConv(ok) {
   if (prev !== now && now !== 'conoscenti') { const txt = now === 'amici' ? `${a.name} e ${b.name} sono diventati amici!` : now === 'migliori amici' ? `${a.name} e ${b.name}: migliori amici!` : `${a.name} e ${b.name} non si sopportano...`; ft(a.x - 30, a.y - 56, txt, now === 'antipatici' ? 'r' : 'p'); memo(a.reg, now === 'antipatici' ? 'rivale' : 'amico', b.name); memo(b.reg, now === 'antipatici' ? 'rivale' : 'amico', a.name); }
 }
 const umoreE = u => (u > 0.4 ? '😄' : u > 0.05 ? '🙂' : u > -0.3 ? '😐' : '😔');
-const MEM_T = { chiacchierata: 'Avete chiacchierato: «{x}»', vita: '{x}', pace: 'Ha fatto pace con {x}', coppia: 'Sta con {x} 💘',  veloce: 'Servit{o} al volo', lento: 'Ha aspettato parecchio', servito: 'Ha preso il {x}', via: "Se n'è andat{o} arrabbiat{o}", amico: 'Amicizia con {x}', rivale: 'Litigio con {x}', favore: 'Gli hai fatto un favore', delusione: 'Richiesta non esaudita' };
+const MEM_T = { chiacchierata: 'Avete chiacchierato: «{x}»', vita: '{x}', pace: 'Ha fatto pace con {x}', coppia: 'Sta con {x} 💘',  veloce: 'Servit{o} al volo', lento: 'Ha aspettato parecchio', servito: 'Ha preso il {x}', via: "Se n'è andat{o} arrabbiat{o}", amico: 'Amicizia con {x}', rivale: 'Litigio con {x}', favore: 'Gli hai fatto un favore', delusione: 'Richiesta non esaudita', consiglio: 'Gli hai dato un consiglio: «{x}»', consiglio_ok: 'Il tuo consiglio ha funzionato: «{x}»', consiglio_ko: 'Il tuo consiglio è andato male: «{x}»', segreto: 'Ti ha confidato un segreto', tradito: 'Hai spifferato il suo segreto' };
 const memTxt = (r, m) => maiusc((MEM_T[m.k] || m.k).replace(/\{o\}/g, gO(r)).replace(/\{x\}/g, m.x || ''));

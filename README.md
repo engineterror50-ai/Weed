@@ -43,6 +43,7 @@ Sito statico, nessuna build: `index.html`, `css/stile.css` e gli script in `js/`
 | `quartiere.js` | vite personali, relazioni fuori scena, Gazzetta, Fumo |
 | `eventi.js` | eventi del quartiere e ordini grossi |
 | `dialoghi.js` | chiacchierate a scelta con gli habitué, la tua fama |
+| `bio.js` | biografie: lavoro, casa, gusti, passato, sogno, paura, segreto e intercalare di ognuno |
 | `staff.js` | commesso, magazziniere e giardiniere con carattere, energia e umore |
 | `lab.js` | laboratorio incroci: mixa due varietà, scegli effetto, aromi, obiettivo, colore e nome |
 | `negozio.js` | il negozio e i clienti |
