@@ -2,9 +2,11 @@
 'use strict';
 let started = false;
 /* ---------- stanze ---------- */
-function vaiA(room) { if (room === 'chill' && !chillAperta()) { if (S.level >= 5) { toast('Apri la Chill Zone da POTENZIA'); apriPanel('up'); } else toast('La Chill Zone si apre al livello 5'); SFX.err(); return; } if (S.room === room) return; S.room = room; SFX.tap(); chiudiSemi(); renderNav(); }
+function vaiA(room) { if (room === 'magazzino' && !magAperto()) { if (S.level >= 4) { toast('Apri il Magazzino da POTENZIA'); apriPanel('up'); } else toast('Il Magazzino si apre al livello 4'); SFX.err(); return; }
+  if (room === 'chill' && !chillAperta()) { if (S.level >= 5) { toast('Apri la Chill Zone da POTENZIA'); apriPanel('up'); } else toast('La Chill Zone si apre al livello 5'); SFX.err(); return; } if (S.room === room) return; S.room = room; SFX.tap(); chiudiSemi(); renderNav(); }
 function renderNav() {
   document.querySelectorAll('#nav [data-room]').forEach(b => b.classList.toggle('on', b.dataset.room === S.room));
+  $('#bMag').classList.toggle('lock', !magAperto()); $('#bMag .lk2').textContent = magAperto() ? '' : S.level >= 4 ? ' 🔓' : ' LV4';
   $('#bChill').classList.toggle('lock', !chillAperta()); $('#bChill .lk').textContent = chillAperta() ? '' : S.level >= 5 ? ' 🔓' : ' LV5';
   $('#ripianto').style.display = S.room === 'serra' ? 'flex' : 'none';
 }
@@ -18,7 +20,7 @@ function hud(dt) {
   const pronte = S.plants.filter((p, i) => p && i < S.pots && (p.g >= 1 || p.bug || (p.w < 0.3 && lv('irrigazione') < 3))).length, inFila = queue().filter(c => c.state === 'q').length;
   badge('#bSerra', S.room !== 'serra' ? pronte : 0); badge('#bNeg', S.room !== 'negozio' ? inFila : 0);
   badge('#bUp', UPS.filter(u => upVisibile(u) && lv(u.id) < u.max && S.money >= upCost(u)).length + STRAINS.filter(s => !unlockedStrain(s) && S.level >= s.lv && S.money >= s.cost).length);
-  badge('#bMis', S.ms.filter(m => m.done).length); $('#bMis').style.display = S.level >= 2 ? '' : 'none';
+  badge('#bMis', S.ms.filter(m => m.done).length); badge('#bQ', (S.gaz.ed[0] && S.gaz.ed[0].n > (S.gaz.letto || 0) ? 1 : 0) + (S.so.nuovi || 0)); $('#bMis').style.display = S.level >= 2 ? '' : 'none';
   const s = SM[S.sel]; $('#ripianto i').style.background = s.c; $('#ripianto span').textContent = s.n;
   if (panel) renderPanelLive();
 }
@@ -55,7 +57,7 @@ addEventListener('pointerdown', e => { if ($('#semi').classList.contains('on') &
 $('#ripianto').addEventListener('click', () => apriSemi(-1, true));
 
 /* ---------- pannelli ---------- */
-let panel = null, pSig = '';
+let panel = null, pSig = '', qTab = 'gente';
 function apriPanel(k) { panel = k; $('#panel').classList.add('on'); pSig = ''; renderPanel(); SFX.tap(); if (k === 'up') S.tut.p = 1; }
 function chiudiPanel() { panel = null; $('#panel').classList.remove('on'); }
 function renderPanelLive() { renderPanel(); }
@@ -65,7 +67,7 @@ function renderPanel() {
     t = 'POTENZIA';
     const vaso = S.pots < 10 ? `<div class="card"><div class="ic">🪴</div><div class="tx"><h4>Nuovo vaso <small>${S.pots}/10</small></h4><p>Una pianta in più in serra</p></div>${S.level >= nextPotLv() ? `<button class="btn ${S.money >= potCost(S.pots) ? '' : 'no'}" data-a="vaso">€${fmt(potCost(S.pots))}</button>` : `<button class="btn lock">LV ${nextPotLv()}</button>`}</div>` : '';
     h += vaso + UPS.map(u => { const l = lv(u.id), mx = l >= u.max, c = upCost(u), vis = upVisibile(u);
-      return `<div class="card ${vis ? '' : 'locked'}"><div class="ic">${{ lampade: '💡', barattoli: '🫙', irrigazione: '💧', insegna: '✨', arredo: '🪴', coccinelle: '🐞', commesso: '🧑‍🌾', chill: '🛋️' }[u.id]}</div><div class="tx"><h4>${u.n} <small>${'■'.repeat(l)}${'□'.repeat(u.max - l)}</small></h4><p>${vis ? (mx ? u.d(l) : u.d(l + 1)) : 'Si sblocca al livello ' + u.lv}</p></div>${!vis ? `<button class="btn lock">LV ${u.lv}</button>` : mx ? '<button class="btn lock">MAX</button>' : `<button class="btn ${S.money >= c ? '' : 'no'}" data-a="up" data-u="${u.id}">€${fmt(c)}</button>`}</div>`; }).join('');
+      return `<div class="card ${vis ? '' : 'locked'}"><div class="ic">${{ lampade: '💡', barattoli: '🫙', magazzino: '📦', magazziniere: '🦺', giardiniere: '👩‍🌾', irrigazione: '💧', insegna: '✨', arredo: '🪴', coccinelle: '🐞', commesso: '🧑‍🌾', chill: '🛋️' }[u.id]}</div><div class="tx"><h4>${u.n} <small>${'■'.repeat(l)}${'□'.repeat(u.max - l)}</small></h4><p>${vis ? (mx ? u.d(l) : u.d(l + 1)) : 'Si sblocca al livello ' + u.lv}</p></div>${!vis ? `<button class="btn lock">LV ${u.lv}</button>` : mx ? '<button class="btn lock">MAX</button>' : `<button class="btn ${S.money >= c ? '' : 'no'}" data-a="up" data-u="${u.id}">€${fmt(c)}</button>`}</div>`; }).join('');
   }
   if (panel === 'var') {
     t = 'VARIETÀ';
@@ -76,7 +78,8 @@ function renderPanel() {
     t = 'MISSIONI';
     h += '<p class="note">Sempre e solo cose che puoi già fare. Completale per soldi ed esperienza.</p>' + S.ms.map((m, i) => `<div class="card"><div class="ic">${m.done ? '✅' : '🎯'}</div><div class="tx"><h4>${esc(MT[m.t](m))}</h4><p>${fmt(m.have)}/${fmt(m.need)} · €${fmt(m.rew)} + ${m.xp} XP</p><div class="pb"><i style="width:${(m.have / m.need) * 100}%"></i></div></div>${m.done ? `<button class="btn gold" data-a="claim" data-i="${i}">RISCATTA</button>` : ''}</div>`).join('');
   }
-  if (panel === 'cl') { t = 'CLIENTI'; h += clientiHTML(); }
+  if (panel === 'cl') { t = 'QUARTIERE'; h += `<div class="qtabs">${[['gente', '👥 Gente'], ['gaz', '📰 Gazzetta'], ['fumo', '📱 Fumo'], ['storie', '📖 Storie']].map(([k, n]) => `<button class="${qTab === k ? 'on' : ''}" data-a="qt" data-t="${k}">${n}</button>`).join('')}</div>`;
+    h += qTab === 'gaz' ? gazzettaHTML() : qTab === 'fumo' ? fumoHTML() : qTab === 'storie' ? storieHTML() : clientiHTML(); }
   if (panel === 'opt') {
     t = 'OPZIONI';
     h += `<div class="card"><div class="ic">🎵</div><div class="tx"><h4>Musica</h4><p>Base lo-fi</p></div><button class="btn" data-a="mus">${S.music ? 'ON' : 'OFF'}</button></div>
@@ -90,10 +93,12 @@ let resetArm = false;
 $('#pc').addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
   if (a === 'vaso') { compraVaso(); }
-  if (a === 'up') { const u = UM[b.dataset.u]; if (lv(u.id) < u.max && spend(upCost(u))) { S.up[u.id] = lv(u.id) + 1; SFX.up(); vibra(20); if (u.id === 'chill' && lv('chill') === 1) { annuncia('CHILL ZONE APERTA', 'I clienti ora si fermano a fumare e chiedono snack'); chiudiPanel(); vaiA('chill'); } else toast(u.n + ' livello ' + lv(u.id) + ' · guarda in ' + ({ serra: 'serra', negozio: 'negozio', chill: 'Chill Zone' })[u.room] + '!'); renderNav(); } else SFX.err(); }
+  if (a === 'up') { const u = UM[b.dataset.u]; if (lv(u.id) < u.max && spend(upCost(u))) { S.up[u.id] = lv(u.id) + 1; SFX.up(); vibra(20); if (u.id === 'magazzino' && lv('magazzino') === 1) { annuncia('MAGAZZINO APERTO', 'Il raccolto in più ora va nelle casse invece di aspettare'); chiudiPanel(); vaiA('magazzino'); } else if (u.id === 'chill' && lv('chill') === 1) { annuncia('CHILL ZONE APERTA', 'I clienti ora si fermano a fumare e chiedono snack'); chiudiPanel(); vaiA('chill'); } else toast(u.n + ' livello ' + lv(u.id) + ' · guarda in ' + ({ serra: 'serra', negozio: 'negozio', chill: 'Chill Zone', magazzino: 'magazzino' })[u.room] + '!'); renderNav(); } else SFX.err(); }
   if (a === 'unl') { const s = SM[b.dataset.s]; if (S.level >= s.lv && spend(s.cost)) { S.unl.push(s.id); S.sel = s.id; S.stock[s.id] = S.stock[s.id] || 0; SFX.level(); annuncia(s.n.toUpperCase(), 'Sbloccata! La pianti al prossimo raccolto o in un vaso vuoto'); } else SFX.err(); }
   if (a === 'sel') { S.sel = b.dataset.s; SFX.tap(); }
   if (a === 'claim') riscatta(+b.dataset.i);
+  if (a === 'qt') { qTab = b.dataset.t; SFX.tap(); }
+  if (a === 'like') likePost(+b.dataset.i);
   if (a === 'mus') { S.music = !S.music; if (musG) musG.gain.value = S.music ? 0.22 : 0; }
   if (a === 'reset') { if (!resetArm) resetArm = true; else { localStorage.removeItem(KEY); localStorage.setItem(KEY_SKIP, '1'); location.reload(); return; } }
   pSig = ''; renderPanel();
@@ -104,11 +109,11 @@ document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click'
 document.querySelectorAll('#nav [data-room]').forEach(b => b.addEventListener('click', () => vaiA(b.dataset.room)));
 function clientiHTML() {
   const rs = S.regs.slice().sort((a, b) => b.aff - a.aff);
-  let h = '<h5>Storie</h5>' + storieHTML() + '<p class="note">Chi serve bene torna. Ogni habitué ha un carattere, un umore e una memoria: si ricorda come l\'hai trattato e fa amicizia in fila.</p>';
+  let h = '<p class="note">Chi serve bene torna. Ogni habitué ha un carattere, un umore e una memoria: si ricorda come l\'hai trattato e fa amicizia in fila.</p>';
   const rq = rs.filter(r => r.req); if (rq.length) h += '<h5>Richieste in sospeso</h5>' + rq.map(r => `<div class="card req"><div class="ic">⭐</div><div class="tx"><h4>${esc(r.n)}: ${r.req.g}g di ${esc(SM[r.req.s].n)}</h4><p>${S.pt < r.req.due ? 'torna tra ' + Math.ceil(r.req.due - S.pt) + 's' : 'sta arrivando'} · paga il doppio · in barattolo ${Math.floor(S.stock[r.req.s] || 0)}g</p></div></div>`).join('');
   if (!rs.length) return h + '<p class="note">Ancora nessun habitué: servi qualche cliente.</p>';
-  return h + '<h5>Habitué</h5>' + rs.map(r => { const m = r.mem[r.mem.length - 1], fav = r.fav && SM[r.fav], fr = Object.entries(S.rel).filter(([k, R0]) => k.split('|').includes(r.id) && (R0.a >= 40 || R0.a <= -25)).map(([k, R0]) => { const o = S.regs.find(x => x.id === k.split('|').find(y => y !== r.id)); return o ? (R0.a < 0 ? '⚡' : '♥') + ' ' + esc(o.n) : ''; }).filter(Boolean);
-    return `<div class="card"><div class="ic">${umoreE(r.u || 0)}</div><div class="tx"><h4>${esc(r.n)} <small>${r.tr.map(t => TRATTI[t].n[r.f ? 1 : 0]).join(' · ')}</small></h4><p>${STILE_N[stileDi(r)]} · ${r.v} visite${fav ? ' · ama il ' + esc(fav.n) : ''}</p>${m ? `<p><i>${esc(memTxt(r, m))}</i></p>` : ''}${fr.length ? `<p>${fr.join('  ')}</p>` : ''}<div class="pb"><i style="width:${clamp(r.aff, 0, 100)}%;background:#ff4fd8"></i></div></div></div>`; }).join('');
+  return h + '<h5>Habitué</h5>' + rs.map(r => { const m = r.mem[r.mem.length - 1], fav = r.fav && SM[r.fav], fr = Object.entries(S.rel).filter(([k, R0]) => k.split('|').includes(r.id) && (R0.a >= 40 || R0.a <= -25 || R0.cp || R0.lit)).map(([k, R0]) => { const o = S.regs.find(x => x.id === k.split('|').find(y => y !== r.id)); return o ? (R0.cp ? '💘' : R0.lit ? '💢' : R0.a < 0 ? '⚡' : '♥') + ' ' + esc(o.n) : ''; }).filter(Boolean);
+    return `<div class="card"><div class="ic">${umoreE(r.u || 0)}</div><div class="tx"><h4>${esc(r.n)} <small>${r.tr.map(t => TRATTI[t].n[r.f ? 1 : 0]).join(' · ')}</small></h4><p>${STILE_N[stileDi(r)]} · ${r.v} visite${fav ? ' · ama il ' + esc(fav.n) : ''}</p>${r.vita && VM[r.vita.id] ? `<p>🎯 Sta provando a ${VM[r.vita.id].n} (${r.vita.s}/${VM[r.vita.id].st.length})</p>` : ''}${(r.vf || []).length ? `<p>🏆 ${(r.vf || []).map(id => fineDi(id, r)).join(' · ')}</p>` : ''}${m ? `<p><i>${esc(memTxt(r, m))}</i></p>` : ''}${fr.length ? `<p>${fr.join('  ')}</p>` : ''}<div class="pb"><i style="width:${clamp(r.aff, 0, 100)}%;background:#ff4fd8"></i></div></div></div>`; }).join('');
 }
 
 /* ---------- tocchi sulla scena ---------- */
@@ -116,6 +121,7 @@ let down = false, gest = new Set();
 function actAt(cx, cy, tap) {
   const [ax, ay] = toArt(cx, cy);
   if (S.room === 'serra') { const i = serraHit(ax, ay); if (i < 0 || gest.has(i)) return; gest.add(i); serraAct(i, tap); }
+  else if (S.room === 'magazzino') { if (!tap) return; const c = magHit(ax, ay); if (c) magAct(c); }
   else if (S.room === 'chill') { const h = chillHit(ax, ay); if (!h) return; const k = h.c || h.k; if (gest.has(k)) return; gest.add(k); if (tap || h.k === 'snack') chillAct(h); }
   else { const c = negozioHit(ax, ay); if (!c || gest.has(c)) return; gest.add(c); if (!tap) return; if (c.idx === 0 && c.state === 'q') vendi(c, false); else menteTocco(c); }
 }

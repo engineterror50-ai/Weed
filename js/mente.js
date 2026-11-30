@@ -96,6 +96,7 @@ function parla(c, k, prio, o, extra) { return say(c, fillT(gram(k, c, stileDi(c)
 /* ---------- momenti ---------- */
 function menteArrivo(c) {
   const r = c.reg;
+  if (vitaArrivo(c) || gazArrivo(c)) return;
   if (r && r.v >= 1) { const m = r.mem[r.mem.length - 1]; if (m && GRAM['ricordo_' + m.k] && Math.random() < 0.6) say(c, fillT(scegli(GRAM['ricordo_' + m.k], 'g:r' + m.k, c), c, { name: m.x }), 1); else parla(c, 'saluto_reg', 1); }
   else if (Math.random() < 0.5) parla(c, 'saluto', 1);
   const fr = custs.find(o => o !== c && o.reg && c.reg && o.state === 'q' && (relOf(c, o) || {}).a >= 40);
@@ -130,6 +131,8 @@ function mindTick(dt) {
   custs.forEach(c => { if (c.sayT > 0) { c.sayT -= dt; if (c.sayT <= 0 && c.sayEl) c.sayEl.classList.remove('on'); } c.talkCd -= dt; });
   if (conv) { conv.t -= dt; if (conv.t <= 0) { const l = conv.lines.shift(); if (!l || !['q', 'chill'].includes(conv.a.state) || !['q', 'chill'].includes(conv.b.state)) finisciConv(false); else { say(l[0], l[1], 2); conv.t = clamp(1.4 + l[1].length * 0.05, 2.2, 4.2); if (!conv.lines.length) finisciConv(true); } } return; }
   mindT -= dt; if (mindT > 0) return; mindT = rnd(3, 6.5);
+  // gentilezze: due amici presenti, uno offre qualcosa all'altro
+  { const pr = custs.filter(c => c.reg && (c.state === 'q' || c.state === 'chill') && !(c.sayT > 0)); for (const a of pr) { const b = pr.find(o => o !== a && (relOf(a, o) || {}).a >= 40 && !(relOf(a, o) || {}).lit); if (b && Math.random() < 0.12) { say(a, fillT(scegli(GRAM.offre, 'g:of', a), a, b), 2); setTimeout(() => { if (b.state === 'q' || b.state === 'chill') { say(b, fillT(scegli(GRAM.grazie_offerta, 'g:go', b), b, a), 2); b.emote = 'heart'; b.emT = 1.5; } }, 2200); const R0 = relOf(a, b); R0.a = clamp(R0.a + 4, -60, 100); a.reg.dato = (a.reg.dato || 0) + 1; b.reg.ricevuto = (b.reg.ricevuto || 0) + 1; notizia('offerta', a.reg, b.reg); return; } } }
   const q = custs.filter(c => (c.state === 'q' || c.state === 'chill') && c.talkCd <= 0 && !(c.sayT > 0)); if (!q.length) return;
   if (Math.random() < 0.45) { const pairs = []; q.forEach(a => q.forEach(b => { if (a.state === 'q' && b.state === 'q' && a.idx + 1 === b.idx) pairs.push([b, a]); if (a.state === 'chill' && b.state === 'chill' && a.id < b.id) pairs.push([a, b], [a, b]); })); if (pairs.length) { const [a, b] = pick(pairs); if (Math.random() < 0.35 + pers(a).soc * 0.6) { iniziaConv(a, b); return; } } }
   const c = pick(q);
@@ -139,11 +142,15 @@ function mindTick(dt) {
 function iniziaConv(a, b) {
   const R0 = a.reg && b.reg ? relOf(a, b) : null, lines = [], g2 = (k, c, o, ex) => fillT(gram(k, c, stileDi(c), tags(c).concat(ex || [])), c, o);
   if (R0 && R0.a <= -25) lines.push([a, fillT(scegli(GRAM.apri_rivale, 'g:arv', a), a, b)], [b, fillT(scegli(GRAM.risp_rivale, 'g:rrv', b), b, a)]);
+  else if (R0 && R0.lit) { lines.push([a, fillT(scegli(GRAM.litigio_a, 'g:lta', a), a, b)], [b, fillT(scegli(GRAM.litigio_b, 'g:ltb', b), b, a)], [a, fillT(scegli(GRAM.litigio_c, 'g:ltc', a), a, b)]); a.emote = b.emote = 'angry'; a.emT = b.emT = 3; }
+  else if (R0 && R0.cp) { lines.push([a, fillT(scegli(GRAM.apri_coppia, 'g:ac', a), a, b)], [b, fillT(scegli(GRAM.risp_coppia, 'g:rc', b), b, a)]); a.emote = b.emote = 'heart'; a.emT = b.emT = 3; }
   else {
     lines.push([a, R0 && R0.a >= 40 ? fillT(scegli(GRAM.apri_amico, 'g:aa', a), a, b) : g2('apri', a, b)]);
     lines.push([b, R0 && R0.a >= 40 ? fillT(scegli(GRAM.risp_amico, 'g:ra', b), b, a) : g2('risposta', b, a)]);
-    const ia = interessi(a), ib = interessi(b), com = ia.filter(x => ib.includes(x)), tema = pick(com.length ? com : ia.length ? ia : TEMI_K);
-    if (TEMI[tema] && Math.random() < 0.85) { lines.push([a, fillT(scegli(TEMI[tema].d, 't:' + tema + 'd', a), a, b)], [b, fillT(scegli(TEMI[tema].r, 't:' + tema + 'r', b), b, a)], [a, g2('reazione', a, b, com.length ? ['comune'] : [])]); }
+    const ia = interessi(a), ib = interessi(b), com = ia.filter(x => ib.includes(x)), tema = pick(com.length ? com : ia.length ? ia : TEMI_K), gos = Math.random() < 0.3 ? pettegolezzo(a) : null, vi = a.reg && a.reg.vita && VM[a.reg.vita.id];
+    if (gos) lines.push([a, gos], [b, fillT(scegli(GRAM.reazione_notizia, 'g:rn', b), b, a)]);
+    else if (vi && Math.random() < 0.45) lines.push([a, `Sto provando a ${vi.n}. ${pick(['Mi aiuti a non mollare?', 'Ce la posso fare, vero?', 'Tu cosa ne pensi?'])}`], [b, fillT(scegli(GRAM.incoraggia, 'g:inc', b), b, a)]);
+    else if (TEMI[tema] && Math.random() < 0.85) { lines.push([a, fillT(scegli(TEMI[tema].d, 't:' + tema + 'd', a), a, b)], [b, fillT(scegli(TEMI[tema].r, 't:' + tema + 'r', b), b, a)], [a, g2('reazione', a, b, com.length ? ['comune'] : [])]); }
   }
   conv = { a, b, lines, t: 0.2 }; a.talkCd = b.talkCd = 99;
 }
@@ -155,5 +162,5 @@ function finisciConv(ok) {
   if (prev !== now && now !== 'conoscenti') { const txt = now === 'amici' ? `${a.name} e ${b.name} sono diventati amici!` : now === 'migliori amici' ? `${a.name} e ${b.name}: migliori amici!` : `${a.name} e ${b.name} non si sopportano...`; ft(a.x - 30, a.y - 56, txt, now === 'antipatici' ? 'r' : 'p'); memo(a.reg, now === 'antipatici' ? 'rivale' : 'amico', b.name); memo(b.reg, now === 'antipatici' ? 'rivale' : 'amico', a.name); }
 }
 const umoreE = u => (u > 0.4 ? '😄' : u > 0.05 ? '🙂' : u > -0.3 ? '😐' : '😔');
-const MEM_T = { veloce: 'Servit{o} al volo', lento: 'Ha aspettato parecchio', servito: 'Ha preso il {x}', via: "Se n'è andat{o} arrabbiat{o}", amico: 'Amicizia con {x}', rivale: 'Litigio con {x}', favore: 'Gli hai fatto un favore', delusione: 'Richiesta non esaudita' };
-const memTxt = (r, m) => (MEM_T[m.k] || m.k).replace(/\{o\}/g, gO(r)).replace(/\{x\}/g, m.x || '');
+const MEM_T = { vita: '{x}', pace: 'Ha fatto pace con {x}', coppia: 'Sta con {x} 💘',  veloce: 'Servit{o} al volo', lento: 'Ha aspettato parecchio', servito: 'Ha preso il {x}', via: "Se n'è andat{o} arrabbiat{o}", amico: 'Amicizia con {x}', rivale: 'Litigio con {x}', favore: 'Gli hai fatto un favore', delusione: 'Richiesta non esaudita' };
+const memTxt = (r, m) => maiusc((MEM_T[m.k] || m.k).replace(/\{o\}/g, gO(r)).replace(/\{x\}/g, m.x || ''));

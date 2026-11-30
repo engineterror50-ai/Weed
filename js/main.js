@@ -1,17 +1,17 @@
 // Ciclo principale: aggiorna, disegna la stanza attiva, ingrandisce in pixel.
 'use strict';
-function onResize() { serraLayout(); negozioLayout(); chillLayout(); }
+function onResize() { serraLayout(); negozioLayout(); chillLayout(); magLayout(); }
 resize(); addEventListener('resize', resize);
 let T = 0, last = performance.now(), saveT = 0;
 function step(dt) {
   T += dt;
   if (started) { S.pt += dt; music(); mindTick(dt); guida(); saveT += dt; if (saveT > 4) { saveT = 0; save(); controllaMissioni(); } }
-  if (started) { stepMeteo(dt); stepChill(dt); } stepDlg(dt); stepCombo(dt); stepSmoke(dt); SHAKE = Math.max(0, SHAKE - dt * 1.8);
+  if (started) { stepMeteo(dt); stepChill(dt); stepMagazzino(dt); stepQuartiere(dt); stepGazzetta(); stepFumo(dt); } stepDlg(dt); stepCombo(dt); stepSmoke(dt); SHAKE = Math.max(0, SHAKE - dt * 1.8);
   stepSerra(started ? dt : 0); stepNegozio(started ? dt : 0); stepParts(dt); hud(dt);
 }
 function render() {
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-  if (S.room === 'serra') drawSerra(T); else if (S.room === 'chill') { drawChill(T); drawSmoke(); notteVelo(0.35); } else { drawNegozio(T); notteVelo(); }
+  if (S.room === 'serra') drawSerra(T); else if (S.room === 'magazzino') drawMagazzino(T); else if (S.room === 'chill') { drawChill(T); drawSmoke(); notteVelo(0.35); } else { drawNegozio(T); notteVelo(); }
   drawParts();
   // vignettatura leggera
   const v = g.createRadialGradient(VW / 2, VH / 2, VH * 0.4, VW / 2, VH / 2, VW * 0.75); v.addColorStop(0, 'rgba(8,4,18,0)'); v.addColorStop(1, 'rgba(8,4,18,.45)'); g.fillStyle = v; g.fillRect(0, 0, VW, VH);

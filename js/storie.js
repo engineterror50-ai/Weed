@@ -89,7 +89,8 @@ function chiudiCapitolo() {
   const d = DLG, s = d.s, st = stDi(s.id); DLG = null; $('#storia').classList.remove('on');
   st.c++; st.t = S.pt; const fine = st.c >= s.cap.length, soldi = Math.round(60 * Math.pow(1.4, S.level)), xp = 4 + S.level;
   earn(soldi); addXP(xp); coinsFrom(W / 2, H / 2, 6);
-  if (fine) { annuncia('STORIA COMPLETATA', s.n + ' · ' + s.premio); scossa(0.6); if (s.bon.disco) { S.disco = 3; toast('🎶 Nel giradischi: «Notte Viola» di DJ Loop'); } }
+  if (fine) { const c0 = d.c; if (c0 && !c0.reg) diventaHabitue(c0); const rg = regDi('st_' + s.id); if (rg) { rg.v = Math.max(rg.v, 2); notizia('storia', rg, null, s.tit + ': ' + s.cap[s.cap.length - 1].t); postFumo(rg, null, 'vita'); }
+    annuncia('STORIA COMPLETATA', s.n + ' · ' + s.premio); scossa(0.6); if (s.bon.disco) { S.disco = 3; toast('🎶 Nel giradischi: «Notte Viola» di DJ Loop'); } }
   else toast(`📖 ${s.n}: capitolo ${st.c}/${s.cap.length} · +€${fmt(soldi)}`);
   if (d.c && d.c.reg) { d.c.reg.aff = clamp(d.c.reg.aff + 10, -50, 100); }
   save();

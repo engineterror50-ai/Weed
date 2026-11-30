@@ -45,11 +45,12 @@ function pianta(i, sid) {
 function raccogli(i) {
   const p = S.plants[i], s = SM[p.s], sl = SL[i], perf = p.rdy != null && S.pt - p.rdy < perfT(), gr = Math.round(s.y * p.q * (perf ? 1.3 : 1) * 10) / 10, have = S.stock[s.id] || 0, got = Math.min(gr, Math.max(0, capNow() - have));
   // barattolo pieno: la pianta aspetta, niente raccolto sprecato
-  if (got < 1) { if (S.pt - (S.fullT || -9) > 3) { S.fullT = S.pt; ft(sl.x - 30, sl.y - 50, 'Barattolo di ' + s.n.split(' ')[0] + ' pieno: vendi prima!', 'r'); SFX.err(); } return; }
-  S.stock[s.id] = Math.round((have + got) * 10) / 10; S.harvested++;
+  const inMag = magAperto() ? Math.min(gr - got, Math.max(0, capMag() - (S.mag[s.id] || 0))) : 0;
+  if (got < 1 && inMag < 1) { if (S.pt - (S.fullT || -9) > 3) { S.fullT = S.pt; ft(sl.x - 30, sl.y - 50, 'Barattolo di ' + s.n.split(' ')[0] + ' pieno: ' + (S.level >= 4 && !magAperto() ? 'apri il magazzino!' : magAperto() ? 'anche il magazzino è pieno!' : 'vendi prima!'), 'r'); SFX.err(); } return; }
+  S.stock[s.id] = Math.round((have + got) * 10) / 10; S.harvested++; if (inMag >= 0.1) { aMagazzino(s.id, inMag); setTimeout(() => ft(sl.x - 20, sl.y - 40, '+' + Math.round(inMag) + 'g in magazzino', 'p'), 250); }
   burst(sl.x, sl.y - 30, [s.c, '#ffffff', s.l, '#ff8a2a'], 22, 50, 70, 0.9); SFX.harvest(); vibra(15); cimeVolano(sl.x, sl.y - 30, s.c, 4);
   if (perf) { burst(sl.x, sl.y - 40, ['#ffd84a', '#fff3b0', '#ffffff'], 30, 70, 40, 1.1); SFX.perfect(); scossa(0.5); ft(sl.x - 22, sl.y - 66, 'PERFETTO! +30%', 'y'); prog('perfetto', 1); S.tut.pf = 1; }
-  ft(sl.x - 10, sl.y - 50, '+' + String(got).replace('.', ',') + 'g', 'g'); if (got < gr) setTimeout(() => ft(sl.x - 22, sl.y - 40, 'Barattolo pieno!', 'r'), 250);
+  if (got >= 0.1) ft(sl.x - 10, sl.y - 50, '+' + String(got).replace('.', ',') + 'g', 'g');
   addXP(1 + s.i); prog('raccogli', 1); S.tut.h = 1;
   S.plants[i] = null; pianta(i, S.unl.includes(S.sel) ? S.sel : 'kush');
 }
@@ -107,6 +108,7 @@ function drawSerra(T) {
     if (p.bug) { const bx = sl.x + Math.round(Math.cos(T * 3 + i) * 6), by = sl.y - 20 + Math.round(Math.sin(T * 5 + i) * 4); R_(bx - 1, by, 3, 2, '#ff3b3b'); P_(bx - 1, by, '#1b1420'); P_(bx + 2, by + 2, '#1b1420'); }
     if (p.g >= 1 && Math.random() < 0.06) PARTS.push({ x: sl.x + rnd(-8, 8), y: sl.y - rnd(25, 50), vx: 0, vy: -6, gr: 0, life: 0.5, max: 0.5, c: '#ffffff', s: 1 });
   });
+  drawGiardiniere(T);
   // luce rosa sulle piante
   g.globalCompositeOperation = 'lighter'; const gc = L >= 3 ? '255,220,255' : '255,80,220';
   for (let k = 0; k < 5; k++) glow(SL[k].x, ly + 30, 34, gc, 0.09 + 0.02 * L);

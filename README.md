@@ -6,6 +6,9 @@ Gioco di fantasia: nessuna sostanza reale.
 ## Come si gioca
 - **Serra:** tocca la pianta con la goccia per annaffiarla e quella con la stella per raccoglierla. Toccando un vaso vuoto scegli cosa piantare; passando il dito su più piante fai tutto in una volta.
 - **Negozio:** i clienti entrano dalla porta e si mettono in fila. Tocca chi è al bancone per vendergli quello che chiede.
+- **Chill Zone (livello 5):** i clienti si siedono, fumano, rollano, si passano la canna, usano il bong, ridono, chiacchierano e chiedono snack.
+- **Magazzino (livello 4):** il raccolto in più va nelle casse; il magazziniere riempie i barattoli da solo; la concia alza i prezzi. In serra il giardiniere lavora da solo.
+- **Il quartiere:** vite personali che avanzano a ogni visita, amicizie, coppie, litigi e gentilezze anche fuori scena, la Gazzetta della Foglia (un numero al giorno) e Fumo, il social del quartiere. Storie a capitoli con cinque personaggi speciali.
 - **Potenzia e Varietà:** vasi, lampade, irrigazione, barattoli, insegna, arredamento, coccinelle, commesso; varietà nuove. Ogni potenziamento si vede nella scena.
 
 ## Le regole del progetto
@@ -26,7 +29,12 @@ Sito statico, nessuna build: `index.html`, `css/stile.css` e gli script in `js/`
 | `sprite.js` | piante in 6 stadi, vasi, barattoli, personaggi, icone |
 | `voci.js` | le frasi dei clienti, costruite a pezzi |
 | `mente.js` | carattere, umore, memoria, habitué, amicizie, chiacchiere |
+| `mondo.js` | giorno e notte, pioggia, combo, scossoni, fumo |
 | `serra.js` | la serra |
+| `chill.js` | la Chill Zone, le azioni di chi è seduto, il gatto |
+| `magazzino.js` | magazzino, magazziniere, giardiniere |
+| `storie.js` | i cinque personaggi con le storie a capitoli |
+| `quartiere.js` | vite personali, relazioni fuori scena, Gazzetta, Fumo |
 | `negozio.js` | il negozio e i clienti |
 | `ui.js` | HUD, barra delle stanze, pannelli, menu dei semi, guida, tocchi |
 | `main.js` | ciclo principale |

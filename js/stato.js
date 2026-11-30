@@ -5,7 +5,7 @@ function fresh() {
   return {
     money: 40, level: 1, xp: 0, rating: 4.2, pots: 3, sel: 'kush', unl: ['kush'], stock: { kush: 6 },
     up: {}, plants: Array.from({ length: 10 }, (_, i) => (i < 3 ? { s: 'kush', g: [0.7, 0.4, 0.1][i], w: 0.8, bug: 0, q: 1 } : null)),
-    st: {}, ms: [], msDone: 0, served: 0, harvested: 0, total: 0, regs: [], rel: {}, vu: {}, tut: {}, room: 'serra', music: true, t: Date.now(), pt: 0
+    st: {}, mag: {}, news: [], gaz: { n: 0, ed: [], day: 0, letto: 0 }, so: { posts: [], n: 0 }, ms: [], msDone: 0, served: 0, harvested: 0, total: 0, regs: [], rel: {}, vu: {}, tut: {}, room: 'serra', music: true, t: Date.now(), pt: 0
   };
 }
 // la partita salvata: quella di questa versione, oppure (se non c'è) quella della versione 3D precedente da importare
@@ -50,7 +50,7 @@ const nextPotLv = () => POT_LV[S.pots] || 99;
 // il "menu": le varietà che hai in barattolo o che stai coltivando. I clienti ordinano solo da qui.
 function menu() {
   const set = new Set();
-  S.unl.forEach(id => { if ((S.stock[id] || 0) >= 1) set.add(id); });
+  S.unl.forEach(id => { if ((S.stock[id] || 0) >= 1 || (lv('magazziniere') && (S.mag[id] || 0) >= 1)) set.add(id); });
   S.plants.forEach((p, i) => { if (p && i < S.pots) set.add(p.s); });
   if (!set.size) set.add('kush');
   return [...set].map(id => SM[id]);
