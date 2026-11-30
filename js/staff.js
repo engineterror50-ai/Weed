@@ -53,6 +53,6 @@ function staffHTML() {
   return '<p class="note">Lo staff si stanca lavorando e va in pausa da solo. Se lo tratti bene lavora più veloce.</p>' + ss.map(s => { const am = s.amore && regDi(s.amore), ami = s.amico && regDi(s.amico);
     return `<div class="card"><div class="ic">${s.pausa > 0 ? '☕' : s.mor > 0.7 ? '😄' : s.mor > 0.45 ? '🙂' : '😐'}</div><div class="tx"><h4>${esc(s.n)} <small>${RUOLI[s.role].n} ${RUOLI[s.role].d} · ${s.tr.map(t => TRATTI[t].n[s.f ? 1 : 0]).join(' · ')}</small></h4>
     <p>Energia</p><div class="pb"><i style="width:${Math.round(s.en * 10) * 10}%;background:#3ee9ff"></i></div><p>Umore</p><div class="pb"><i style="width:${Math.round(s.mor * 10) * 10}%;background:#ff4fd8"></i></div>
-    <p>${s.az} lavori fatti · rende al ${Math.round(staffEff(s.role) * 10) * 10}%${am ? ' · 💘 ' + esc(am.n) : ami ? ' · ♥ amic' + (s.f ? 'a' : 'o') + ' di ' + esc(ami.n) : ''}</p></div>
+    <p>${s.az} lavori fatti · rende al ${Math.round(staffEff(s.role) * 10) * 10}%${am ? ' · 💘 ' + esc(am.n) : ami ? ' · ♥ amic' + (s.f ? 'a' : 'o') + ' di ' + esc(ami.n) : ''}</p>${s.role === 'giardiniere' && GD.pn ? `<p>🧠 ${esc(GD.pn.perche)}${GD.pn.lista.length ? ' · Mancano: ' + esc(GD.pn.lista.join(', ')) : ''}</p>` : ''}</div>
     <div class="lcol2"><button class="btn sm" data-a="st" data-r="${s.role}" data-k="complimenta">👏</button><button class="btn sm" data-a="st" data-r="${s.role}" data-k="pausa">☕</button><button class="btn sm gold" data-a="st" data-r="${s.role}" data-k="aumento">€${fmt(staffAumento(s))}</button></div></div>`; }).join('');
 }
