@@ -31,11 +31,34 @@ function vaVia(c, arrabbiato) {
   if (arrabbiato && c.story) stDi(c.story).t = S.pt - 45;
   if (arrabbiato) { evArrabbiato(); S.rating = Math.max(1, S.rating - 0.25); SFX.angry(); c.emote = 'angry'; c.emT = 2; menteVia(c); }
 }
+// IL CERVELLO DEL COMMESSO: se la varietà chiesta non basta propone un'alternativa (stesso effetto, il preferito
+// dell'habitué o una che abbonda) e il cliente accetta o no secondo il suo carattere; se un barattolo trabocca
+// prova a vendere un grammo in più ai clienti ben disposti. Si ricorda com'è andata.
+function commessoPensa(c) {
+  const sf = staffDi('commesso'); if (!sf || sf.pausa > 0 || c.pensato) return; const s = SM[c.s]; if (!s) return; c.pensato = 1;
+  const sm = sf.st = sf.st || { prop: 0, ok: 0, extra: 0 }, nome = x => x.n.split(' ')[0], dice = t => ft(NL.cx0 + 6, NL.fy - 30, sf.n + ': ' + t, 'g');
+  if ((S.stock[s.id] || 0) < c.g) {
+    const ok = S.unl.map(id => SM[id]).filter(x => x && x.id !== s.id && (S.stock[x.id] || 0) >= c.g);
+    if (!ok.length) { sf.pens = `Niente da proporre a ${c.name || 'un cliente'}: manca tutto.`; return; }
+    const sc = x => (x.ef === s.ef ? 3 : 0) + (c.reg && c.reg.fav === x.id ? 4 : 0) + (S.stock[x.id] || 0) / capNow() - Math.abs(x.p - s.p) / 20;
+    const alt = ok.sort((a, b) => sc(b) - sc(a))[0], tr = c.tr || [];
+    let pr = 0.55 + (alt.ef === s.ef ? 0.15 : 0) + (c.reg && c.reg.fav === alt.id ? 0.3 : 0) + (c.reg ? clamp(c.reg.aff, 0, 100) / 400 : 0) + (tr.includes('allegro') || tr.includes('artista') || tr.includes('filosofo') ? 0.15 : 0) - (tr.includes('brontolone') ? 0.3 : 0) - (tr.includes('ansioso') ? 0.1 : 0) - (c.req || c.story ? 0.6 : 0);
+    sm.prop++; dice(`${nome(s)} è finito. Ti va un ${nome(alt)}?`);
+    if (Math.random() < pr) { sm.ok++; c.s = alt.id; renderBub(c); say(c, pick(['Ok, proviamo!', 'Va bene, mi fido.', alt.ef === s.ef ? 'Se fa lo stesso effetto, perfetto.' : 'Dai, cambio ogni tanto.']), 2); c.emote = 'heart'; c.emT = 1.2; sf.pens = `Ho convinto ${c.name || 'un cliente'} a prendere ${nome(alt)} al posto di ${nome(s)}.`; }
+    else { say(c, pick(['No, voglio quello o niente.', 'Aspetto, grazie.', 'Mh, no. Ripasso.']), 2); sf.pens = `${c.name || 'Un cliente'} vuole solo ${nome(s)}: serve raccoglierne.`; hintMancano(s); }
+    return;
+  }
+  const tr = c.tr || [], ben = (c.reg && c.reg.aff > 20) || tr.includes('generoso') || tr.includes('allegro');
+  if ((S.stock[s.id] || 0) - c.g > capNow() * 0.75 && ben && !c.req && Math.random() < 0.45) {
+    const x = Math.random() < 0.35 ? 2 : 1; c.g += x; renderBub(c); sm.extra += x; dice(`Oggi ${nome(s)} è freschissimo, ne vuoi ${x} in più?`);
+    say(c, pick(['Ma sì, dai!', 'Mi hai convinto.', 'Va bene, tanto torna utile.']), 2); sf.pens = `Ho venduto ${x}g in più di ${nome(s)}: il barattolo era pieno.`;
+  }
+}
 function vendi(c, auto) {
   if (c.state !== 'q' || c.idx !== 0 || Math.abs(c.x - spotX(0)) > 2) return false;
   const s = SM[c.s];
   if ((S.stock[s.id] || 0) < c.g) { if (!auto) { SFX.err(); ft(c.x - 18, c.y - 40, 'Non hai abbastanza ' + s.n.split(' ')[0] + '!', 'r'); hintMancano(s); menteNonBasta(c); } return false; }
-  S.stock[s.id] = Math.round((S.stock[s.id] - c.g) * 10) / 10;
+  S.stock[s.id] = Math.round((S.stock[s.id] - c.g) * 10) / 10; S.vr = S.vr || {}; S.vr[s.id] = (S.vr[s.id] || 0) + c.g;
   const wait = 1 - c.pat / c.patMax, fast = wait < 0.4;
   const pay = Math.round(c.g * s.p * (c.req ? 2 : 1) * comboVendita(fast) * (1 + bonus('price') + concia()) * evPrezzo() * novita(s)); let tip = 0;
   if (Math.random() < 0.15 + 0.08 * lv('arredo') + (c.tr.includes('generoso') ? 0.3 : 0) + (c.reg ? clamp(c.reg.aff, 0, 100) / 300 : 0) + (fast ? 0.15 : 0)) tip = Math.max(1, Math.round(pay * rnd(0.1, 0.3) * evMancia()));
@@ -74,7 +97,7 @@ function stepNegozio(dt) {
     }
   });
   // commesso
-  if (lv('commesso')) { cashT -= dt; if (cashT <= 0) { cashT = cashInt(lv('commesso')) / staffEff('commesso'); const c = queue()[0]; if (c && vendi(c, true)) { clerkAnim = 0.6; staffLavora('commesso'); } } }
+  if (lv('commesso')) { cashT -= dt; if (cashT <= 0) { cashT = cashInt(lv('commesso')) / staffEff('commesso'); const c = queue()[0]; if (c && c.state === 'q' && c.idx === 0) commessoPensa(c); if (c && vendi(c, true)) { clerkAnim = 0.6; staffLavora('commesso'); } } }
   clerkAnim = Math.max(0, clerkAnim - dt);
   if (jarPulse) { jarPulse.t -= dt; if (jarPulse.t <= 0) jarPulse = null; }
 }

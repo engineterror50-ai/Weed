@@ -1,5 +1,5 @@
 // Service worker: il gioco funziona anche senza rete. A ogni pubblicazione aumentare VERSIONE.
-const VERSIONE = 'ev-3';
+const VERSIONE = 'ev-4';
 const FILE = ['./', 'index.html', 'css/stile.css', 'manifest.webmanifest', 'icone/icona-192.png', 'icone/icona-512.png', 'icone/apple-touch-icon.png', 'js/base.js', 'js/dati.js', 'js/stato.js', 'js/fx.js', 'js/mondo.js', 'js/audio.js', 'js/sprite.js', 'js/voci.js', 'js/mente.js', 'js/serra.js', 'js/negozio.js', 'js/chill.js', 'js/magazzino.js', 'js/storie.js', 'js/quartiere.js', 'js/eventi.js', 'js/dialoghi.js', 'js/staff.js', 'js/lab.js', 'js/ui.js', 'js/main.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSIONE).then(c => c.addAll(FILE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSIONE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
