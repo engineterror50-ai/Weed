@@ -27,14 +27,14 @@ function stepMagazzino(dt) {
       if (need) { MW.st = 'prendi'; MW.carry = need; MW.tx = ML.crates[SM[need].i].x; } else MW.t = 2;
     }
     if (MW.st !== 'idle') { const d = MW.tx - MW.x; MW.dir = Math.sign(d) || MW.dir; MW.x += Math.sign(d) * Math.min(Math.abs(d), spd * dt); MW.walk += dt;
-      if (Math.abs(d) < 0.5) { if (MW.st === 'prendi') { MW.st = 'porta'; MW.tx = VW + 10; } else if (MW.st === 'porta') { const m = rifornisci(MW.carry, magCarico()); if (m && S.room !== 'magazzino') ft(VW - 60, 30, '📦 +' + Math.round(m) + 'g ' + SM[MW.carry].n.split(' ')[0], 'g'); MW.st = 'torna'; MW.tx = rnd(140, VW - 60); } else { MW.st = 'idle'; MW.carry = null; MW.t = magInt(); } } }
+      if (Math.abs(d) < 0.5) { if (MW.st === 'prendi') { MW.st = 'porta'; MW.tx = VW + 10; } else if (MW.st === 'porta') { const m = rifornisci(MW.carry, magCarico()); if (m && S.room !== 'magazzino') ft(VW - 60, 30, '📦 +' + Math.round(m) + 'g ' + SM[MW.carry].n.split(' ')[0], 'g'); MW.st = 'torna'; MW.tx = rnd(140, VW - 60); } else { MW.st = 'idle'; MW.carry = null; MW.t = magInt() / staffEff('magazziniere'); staffLavora('magazziniere'); } } }
   }
   // giardiniere in serra
   if (lv('giardiniere')) {
     GD.t -= dt;
     if (GD.i < 0 && GD.t <= 0) { let best = -1, bp = 0; S.plants.forEach((p, i) => { if (i >= S.pots) return; let pr = 0; if (!p) pr = S.money > SM[S.sel].seed * 2 ? 1 : 0; else if (p.bug) pr = 4; else if (p.g >= 1) pr = 3; else if (p.w < 0.35 && lv('irrigazione') < 3) pr = 2; if (pr > bp) { bp = pr; best = i; } }); if (best >= 0) GD.i = best; else GD.t = 1; }
     if (GD.i >= 0) { const tx = SL[GD.i].x + (SL[GD.i].row ? 0 : 12), d = tx - GD.x; GD.dir = Math.sign(d) || GD.dir; GD.x += Math.sign(d) * Math.min(Math.abs(d), 34 * dt); GD.walk += dt;
-      if (Math.abs(d) < 0.6) { const i = GD.i, p = S.plants[i]; if (!p) pianta(i, S.sel); else if (p.bug) serraAct(i, true); else if (p.g >= 1) raccogli(i, true); else if (p.w < 0.85 && lv('irrigazione') < 3) serraAct(i, true); GD.act = 0.6; GD.i = -1; GD.t = giaInt(); } }
+      if (Math.abs(d) < 0.6) { const i = GD.i, p = S.plants[i]; if (!p) pianta(i, S.sel); else if (p.bug) serraAct(i, true); else if (p.g >= 1) raccogli(i, true); else if (p.w < 0.85 && lv('irrigazione') < 3) serraAct(i, true); GD.act = 0.6; GD.i = -1; GD.t = giaInt() / staffEff('giardiniere'); staffLavora('giardiniere'); } }
     GD.act = Math.max(0, GD.act - dt);
   }
 }
@@ -43,7 +43,7 @@ function magAct(c) { const m = rifornisci(c.id, 999); if (m) { SFX.coin(); ft(c.
 
 const MAGAZZINIERE = { sk: '#c68642', hc: '#3a2418', hs: 0, sh: '#ff9f43', pa: '#3d405b', sc: '#22222e', acc: 'cappellino', ac: '#ffd84a', jk: '', tall: 1 };
 const GIARDINIERE = { sk: '#f1c27d', hc: '#6b3e1f', hs: 0, sh: '#7bf1a8', pa: '#5c4033', sc: '#3a2418', acc: 'cappellino', ac: '#2fbf6a', jk: '#2e7d4a', tall: 0 };
-function drawGiardiniere(T) { if (!lv('giardiniere')) return; if (!GD.x) GD.x = VW / 2; const y = SL[0].y + 18, mv = GD.i >= 0; drawPerson(GD.x, y, GIARDINIERE, { dir: GD.dir, step: mv ? Math.floor(GD.walk * 8) % 4 : 0, mood: 0.5, blink: Math.sin(T * 2) > 0.97, hit: GD.act > 0 }); }
+function drawGiardiniere(T) { if (!lv('giardiniere')) return; if (!GD.x) GD.x = VW / 2; const y = SL[0].y + 18, mv = GD.i >= 0; const sg = staffDi('giardiniere'); if (!sg || sg.pausa > 0) return; drawPerson(GD.x, y, sg.look, { dir: GD.dir, step: mv ? Math.floor(GD.walk * 8) % 4 : 0, mood: 0.5, blink: Math.sin(T * 2) > 0.97, hit: GD.act > 0 }); }
 function drawMagazzino(T) {
   const { fy } = ML, aperto = magAperto();
   // muro di cemento e serranda
@@ -67,7 +67,8 @@ function drawMagazzino(T) {
   const bx = 176; R_(bx, fy - 8, 46, 4, '#8a8aa0'); R_(bx + 2, fy - 4, 3, 14, '#6a6a80'); R_(bx + 41, fy - 4, 3, 14, '#6a6a80'); R_(bx + 4, fy - 13, 14, 5, '#2a2a36'); R_(bx + 6, fy - 12, 8, 2, '#5dff9b'); R_(bx + 24, fy - 14, 16, 6, '#c0c0d0'); R_(bx + 26, fy - 13, 12, 1, '#ff4f6d');
   if (VW > 300) { const fx = VW - 132; R_(fx, fy + 4, 22, 12, '#ffd84a'); R_(fx + 2, fy - 8, 12, 12, '#ffd84a'); R_(fx + 3, fy - 7, 10, 7, '#9fd0ff'); disc(fx + 4, fy + 17, 3, '#222'); disc(fx + 18, fy + 17, 3, '#222'); R_(fx + 22, fy - 10, 2, 26, '#555'); R_(fx + 24, fy + 12, 10, 2, '#777'); }
   // il magazziniere
-  if (lv('magazziniere')) { const mv = MW.st !== 'idle'; drawPerson(MW.x, ML.sy + 2, MAGAZZINIERE, { dir: MW.dir, step: mv ? Math.floor(MW.walk * 8) % 4 : 0, mood: 0.4, blink: Math.sin(T * 1.7) > 0.97 }); if (MW.carry && MW.st === 'porta') { R_(MW.x - 6, ML.sy - 22, 12, 8, '#8a5a3c'); R_(MW.x - 6, ML.sy - 22, 12, 2, '#a8714c'); R_(MW.x - 3, ML.sy - 19, 6, 2, SM[MW.carry].c); } }
+  const smw = staffDi('magazziniere'); if (smw && smw.pausa > 0) ptext(smw.n.toUpperCase() + ' IN PAUSA', 190, ML.fy + 24, '#3ee9ff');
+  else if (lv('magazziniere')) { const mv = MW.st !== 'idle'; drawPerson(MW.x, ML.sy + 2, smw.look, { dir: MW.dir, step: mv ? Math.floor(MW.walk * 8) % 4 : 0, mood: 0.4, blink: Math.sin(T * 1.7) > 0.97 }); if (MW.carry && MW.st === 'porta') { R_(MW.x - 6, ML.sy - 22, 12, 8, '#8a5a3c'); R_(MW.x - 6, ML.sy - 22, 12, 2, '#a8714c'); R_(MW.x - 3, ML.sy - 19, 6, 2, SM[MW.carry].c); } }
   else { ptext('ASSUMI UN MAGAZZINIERE', VW - 100 - ptw('ASSUMI UN MAGAZZINIERE') / 2 + 50, fy + 34, '#ffd84a'); }
   // info capienza
   ptext('CAPIENZA ' + capMag() + 'G' + (concia() ? '  CONCIA +' + Math.round(concia() * 100) + '%' : ''), 14, fy + 32, '#ffd84a');

@@ -22,7 +22,7 @@ function hud(dt) {
   badge('#bUp', UPS.filter(u => upVisibile(u) && lv(u.id) < u.max && S.money >= upCost(u)).length + STRAINS.filter(s => !unlockedStrain(s) && S.level >= s.lv && S.money >= s.cost).length);
   badge('#bMis', S.ms.filter(m => m.done).length + (S.ord && S.ord.att && scorteTot(S.ord.att.s) >= S.ord.att.g ? 1 : 0) + (S.ord && !S.ord.att ? S.ord.off.length : 0)); badge('#bQ', (S.gaz.ed[0] && S.gaz.ed[0].n > (S.gaz.letto || 0) ? 1 : 0) + (S.so.nuovi || 0)); $('#bMis').style.display = S.level >= 2 ? '' : 'none'; if (S.ord && S.ord.off.length && S.level >= 3) $('#bMis').style.display = '';
   const s = SM[S.sel]; $('#ripianto i').style.background = s.c; $('#ripianto span').textContent = s.n;
-  if (panel) renderPanelLive();
+  if (panel) { panelT -= dt; if (panelT <= 0) { panelT = 1; renderPanelLive(); } }
 }
 function badge(sel, n) { const b = $(sel + ' .bd'); if (!b) return; b.textContent = n; b.style.display = n > 0 ? '' : 'none'; }
 
@@ -57,7 +57,7 @@ addEventListener('pointerdown', e => { if ($('#semi').classList.contains('on') &
 $('#ripianto').addEventListener('click', () => apriSemi(-1, true));
 
 /* ---------- pannelli ---------- */
-let panel = null, pSig = '', qTab = 'gente';
+let panel = null, pSig = '', qTab = 'gente', panelT = 0;
 function apriPanel(k) { panel = k; $('#panel').classList.add('on'); pSig = ''; renderPanel(); SFX.tap(); if (k === 'up') S.tut.p = 1; }
 function chiudiPanel() { panel = null; $('#panel').classList.remove('on'); }
 function renderPanelLive() { renderPanel(); }
@@ -78,8 +78,8 @@ function renderPanel() {
     t = 'IMPEGNI'; h += '<h5>Ordini grossi</h5>' + ordiniHTML() + '<h5>Missioni</h5>';
     h += '<p class="note">Sempre e solo cose che puoi già fare. Completale per soldi ed esperienza.</p>' + S.ms.map((m, i) => `<div class="card"><div class="ic">${m.done ? '✅' : '🎯'}</div><div class="tx"><h4>${esc(MT[m.t](m))}</h4><p>${fmt(m.have)}/${fmt(m.need)} · €${fmt(m.rew)} + ${m.xp} XP</p><div class="pb"><i style="width:${(m.have / m.need) * 100}%"></i></div></div>${m.done ? `<button class="btn gold" data-a="claim" data-i="${i}">RISCATTA</button>` : ''}</div>`).join('');
   }
-  if (panel === 'cl') { t = 'QUARTIERE'; h += `<div class="qtabs">${[['gente', '👥 Gente'], ['gaz', '📰 Gazzetta'], ['fumo', '📱 Fumo'], ['storie', '📖 Storie']].map(([k, n]) => `<button class="${qTab === k ? 'on' : ''}" data-a="qt" data-t="${k}">${n}</button>`).join('')}</div>`;
-    h += qTab === 'gaz' ? gazzettaHTML() : qTab === 'fumo' ? fumoHTML() : qTab === 'storie' ? storieHTML() : clientiHTML(); }
+  if (panel === 'cl') { t = 'QUARTIERE'; h += `<div class="qtabs">${[['gente', '👥 Gente'], ['staff', '🧑‍🔧 Staff'], ['gaz', '📰 Gazzetta'], ['fumo', '📱 Fumo'], ['storie', '📖 Storie']].map(([k, n]) => `<button class="${qTab === k ? 'on' : ''}" data-a="qt" data-t="${k}">${n}</button>`).join('')}</div>`;
+    h += qTab === 'gaz' ? gazzettaHTML() : qTab === 'fumo' ? fumoHTML() : qTab === 'storie' ? storieHTML() : qTab === 'staff' ? staffHTML() : famaHTML() + clientiHTML(); }
   if (panel === 'opt') {
     t = 'OPZIONI';
     h += `<div class="card"><div class="ic">🎵</div><div class="tx"><h4>Musica</h4><p>Base lo-fi</p></div><button class="btn" data-a="mus">${S.music ? 'ON' : 'OFF'}</button></div>
@@ -99,6 +99,7 @@ $('#pc').addEventListener('click', e => {
   if (a === 'claim') riscatta(+b.dataset.i);
   if (a === 'qt') { qTab = b.dataset.t; SFX.tap(); }
   if (a === 'accetta') accettaOrdine(b.dataset.i);
+  if (a === 'st') staffAzione(b.dataset.r, b.dataset.k);
   if (a === 'consegna') consegnaOrdine();
   if (a === 'like') likePost(+b.dataset.i);
   if (a === 'mus') { S.music = !S.music; if (musG) musG.gain.value = S.music ? 0.22 : 0; }
@@ -124,7 +125,9 @@ function actAt(cx, cy, tap) {
   const [ax, ay] = toArt(cx, cy);
   if (S.room === 'serra' && tap && quadroHit(ax, ay)) { riparaQuadro(); return; }
   if (S.room === 'serra') { const i = serraHit(ax, ay); if (i < 0 || gest.has(i)) return; gest.add(i); serraAct(i, tap); }
-  else if (S.room === 'magazzino') { if (!tap) return; const c = magHit(ax, ay); if (c) magAct(c); }
+  else if (tap) { const [ax2, ay2] = [ax, ay]; const ct = custs.find(c => c.talk > 0 && (c.room || 'negozio') === S.room && Math.abs(ax2 - c.x) < 9 && ay2 > c.y - 60 && ay2 < c.y + 2); if (ct) { apriChat(ct); return; } }
+  if (S.room === 'serra') return;
+  if (S.room === 'magazzino') { if (!tap) return; const c = magHit(ax, ay); if (c) magAct(c); }
   else if (S.room === 'chill') { const h = chillHit(ax, ay); if (!h) return; const k = h.c || h.k; if (gest.has(k)) return; gest.add(k); if (tap || h.k === 'snack') chillAct(h); }
   else { const c = negozioHit(ax, ay); if (!c || gest.has(c)) return; gest.add(c); if (!tap) return; if (c.idx === 0 && c.state === 'q') vendi(c, false); else menteTocco(c); }
 }

@@ -162,5 +162,5 @@ function finisciConv(ok) {
   if (prev !== now && now !== 'conoscenti') { const txt = now === 'amici' ? `${a.name} e ${b.name} sono diventati amici!` : now === 'migliori amici' ? `${a.name} e ${b.name}: migliori amici!` : `${a.name} e ${b.name} non si sopportano...`; ft(a.x - 30, a.y - 56, txt, now === 'antipatici' ? 'r' : 'p'); memo(a.reg, now === 'antipatici' ? 'rivale' : 'amico', b.name); memo(b.reg, now === 'antipatici' ? 'rivale' : 'amico', a.name); }
 }
 const umoreE = u => (u > 0.4 ? '😄' : u > 0.05 ? '🙂' : u > -0.3 ? '😐' : '😔');
-const MEM_T = { vita: '{x}', pace: 'Ha fatto pace con {x}', coppia: 'Sta con {x} 💘',  veloce: 'Servit{o} al volo', lento: 'Ha aspettato parecchio', servito: 'Ha preso il {x}', via: "Se n'è andat{o} arrabbiat{o}", amico: 'Amicizia con {x}', rivale: 'Litigio con {x}', favore: 'Gli hai fatto un favore', delusione: 'Richiesta non esaudita' };
+const MEM_T = { chiacchierata: 'Avete chiacchierato: «{x}»', vita: '{x}', pace: 'Ha fatto pace con {x}', coppia: 'Sta con {x} 💘',  veloce: 'Servit{o} al volo', lento: 'Ha aspettato parecchio', servito: 'Ha preso il {x}', via: "Se n'è andat{o} arrabbiat{o}", amico: 'Amicizia con {x}', rivale: 'Litigio con {x}', favore: 'Gli hai fatto un favore', delusione: 'Richiesta non esaudita' };
 const memTxt = (r, m) => maiusc((MEM_T[m.k] || m.k).replace(/\{o\}/g, gO(r)).replace(/\{x\}/g, m.x || ''));

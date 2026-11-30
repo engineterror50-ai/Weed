@@ -74,7 +74,7 @@ function stepNegozio(dt) {
     }
   });
   // commesso
-  if (lv('commesso')) { cashT -= dt; if (cashT <= 0) { cashT = cashInt(lv('commesso')); const c = queue()[0]; if (c && vendi(c, true)) clerkAnim = 0.6; } }
+  if (lv('commesso')) { cashT -= dt; if (cashT <= 0) { cashT = cashInt(lv('commesso')) / staffEff('commesso'); const c = queue()[0]; if (c && vendi(c, true)) { clerkAnim = 0.6; staffLavora('commesso'); } } }
   clerkAnim = Math.max(0, clerkAnim - dt);
   if (jarPulse) { jarPulse.t -= dt; if (jarPulse.t <= 0) jarPulse = null; }
 }
@@ -132,7 +132,7 @@ function drawNegozio(T) {
   // venditore (tu) dietro al bancone, e commesso
   const blink = Math.sin(T * 1.7) > 0.97;
   drawPerson(cx1 - 14, fy + 12, YOU, { dir: 1, blink, mood: 0.5, talk: custs.some(c => c.idx === 0 && c.sayT > 0) && Math.sin(T * 12) > 0 });
-  if (lv('commesso')) drawPerson(cx0 + 26, fy + 12, CLERK, { dir: clerkAnim > 0 ? 1 : -1, blink: Math.sin(T * 2.1) > 0.97, mood: 0.4 });
+  const sfc = staffDi('commesso'); if (sfc && sfc.pausa <= 0) drawPerson(cx0 + 26, fy + 12, sfc.look, { dir: clerkAnim > 0 ? 1 : -1, blink: Math.sin(T * 2.1) > 0.97, mood: 0.4 });
   // bancone
   R_(cx0, fy + 2, cx1 - cx0, 3, PAL.wood3); R_(cx0, fy + 5, cx1 - cx0, 1, '#5a3a28');
   R_(cx0 + 2, fy + 6, cx1 - cx0 - 4, 24, '#3a2550'); R_(cx0 + 2, fy + 6, cx1 - cx0 - 4, 2, '#5dff9b'); R_(cx0 + 2, fy + 29, cx1 - cx0 - 4, 1, '#1e1230');
@@ -143,7 +143,8 @@ function drawNegozio(T) {
   // clienti (dal fondo della fila verso il bancone)
   custs.filter(c => c.room !== 'chill').sort((a, b) => b.x - a.x).forEach(c => {
     drawPerson(c.x, c.y, c.look, { dir: c.dir || -1, step: c.step, blink: c.blinkT < 0, talk: c.sayT > 0 && Math.sin(T * 14) > 0, bag: c.state === 'out' ? c.bag : 0, mood: c.u, emote: c.emote });
-    if (c.state === 'q' && c.idx > 0 && !c.emote) { const s = SM[c.s], yy = c.y - 34 + Math.round(Math.sin(T * 3 + c.x) * 1); R_(c.x - 3, yy - 1, 7, 7, '#0a0614'); R_(c.x - 2, yy, 5, 5, s.c); if (c.req) P_(c.x, yy + 2, '#fff'); }
+    if (c.talk > 0) drawIcon('chat', c.x - 3, c.y - (c.idx === 0 && c.state === 'q' ? 52 : 42) + Math.round(Math.sin(T * 6) * 1.5));
+    else if (c.state === 'q' && c.idx > 0 && !c.emote) { const s = SM[c.s], yy = c.y - 34 + Math.round(Math.sin(T * 3 + c.x) * 1); R_(c.x - 3, yy - 1, 7, 7, '#0a0614'); R_(c.x - 2, yy, 5, 5, s.c); if (c.req) P_(c.x, yy + 2, '#fff'); }
     if (c.sayEl && c.sayT > 0) { const [x, y] = toCss(c.x, c.y - (c.state === 'q' && c.el.style.display !== 'none' ? 46 : 34)); c.sxy = [x, y]; }
   });
 }
