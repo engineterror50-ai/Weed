@@ -17,7 +17,7 @@ function stepSerra(dt) {
     if (!p || i >= S.pots) return; const s = SM[p.s];
     if (p.g < 1) {
       p.w = Math.max(0, p.w - dt * thirst());
-      if (p.w > 0.03) { p.g = Math.min(1, p.g + (dt * growMul()) / s.g * (p.bug ? 0.3 : 1)); if (p.g >= 1) { p.rdy = S.pt; PS[i].wob = 1; burst(SL[i].x, SL[i].y - 40, ['#ffd84a', '#ffffff'], 10, 30, 20, 0.7); } }
+      if (p.w > 0.03 && evLuce()) { p.g = Math.min(1, p.g + (dt * growMul()) / s.g * (p.bug ? 0.3 : 1)); if (p.g >= 1) { p.rdy = S.pt; PS[i].wob = 1; burst(SL[i].x, SL[i].y - 40, ['#ffd84a', '#ffffff'], 10, 30, 20, 0.7); } }
       if (p.w < 0.15) p.q = Math.max(0.6, p.q - 0.01 * dt); else if (p.w > 0.5 && !p.bug) p.q = Math.min(1.25, p.q + 0.004 * dt);
       if (p.bug) p.q = Math.max(0.5, p.q - 0.012 * dt);
       if (L >= PEST_LV && !p.bug && p.g > 0.15 && p.g < 0.95 && Math.random() < dt * 0.0045 * (1 - 0.45 * lv('coccinelle'))) { p.bug = 1; if (!S.tut.bug) { S.tut.bug = 1; annuncia('PARASSITI!', 'Tocca la pianta con il ragnetto rosso per schiacciarlo'); } }
@@ -91,7 +91,7 @@ function drawSerra(T) {
   if (lv('irrigazione')) { const tx = VW - 22; R_(tx - 9, floorY - 30, 16, 32, '#1e5a8a'); R_(tx - 8, floorY - 29, 14, 30, '#2e7ab8'); R_(tx - 8, floorY - 29 + 30 * (1 - 0.6 - 0.1 * Math.sin(T)), 14, 2, '#7fc8ff'); R_(tx - 6, floorY - 27, 2, 24, '#5aa8e8');
     R_(SL[0].x - 22, SL[0].y + 13, tx - SL[0].x + 14, 2, '#3a8acb'); R_(SL[5].x - 22, SL[5].y + 13, tx - SL[5].x + 14, 2, '#3a8acb'); }
   // pannello di lampade
-  const lx0 = Math.min(SL[0].x, SL[5].x) - 26, lx1 = Math.max(SL[4].x, SL[9].x) + 26, ly = 20, lc = L >= 3 ? '#fff0ff' : '#ff6ae0';
+  const lx0 = Math.min(SL[0].x, SL[5].x) - 26, lx1 = Math.max(SL[4].x, SL[9].x) + 26, ly = 20, lc = evOn('blackout') ? '#3a3040' : L >= 3 ? '#fff0ff' : '#ff6ae0';
   line(lx0 + 8, 0, lx0 + 8, ly, '#111'); line(lx1 - 8, 0, lx1 - 8, ly, '#111');
   R_(lx0, ly, lx1 - lx0, 5 + Math.min(2, L), '#22202c'); R_(lx0 + 2, ly + 4 + Math.min(2, L), lx1 - lx0 - 4, 2, lc);
   for (let x = lx0 + 4; x < lx1 - 4; x += 6 - Math.min(3, L)) P_(x, ly + 4 + Math.min(2, L), '#ffffff');
@@ -108,11 +108,12 @@ function drawSerra(T) {
     if (p.bug) { const bx = sl.x + Math.round(Math.cos(T * 3 + i) * 6), by = sl.y - 20 + Math.round(Math.sin(T * 5 + i) * 4); R_(bx - 1, by, 3, 2, '#ff3b3b'); P_(bx - 1, by, '#1b1420'); P_(bx + 2, by + 2, '#1b1420'); }
     if (p.g >= 1 && Math.random() < 0.06) PARTS.push({ x: sl.x + rnd(-8, 8), y: sl.y - rnd(25, 50), vx: 0, vy: -6, gr: 0, life: 0.5, max: 0.5, c: '#ffffff', s: 1 });
   });
-  drawGiardiniere(T);
+  drawGiardiniere(T); drawQuadro(T);
   // luce rosa sulle piante
-  g.globalCompositeOperation = 'lighter'; const gc = L >= 3 ? '255,220,255' : '255,80,220';
+  if (!evOn('blackout')) { g.globalCompositeOperation = 'lighter'; } const gc = L >= 3 ? '255,220,255' : '255,80,220';
   for (let k = 0; k < 5; k++) glow(SL[k].x, ly + 30, 34, gc, 0.09 + 0.02 * L);
   g.globalCompositeOperation = 'source-over';
+  if (evOn('blackout')) { g.fillStyle = 'rgba(5,3,15,.62)'; g.fillRect(0, 0, VW, VH); drawQuadro(T); }
   // coccinelle
   if (lv('coccinelle')) for (let k = 0; k < lv('coccinelle') * 2; k++) { const x = VW / 2 + Math.sin(T * 0.7 + k * 2) * 90, y = 50 + Math.sin(T * 1.3 + k) * 20; R_(x, y, 2, 2, '#ff3b3b'); P_(x, y, '#1b1420'); }
   // indicatori sopra le piante: sete, pronta, parassiti, progresso
