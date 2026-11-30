@@ -42,3 +42,6 @@ addEventListener('pagehide', save);
     let arm = false; $('#sNew').addEventListener('click', e => { if (!arm) { arm = true; e.currentTarget.innerHTML = 'SICURO?<small>La partita salvata verrà sostituita</small>'; e.currentTarget.classList.add('warn'); return; } nuovaPartita(); avvia(); });
   } else { box.innerHTML = '<button class="go" id="sNew">GIOCA</button>'; $('#sNew').addEventListener('click', () => { nuovaPartita(); avvia(); }); }
 }
+
+// installabile e offline (solo da https o localhost)
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});

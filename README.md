@@ -11,6 +11,11 @@ Gioco di fantasia: nessuna sostanza reale.
 - **Il quartiere:** vite personali che avanzano a ogni visita, amicizie, coppie, litigi e gentilezze anche fuori scena, la Gazzetta della Foglia (un numero al giorno) e Fumo, il social del quartiere. Storie a capitoli con cinque personaggi speciali.
 - **Potenzia e Varietà:** vasi, lampade, irrigazione, barattoli, insegna, arredamento, coccinelle, commesso; varietà nuove. Ogni potenziamento si vede nella scena.
 
+## Installare e salvare
+- Da Chrome/Android: menu → «Installa app». Da iPhone: Condividi → «Aggiungi alla schermata Home». Il gioco funziona anche senza rete (`sw.js`).
+- Opzioni → Salvataggio: **Esporta** copia un codice e scarica un file; **Importa** lo ricarica su un altro telefono.
+- A ogni pubblicazione aumentare `VERSIONE` in `sw.js` e aggiungere lì ogni file nuovo.
+
 ## Le regole del progetto
 - **Niente richieste impossibili.** I clienti ordinano solo varietà che hai in barattolo o che stai coltivando. Le missioni e le richieste degli habitué riguardano solo cose già sbloccate. I parassiti arrivano solo dal livello 4, con un avviso che spiega cosa fare.
 - **Pixel art vera.** Si disegna su una tela piccola (circa 140 pixel d'altezza) ingrandita senza sfocature. Niente immagini esterne: piante, personaggi e oggetti sono disegnati nel codice.
