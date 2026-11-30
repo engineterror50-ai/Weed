@@ -67,12 +67,13 @@ function renderPanel() {
     t = 'POTENZIA';
     const vaso = S.pots < 10 ? `<div class="card"><div class="ic">🪴</div><div class="tx"><h4>Nuovo vaso <small>${S.pots}/10</small></h4><p>Una pianta in più in serra</p></div>${S.level >= nextPotLv() ? `<button class="btn ${S.money >= potCost(S.pots) ? '' : 'no'}" data-a="vaso">€${fmt(potCost(S.pots))}</button>` : `<button class="btn lock">LV ${nextPotLv()}</button>`}</div>` : '';
     h += vaso + UPS.map(u => { const l = lv(u.id), mx = l >= u.max, c = upCost(u), vis = upVisibile(u);
-      return `<div class="card ${vis ? '' : 'locked'}"><div class="ic">${{ lampade: '💡', barattoli: '🫙', magazzino: '📦', magazziniere: '🦺', giardiniere: '👩‍🌾', irrigazione: '💧', insegna: '✨', arredo: '🪴', coccinelle: '🐞', commesso: '🧑‍🌾', chill: '🛋️' }[u.id]}</div><div class="tx"><h4>${u.n} <small>${'■'.repeat(l)}${'□'.repeat(u.max - l)}</small></h4><p>${vis ? (mx ? u.d(l) : u.d(l + 1)) : 'Si sblocca al livello ' + u.lv}</p></div>${!vis ? `<button class="btn lock">LV ${u.lv}</button>` : mx ? '<button class="btn lock">MAX</button>' : `<button class="btn ${S.money >= c ? '' : 'no'}" data-a="up" data-u="${u.id}">€${fmt(c)}</button>`}</div>`; }).join('');
+      return `<div class="card ${vis ? '' : 'locked'}"><div class="ic">${{ lampade: '💡', barattoli: '🫙', laboratorio: '🧪', magazzino: '📦', magazziniere: '🦺', giardiniere: '👩‍🌾', irrigazione: '💧', insegna: '✨', arredo: '🪴', coccinelle: '🐞', commesso: '🧑‍🌾', chill: '🛋️' }[u.id]}</div><div class="tx"><h4>${u.n} <small>${'■'.repeat(l)}${'□'.repeat(u.max - l)}</small></h4><p>${vis ? (mx ? u.d(l) : u.d(l + 1)) : 'Si sblocca al livello ' + u.lv}</p></div>${!vis ? `<button class="btn lock">LV ${u.lv}</button>` : mx ? '<button class="btn lock">MAX</button>' : `<button class="btn ${S.money >= c ? '' : 'no'}" data-a="up" data-u="${u.id}">€${fmt(c)}</button>`}</div>`; }).join('');
   }
   if (panel === 'var') {
     t = 'VARIETÀ';
+    if (S.level >= 8) h += `<button class="btn big ${labAperto() ? 'pink' : 'no'}" data-a="lab">🧪 LABORATORIO INCROCI${labAperto() ? '' : ' · costruiscilo in Potenzia'}</button>`;
     h += '<p class="note">Quelle sbloccate puoi piantarle in serra. Più sono rare, più valgono al grammo ma crescono più lente.</p>' + STRAINS.map(s => { const un = unlockedStrain(s), can = S.level >= s.lv;
-      return `<div class="card ${un || can ? '' : 'locked'}"><div class="ic sw" style="--c:${s.c}"></div><div class="tx"><h4>${esc(s.n)}</h4><p>€${s.p}/g · ${s.y}g a pianta · ${Math.round(s.g / growMul())}s · seme €${s.seed}</p><p>${EF_IC[s.ef]} ${s.ef} · ${s.ar.join(', ')} · in barattolo ${Math.floor(S.stock[s.id] || 0)}g</p></div>${un ? `<button class="btn ${S.sel === s.id ? 'gold' : ''}" data-a="sel" data-s="${s.id}">${S.sel === s.id ? 'RIPIANTO' : 'USA'}</button>` : can ? `<button class="btn ${S.money >= s.cost ? 'pink' : 'no'}" data-a="unl" data-s="${s.id}">€${fmt(s.cost)}</button>` : `<button class="btn lock">LV ${s.lv}</button>`}</div>`; }).join('');
+      return `<div class="card ${un || can ? '' : 'locked'}"><div class="ic sw" style="--c:${s.c}"></div><div class="tx"><h4>${esc(s.n)}${s.bred ? ' <small>🧪 creata da te</small>' : ''}</h4><p>€${s.p}/g · ${s.y}g a pianta · ${Math.round(s.g / growMul())}s · seme €${s.seed}</p><p>${EF_IC[s.ef]} ${s.ef} · ${s.ar.join(', ')} · in barattolo ${Math.floor(S.stock[s.id] || 0)}g</p></div>${un ? `<button class="btn ${S.sel === s.id ? 'gold' : ''}" data-a="sel" data-s="${s.id}">${S.sel === s.id ? 'RIPIANTO' : 'USA'}</button>` : can ? `<button class="btn ${S.money >= s.cost ? 'pink' : 'no'}" data-a="unl" data-s="${s.id}">€${fmt(s.cost)}</button>` : `<button class="btn lock">LV ${s.lv}</button>`}</div>`; }).join('');
   }
   if (panel === 'mis') {
     t = 'IMPEGNI'; h += '<h5>Ordini grossi</h5>' + ordiniHTML() + '<h5>Missioni</h5>';
@@ -103,6 +104,7 @@ $('#pc').addEventListener('click', e => {
   if (a === 'qt') { qTab = b.dataset.t; SFX.tap(); }
   if (a === 'accetta') accettaOrdine(b.dataset.i);
   if (a === 'st') staffAzione(b.dataset.r, b.dataset.k);
+  if (a === 'lab') { labApri(); return; }
   if (a === 'consegna') consegnaOrdine();
   if (a === 'like') likePost(+b.dataset.i);
   if (a === 'mus') { S.music = !S.music; if (musG) musG.gain.value = S.music ? 0.22 : 0; }
@@ -134,7 +136,7 @@ function actAt(cx, cy, tap) {
   if (S.room === 'serra') { const i = serraHit(ax, ay); if (i < 0 || gest.has(i)) return; gest.add(i); serraAct(i, tap); }
   else if (tap) { const [ax2, ay2] = [ax, ay]; const ct = custs.find(c => c.talk > 0 && (c.room || 'negozio') === S.room && Math.abs(ax2 - c.x) < 9 && ay2 > c.y - 60 && ay2 < c.y + 2); if (ct) { apriChat(ct); return; } }
   if (S.room === 'serra') return;
-  if (S.room === 'magazzino') { if (!tap) return; const c = magHit(ax, ay); if (c) magAct(c); }
+  if (S.room === 'magazzino') { if (!tap) return; if (bancoLabHit(ax, ay)) { labApri(); return; } const c = magHit(ax, ay); if (c) magAct(c); }
   else if (S.room === 'chill') { const h = chillHit(ax, ay); if (!h) return; const k = h.c || h.k; if (gest.has(k)) return; gest.add(k); if (tap || h.k === 'snack') chillAct(h); }
   else { const c = negozioHit(ax, ay); if (!c || gest.has(c)) return; gest.add(c); if (!tap) return; if (c.idx === 0 && c.state === 'q') vendi(c, false); else menteTocco(c); }
 }

@@ -6,7 +6,7 @@ let T = 0, last = performance.now(), saveT = 0;
 function step(dt) {
   T += dt;
   if (started) { S.pt += dt; music(); mindTick(dt); guida(); saveT += dt; if (saveT > 4) { saveT = 0; save(); controllaMissioni(); } }
-  if (started) { stepMeteo(dt); stepChill(dt); stepMagazzino(dt); stepQuartiere(dt); stepGazzetta(); stepFumo(dt); stepEventi(dt); stepOrdini(dt); stepChat(dt); stepStaff(dt); } stepDlg(dt); stepCombo(dt); stepSmoke(dt); SHAKE = Math.max(0, SHAKE - dt * 1.8);
+  if (started) { stepMeteo(dt); stepChill(dt); stepMagazzino(dt); stepQuartiere(dt); stepGazzetta(); stepFumo(dt); stepEventi(dt); stepOrdini(dt); stepChat(dt); stepStaff(dt); labTick(); } stepDlg(dt); stepCombo(dt); stepSmoke(dt); SHAKE = Math.max(0, SHAKE - dt * 1.8);
   stepSerra(started ? dt : 0); stepNegozio(started ? dt : 0); stepParts(dt); hud(dt);
 }
 function render() {

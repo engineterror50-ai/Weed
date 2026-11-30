@@ -76,6 +76,7 @@ const TIT = {
   evento: n => ({ festa: ['La festa di strada più bella di sempre', 'Musica, bancarelle e una fila lunghissima davanti al negozio.'], blackout: ['Blackout nel quartiere', 'Luci spente per mezz\'ora. Le piante, dicono, non l\'hanno presa bene.'], vigili: ['Controllo a sorpresa al negozio', 'I vigili hanno passato tutto al setaccio. Il negoziante sorride.'], influencer: ['Kiki in città!', 'La famosa influencer è passata dal negozio. Fan in delirio.'], mercatino: ['Il mercatino della domenica', 'Bancarelle, chiacchiere e prezzi da festa.'] }[n.x] || ['Giornata movimentata', 'Ne è successa una al minuto.']),
   staffamico: n => [`${n.an} dello staff e ${n.bn}: nasce un'amicizia`, `Si fermano a chiacchierare dopo ogni turno. «Il negozio è anche questo», dicono.`],
   staffamore: n => [`Amore dietro il bancone: ${n.an} e ${n.bn}`, `Sguardi tra uno scaffale e l'altro, poi la prima uscita. Il quartiere tifa per loro.`],
+  lab: n => [`Nasce una nuova varietà: ${n.x}`, `Creata nel laboratorio del negozio. Chi l'ha provata dice che è «una rivoluzione».`],
   virale: () => ['Il negozio è virale', 'Un video di Kiki ha fatto il giro del web. Da oggi tutti vogliono venire qui.'],
   ordine: n => [`Grande ordine consegnato`, `${n.x} ha ricevuto tutto in tempo. «Professionali e simpatici», commentano.`]
 };

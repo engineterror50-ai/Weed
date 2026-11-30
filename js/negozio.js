@@ -37,7 +37,7 @@ function vendi(c, auto) {
   if ((S.stock[s.id] || 0) < c.g) { if (!auto) { SFX.err(); ft(c.x - 18, c.y - 40, 'Non hai abbastanza ' + s.n.split(' ')[0] + '!', 'r'); hintMancano(s); menteNonBasta(c); } return false; }
   S.stock[s.id] = Math.round((S.stock[s.id] - c.g) * 10) / 10;
   const wait = 1 - c.pat / c.patMax, fast = wait < 0.4;
-  const pay = Math.round(c.g * s.p * (c.req ? 2 : 1) * comboVendita(fast) * (1 + bonus('price') + concia()) * evPrezzo()); let tip = 0;
+  const pay = Math.round(c.g * s.p * (c.req ? 2 : 1) * comboVendita(fast) * (1 + bonus('price') + concia()) * evPrezzo() * novita(s)); let tip = 0;
   if (Math.random() < 0.15 + 0.08 * lv('arredo') + (c.tr.includes('generoso') ? 0.3 : 0) + (c.reg ? clamp(c.reg.aff, 0, 100) / 300 : 0) + (fast ? 0.15 : 0)) tip = Math.max(1, Math.round(pay * rnd(0.1, 0.3) * evMancia()));
   earn(pay + tip); const [cx, cy] = toCss(c.x, c.y - 30); coinsFrom(cx, cy, Math.min(8, 2 + Math.round(Math.log2(pay + 1))));
   ft(c.x - 10, c.y - 44, '+€' + fmt(pay + tip), 'y'); if (tip) setTimeout(() => ft(c.x - 4, c.y - 36, 'mancia', 'p'), 200);
@@ -101,8 +101,8 @@ function drawNegozio(T) {
   // scaffali con i barattoli (uno per varietà sbloccata, gli altri posti vuoti)
   const shx = cx0 + 4, shw = Math.max(96, cx1 - cx0 + 10);
   [NL.sh1, NL.sh2].forEach(y => { R_(shx, y, shw, 3, PAL.wood3); R_(shx, y + 3, shw, 1, PAL.wood2); });
-  STRAINS.forEach((s, i) => {
-    const row = i < 3 ? 0 : 1, k = i % 3, x = shx + 14 + k * 28 + row * 14, y = row ? NL.sh2 : NL.sh1;
+  STRAINS.slice(0, 8).forEach((s, i) => {
+    const row = i < 4 ? 0 : 1, k = i % 4, x = shx + 12 + k * 26, y = row ? NL.sh2 : NL.sh1;
     if (S.unl.includes(s.id)) { const f = clamp((S.stock[s.id] || 0) / capNow(), 0, 1), up = jarPulse && jarPulse.id === s.id ? Math.round(Math.sin(jarPulse.t * 20) * 1.5) : 0; drawJar(x, y + up, s, f, lv('barattoli') >= 3); }
     else { g.globalAlpha = 0.25; drawJar(x, y, { id: 'x', c: '#666680' }, 0); g.globalAlpha = 1; }
   });

@@ -5,7 +5,7 @@ function fresh() {
   return {
     money: 40, level: 1, xp: 0, rating: 4.2, pots: 3, sel: 'kush', unl: ['kush'], stock: { kush: 6 },
     up: {}, plants: Array.from({ length: 10 }, (_, i) => (i < 3 ? { s: 'kush', g: [0.7, 0.4, 0.1][i], w: 0.8, bug: 0, q: 1 } : null)),
-    st: {}, mag: {}, news: [], gaz: { n: 0, ed: [], day: 0, letto: 0 }, so: { posts: [], n: 0 }, ms: [], msDone: 0, served: 0, harvested: 0, total: 0, regs: [], rel: {}, vu: {}, tut: {}, room: 'serra', music: true, t: Date.now(), pt: 0
+    st: {}, mag: {}, bred: [], lab: null, news: [], gaz: { n: 0, ed: [], day: 0, letto: 0 }, so: { posts: [], n: 0 }, ms: [], msDone: 0, served: 0, harvested: 0, total: 0, regs: [], rel: {}, vu: {}, tut: {}, room: 'serra', music: true, t: Date.now(), pt: 0
   };
 }
 // la partita salvata: quella di questa versione, oppure (se non c'è) quella della versione 3D precedente da importare
@@ -20,7 +20,7 @@ let salvaOk = false; // non si salva niente finché non scegli "continua" o "nuo
 function save() { if (!salvaOk) return; S.t = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 function riassunto(P) { const d = P.d; return P.tipo === 'v2' ? `Livello ${d.level} · €${fmt(d.money)} · ${(d.regs || []).length} habitué` : `Livello ${d.level || 1} · €${fmt(d.money || 0)} · dalla versione precedente`; }
 function continua() { if (PARTITA && PARTITA.tipo === 'v1') { S = importaV1(PARTITA.d); } salvaOk = true; save(); }
-function nuovaPartita() { S = fresh(); localStorage.setItem(KEY_SKIP, '1'); salvaOk = true; save(); }
+function nuovaPartita() { S = fresh(); for (let i = STRAINS.length - 1; i >= 0; i--) if (STRAINS[i].bred) { delete SM[STRAINS[i].id]; STRAINS.splice(i, 1); } if (typeof magLayout === 'function' && typeof ML !== 'undefined' && ML.fy) magLayout(); localStorage.setItem(KEY_SKIP, '1'); salvaOk = true; save(); }
 // la partita della versione 3D, convertita: livello, soldi, varietà, vasi, potenziamenti, scorte, habitué e amicizie
 function importaV1(o) {
   const f = fresh(), L = clamp(Math.round(o.level || 1), 1, 15), up = o.up || {};

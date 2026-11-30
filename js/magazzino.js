@@ -15,7 +15,7 @@ function aMagazzino(id, g) { if (!magAperto()) return 0; const h = S.mag[id] || 
 function rifornisci(id, max) { const h = S.mag[id] || 0, sp = Math.max(0, capNow() - (S.stock[id] || 0)), m = Math.min(h, sp, max); if (m < 0.5) return 0; S.mag[id] = Math.round((h - m) * 10) / 10; S.stock[id] = Math.round(((S.stock[id] || 0) + m) * 10) / 10; return m; }
 
 let ML = {};
-function magLayout() { const fy = VH - 50; ML = { fy, crates: [], sy: fy + 20 }; const n = STRAINS.length; for (let i = 0; i < n; i++) ML.crates.push({ x: 34 + (i % 3) * 46, y: i < 3 ? fy - 24 : fy + 8, id: STRAINS[i].id }); }
+function magLayout() { const fy = VH - 50; ML = { fy, crates: [], sy: fy + 20 }; const n = Math.min(8, STRAINS.length); for (let i = 0; i < n; i++) ML.crates.push({ x: 30 + (i % 4) * 36, y: i < 4 ? fy - 24 : fy + 8, id: STRAINS[i].id }); }
 const MW = { x: 200, tx: 200, carry: null, t: 2, st: 'idle', walk: 0, dir: 1 };
 const GD = { i: -1, x: 0, t: 2, walk: 0, dir: 1, act: 0 };
 function stepMagazzino(dt) {
@@ -38,7 +38,7 @@ function stepMagazzino(dt) {
     GD.act = Math.max(0, GD.act - dt);
   }
 }
-function magHit(ax, ay) { if (!magAperto()) return null; for (const c of ML.crates) if (S.unl.includes(c.id) && Math.abs(ax - c.x) < 20 && ay > c.y - 18 && ay < c.y + 2) return c; return null; }
+function magHit(ax, ay) { if (!magAperto()) return null; for (const c of ML.crates) if (S.unl.includes(c.id) && Math.abs(ax - c.x) < 16 && ay > c.y - 18 && ay < c.y + 2) return c; return null; }
 function magAct(c) { const m = rifornisci(c.id, 999); if (m) { SFX.coin(); ft(c.x - 16, c.y - 26, '+' + Math.round(m) + 'g nel barattolo', 'g'); burst(c.x, c.y - 10, [SM[c.id].c, '#c8a27a'], 10, 20, 40, 0.6); } else { toast((S.mag[c.id] || 0) < 1 ? 'Cassa vuota' : 'Il barattolo è già pieno'); SFX.err(); } }
 
 const MAGAZZINIERE = { sk: '#c68642', hc: '#3a2418', hs: 0, sh: '#ff9f43', pa: '#3d405b', sc: '#22222e', acc: 'cappellino', ac: '#ffd84a', jk: '', tall: 1 };
@@ -59,13 +59,14 @@ function drawMagazzino(T) {
   R_(12, fy - 58, 150, 2, '#8a8aa0'); R_(12, fy - 24, 150, 2, '#8a8aa0'); R_(12, fy + 8, 150, 2, '#8a8aa0'); [12, 160].forEach(x => R_(x, fy - 58, 2, 68, '#6a6a80'));
   ML.crates.forEach(c => {
     const s = SM[c.id], un = S.unl.includes(c.id), h = S.mag[c.id] || 0, f = clamp(h / capMag(), 0, 1);
-    R_(c.x - 18, c.y - 16, 36, 16, un ? '#8a5a3c' : '#4a3a30'); R_(c.x - 18, c.y - 16, 36, 2, '#a8714c'); R_(c.x - 18, c.y - 8, 36, 1, '#6e452d'); R_(c.x - 18, c.y - 1, 36, 1, '#5a3a28');
-    if (un && f > 0) { const n = Math.ceil(f * 8); for (let k = 0; k < n; k++) disc(c.x - 13 + (k % 4) * 8, c.y - 18 - Math.floor(k / 4) * 3, 2, k % 2 ? s.c : shade(s.c, 0.8)); }
-    if (un) { R_(c.x - 9, c.y - 12, 18, 7, '#f6efe0'); R_(c.x - 9, c.y - 6, 18, 1, s.c); ptext(Math.floor(h) + '', c.x - ptw(Math.floor(h) + '') / 2, c.y - 11, '#2a1a1a'); }
+    R_(c.x - 15, c.y - 16, 30, 16, un ? '#8a5a3c' : '#4a3a30'); R_(c.x - 15, c.y - 16, 30, 2, '#a8714c'); R_(c.x - 15, c.y - 8, 30, 1, '#6e452d'); R_(c.x - 15, c.y - 1, 30, 1, '#5a3a28');
+    if (un && f > 0) { const n = Math.ceil(f * 8); for (let k = 0; k < n; k++) disc(c.x - 10 + (k % 4) * 7, c.y - 18 - Math.floor(k / 4) * 3, 2, k % 2 ? s.c : shade(s.c, 0.8)); }
+    if (un) { R_(c.x - 8, c.y - 12, 16, 7, '#f6efe0'); R_(c.x - 8, c.y - 6, 16, 1, s.c); ptext(Math.floor(h) + '', c.x - ptw(Math.floor(h) + '') / 2, c.y - 11, '#2a1a1a'); }
   });
   // banco: bilancia e sottovuoto; muletto
   const bx = 176; R_(bx, fy - 8, 46, 4, '#8a8aa0'); R_(bx + 2, fy - 4, 3, 14, '#6a6a80'); R_(bx + 41, fy - 4, 3, 14, '#6a6a80'); R_(bx + 4, fy - 13, 14, 5, '#2a2a36'); R_(bx + 6, fy - 12, 8, 2, '#5dff9b'); R_(bx + 24, fy - 14, 16, 6, '#c0c0d0'); R_(bx + 26, fy - 13, 12, 1, '#ff4f6d');
   if (VW > 300) { const fx = VW - 132; R_(fx, fy + 4, 22, 12, '#ffd84a'); R_(fx + 2, fy - 8, 12, 12, '#ffd84a'); R_(fx + 3, fy - 7, 10, 7, '#9fd0ff'); disc(fx + 4, fy + 17, 3, '#222'); disc(fx + 18, fy + 17, 3, '#222'); R_(fx + 22, fy - 10, 2, 26, '#555'); R_(fx + 24, fy + 12, 10, 2, '#777'); }
+  drawBancoLab(T);
   // il magazziniere
   const smw = staffDi('magazziniere'); if (smw && smw.pausa > 0) ptext(smw.n.toUpperCase() + ' IN PAUSA', 190, ML.fy + 24, '#3ee9ff');
   else if (lv('magazziniere')) { const mv = MW.st !== 'idle'; drawPerson(MW.x, ML.sy + 2, smw.look, { dir: MW.dir, step: mv ? Math.floor(MW.walk * 8) % 4 : 0, mood: 0.4, blink: Math.sin(T * 1.7) > 0.97 }); if (MW.carry && MW.st === 'porta') { R_(MW.x - 6, ML.sy - 22, 12, 8, '#8a5a3c'); R_(MW.x - 6, ML.sy - 22, 12, 2, '#a8714c'); R_(MW.x - 3, ML.sy - 19, 6, 2, SM[MW.carry].c); } }
