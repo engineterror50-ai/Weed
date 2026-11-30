@@ -63,7 +63,7 @@ const NOT_T = {
 function pettegolezzo(c) { const rec = S.news.filter(n => S.pt - n.pt < 500 && n.a !== c.id && n.b !== c.id && NOT_T[n.k]); if (!rec.length) return null; const n = pick(rec); return NOT_T[n.k](n); }
 
 /* ---------- la Gazzetta della Foglia ---------- */
-const PESO = { coppia: 6, storia: 6, vita: 5, litigio: 4, amici: 3, pace: 3, antipatia: 2 };
+const PESO = { nozze: 7, virale: 5, evento: 3, ordine: 2, coppia: 6, storia: 6, vita: 5, litigio: 4, amici: 3, pace: 3, antipatia: 2 };
 const TIT = {
   coppia: n => [`Amore in Chill Zone: ${n.an} e ${n.bn} fanno coppia`, `I due si sono conosciuti in fila al bancone. «È stato un colpo di fulmine tra un Kush e un Mango», raccontano gli amici.`],
   vita: n => [VM[n.x] ? VM[n.x].tit : 'Grande notizia', `${n.an} ${fineDi(n.x, n.a)}. «Non ce l'avrei fatta senza il negozio sotto casa», giura.`],
@@ -71,7 +71,11 @@ const TIT = {
   amici: n => [`Nuova amicizia: ${n.an} e ${n.bn}`, `Si vedono sempre più spesso in negozio. Chi li conosce dice che ridono tantissimo.`],
   pace: n => [`Pace fatta tra ${n.an} e ${n.bn}`, `Dopo giorni di musi lunghi, una stretta di mano davanti al bancone.`],
   antipatia: n => [`Gelo tra ${n.an} e ${n.bn}`, `Si incrociano in fila e guardano altrove. Il quartiere prende le parti.`],
-  storia: n => [`La storia di ${n.an}`, `${n.x}. Tutto il quartiere ne parla.`]
+  storia: n => [`La storia di ${n.an}`, `${n.x}. Tutto il quartiere ne parla.`],
+  nozze: n => [`Fiori d'arancio: ${n.an} e ${n.bn} si sono sposati`, `Festa grande, e il negozio ha pensato a tutto. Gli invitati giurano che è stato il matrimonio più rilassato della storia.`],
+  evento: n => ({ festa: ['La festa di strada più bella di sempre', 'Musica, bancarelle e una fila lunghissima davanti al negozio.'], blackout: ['Blackout nel quartiere', 'Luci spente per mezz\'ora. Le piante, dicono, non l\'hanno presa bene.'], vigili: ['Controllo a sorpresa al negozio', 'I vigili hanno passato tutto al setaccio. Il negoziante sorride.'], influencer: ['Kiki in città!', 'La famosa influencer è passata dal negozio. Fan in delirio.'], mercatino: ['Il mercatino della domenica', 'Bancarelle, chiacchiere e prezzi da festa.'] }[n.x] || ['Giornata movimentata', 'Ne è successa una al minuto.']),
+  virale: () => ['Il negozio è virale', 'Un video di Kiki ha fatto il giro del web. Da oggi tutti vogliono venire qui.'],
+  ordine: n => [`Grande ordine consegnato`, `${n.x} ha ricevuto tutto in tempo. «Professionali e simpatici», commentano.`]
 };
 const OROSCOPO = ['Ariete: oggi pianta qualcosa di nuovo.', 'Toro: la pazienza paga, come per le cime migliori.', 'Gemelli: due chiacchiere in fila ti cambieranno la giornata.', 'Cancro: resta a casa... o in Chill Zone, che è uguale.', 'Leone: il raccolto perfetto è nelle tue mani.', 'Vergine: annaffia con amore.', 'Bilancia: dividi lo snack con chi ti sta accanto.', 'Scorpione: un vecchio rivale ti offrirà da bere.', 'Sagittario: il gatto ti sceglierà.', 'Capricorno: un abbraccio inaspettato.', 'Acquario: piove, ma dentro si sta bene.', 'Pesci: sogni lucidi e musica lo-fi.'];
 function stepGazzetta() {

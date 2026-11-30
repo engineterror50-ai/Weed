@@ -78,7 +78,8 @@ const MT = {
   parassiti: m => `Schiaccia ${m.need} parassiti`,
   habitue: m => `Servi ${m.need} habitué`,
   perfetto: m => `Fai ${m.need} raccolti perfetti`,
-  snack: m => `Servi ${m.need} snack in Chill Zone`
+  snack: m => `Servi ${m.need} snack in Chill Zone`,
+  ordini: m => `Consegna ${m.need} ordine grosso`
 };
 function nuovaMissione() {
   const L = S.level, tipi = ['raccogli', 'servi', 'guadagna', 'vendi'];
@@ -86,6 +87,7 @@ function nuovaMissione() {
   if (L >= PEST_LV && S.tut.bug) tipi.push('parassiti');
   if (L >= 3) tipi.push('perfetto');
   if (lv('chill')) tipi.push('snack');
+  if (L >= 4 && S.ordFatti) tipi.push('ordini');
   const attivi = S.ms.map(m => m.t), av = tipi.filter(t => !attivi.includes(t));
   const t = pick(av.length ? av : tipi), k = 1 + L * 0.35;
   const m = { t, have: 0, done: false };
@@ -98,6 +100,7 @@ function nuovaMissione() {
   if (t === 'habitue') m.need = 2 + Math.floor(L / 3);
   if (t === 'perfetto') m.need = 2 + Math.floor(L / 3);
   if (t === 'snack') m.need = 3 + Math.floor(L / 3);
+  if (t === 'ordini') m.need = 1;
   m.rew = Math.round(40 * Math.pow(1.45, L - 1) * (t === 'guadagna' ? 0.7 : 1));
   m.xp = Math.round(3 + L * 1.5);
   return m;

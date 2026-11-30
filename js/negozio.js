@@ -29,7 +29,7 @@ function rimuovi(c) { c.el.remove(); if (c.sayEl) c.sayEl.remove(); custs.splice
 function vaVia(c, arrabbiato) {
   c.state = 'out'; c.el.style.display = 'none'; c.angry = arrabbiato;
   if (arrabbiato && c.story) stDi(c.story).t = S.pt - 45;
-  if (arrabbiato) { S.rating = Math.max(1, S.rating - 0.25); SFX.angry(); c.emote = 'angry'; c.emT = 2; menteVia(c); }
+  if (arrabbiato) { evArrabbiato(); S.rating = Math.max(1, S.rating - 0.25); SFX.angry(); c.emote = 'angry'; c.emT = 2; menteVia(c); }
 }
 function vendi(c, auto) {
   if (c.state !== 'q' || c.idx !== 0 || Math.abs(c.x - spotX(0)) > 2) return false;
@@ -37,15 +37,15 @@ function vendi(c, auto) {
   if ((S.stock[s.id] || 0) < c.g) { if (!auto) { SFX.err(); ft(c.x - 18, c.y - 40, 'Non hai abbastanza ' + s.n.split(' ')[0] + '!', 'r'); hintMancano(s); menteNonBasta(c); } return false; }
   S.stock[s.id] = Math.round((S.stock[s.id] - c.g) * 10) / 10;
   const wait = 1 - c.pat / c.patMax, fast = wait < 0.4;
-  const pay = Math.round(c.g * s.p * (c.req ? 2 : 1) * comboVendita(fast) * (1 + bonus('price') + concia())); let tip = 0;
-  if (Math.random() < 0.15 + 0.08 * lv('arredo') + (c.tr.includes('generoso') ? 0.3 : 0) + (c.reg ? clamp(c.reg.aff, 0, 100) / 300 : 0) + (fast ? 0.15 : 0)) tip = Math.max(1, Math.round(pay * rnd(0.1, 0.3)));
+  const pay = Math.round(c.g * s.p * (c.req ? 2 : 1) * comboVendita(fast) * (1 + bonus('price') + concia()) * evPrezzo()); let tip = 0;
+  if (Math.random() < 0.15 + 0.08 * lv('arredo') + (c.tr.includes('generoso') ? 0.3 : 0) + (c.reg ? clamp(c.reg.aff, 0, 100) / 300 : 0) + (fast ? 0.15 : 0)) tip = Math.max(1, Math.round(pay * rnd(0.1, 0.3) * evMancia()));
   earn(pay + tip); const [cx, cy] = toCss(c.x, c.y - 30); coinsFrom(cx, cy, Math.min(8, 2 + Math.round(Math.log2(pay + 1))));
   ft(c.x - 10, c.y - 44, '+€' + fmt(pay + tip), 'y'); if (tip) setTimeout(() => ft(c.x - 4, c.y - 36, 'mancia', 'p'), 200);
   SFX.coin(); vibra(12); jarPulse = { id: s.id, t: 0.6 };
   addXP(Math.ceil(c.g / 2) + (c.req ? 4 : 0)); S.served++; S.rating = Math.min(5, S.rating + (5 - S.rating) * 0.04 * (fast ? 1.5 : 1));
   prog('servi', 1); prog('vendi', c.g, s.id); if (fast) prog('veloce', 1); if (c.reg && c.reg.v >= 1) prog('habitue', 1);
   c.bag = s.c; c.emote = fast || c.req ? 'heart' : ''; c.emT = 1.5; S.tut.s = 1;
-  vaVia(c, false); vaInChill(c); menteServito(c, { wait, tip, s, fast });
+  vaVia(c, false); vaInChill(c); menteServito(c, { wait, tip, s, fast }); evVendita(c, fast);
   if (c.story) { const id = c.story; setTimeout(() => apriStoria(id, c), 900); }
   return true;
 }
@@ -53,7 +53,7 @@ function hintMancano(s) { const growing = S.plants.some((p, i) => p && i < S.pot
 
 function stepNegozio(dt) {
   // arrivi: più clienti con l'insegna e l'arredo, meno se la fila è lunga
-  spawnT -= dt * (1 + 0.2 * lv('insegna') + 0.1 * lv('arredo')) * (0.7 + S.rating / 10) * flussoOra() * (1 + bonus('flow')) * (meteo.pioggia ? 0.75 : 1);
+  spawnT -= dt * (1 + 0.2 * lv('insegna') + 0.1 * lv('arredo')) * (0.7 + S.rating / 10) * flussoOra() * (1 + bonus('flow')) * (meteo.pioggia ? 0.75 : 1) * evFlusso();
   if (spawnT <= 0) { spawnT = rnd(5, 9) / (1 + S.level * 0.05); if (queue().length < 6) nuovoCliente(); }
   const q = queue(); q.forEach((c, k) => (c.idx = k));
   custs.slice().forEach(c => {

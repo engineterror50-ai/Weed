@@ -20,7 +20,7 @@ function hud(dt) {
   const pronte = S.plants.filter((p, i) => p && i < S.pots && (p.g >= 1 || p.bug || (p.w < 0.3 && lv('irrigazione') < 3))).length, inFila = queue().filter(c => c.state === 'q').length;
   badge('#bSerra', S.room !== 'serra' ? pronte : 0); badge('#bNeg', S.room !== 'negozio' ? inFila : 0);
   badge('#bUp', UPS.filter(u => upVisibile(u) && lv(u.id) < u.max && S.money >= upCost(u)).length + STRAINS.filter(s => !unlockedStrain(s) && S.level >= s.lv && S.money >= s.cost).length);
-  badge('#bMis', S.ms.filter(m => m.done).length); badge('#bQ', (S.gaz.ed[0] && S.gaz.ed[0].n > (S.gaz.letto || 0) ? 1 : 0) + (S.so.nuovi || 0)); $('#bMis').style.display = S.level >= 2 ? '' : 'none';
+  badge('#bMis', S.ms.filter(m => m.done).length + (S.ord && S.ord.att && scorteTot(S.ord.att.s) >= S.ord.att.g ? 1 : 0) + (S.ord && !S.ord.att ? S.ord.off.length : 0)); badge('#bQ', (S.gaz.ed[0] && S.gaz.ed[0].n > (S.gaz.letto || 0) ? 1 : 0) + (S.so.nuovi || 0)); $('#bMis').style.display = S.level >= 2 ? '' : 'none'; if (S.ord && S.ord.off.length && S.level >= 3) $('#bMis').style.display = '';
   const s = SM[S.sel]; $('#ripianto i').style.background = s.c; $('#ripianto span').textContent = s.n;
   if (panel) renderPanelLive();
 }
@@ -75,7 +75,7 @@ function renderPanel() {
       return `<div class="card ${un || can ? '' : 'locked'}"><div class="ic sw" style="--c:${s.c}"></div><div class="tx"><h4>${esc(s.n)}</h4><p>€${s.p}/g · ${s.y}g a pianta · ${Math.round(s.g / growMul())}s · seme €${s.seed}</p><p>${EF_IC[s.ef]} ${s.ef} · ${s.ar.join(', ')} · in barattolo ${Math.floor(S.stock[s.id] || 0)}g</p></div>${un ? `<button class="btn ${S.sel === s.id ? 'gold' : ''}" data-a="sel" data-s="${s.id}">${S.sel === s.id ? 'RIPIANTO' : 'USA'}</button>` : can ? `<button class="btn ${S.money >= s.cost ? 'pink' : 'no'}" data-a="unl" data-s="${s.id}">€${fmt(s.cost)}</button>` : `<button class="btn lock">LV ${s.lv}</button>`}</div>`; }).join('');
   }
   if (panel === 'mis') {
-    t = 'MISSIONI';
+    t = 'IMPEGNI'; h += '<h5>Ordini grossi</h5>' + ordiniHTML() + '<h5>Missioni</h5>';
     h += '<p class="note">Sempre e solo cose che puoi già fare. Completale per soldi ed esperienza.</p>' + S.ms.map((m, i) => `<div class="card"><div class="ic">${m.done ? '✅' : '🎯'}</div><div class="tx"><h4>${esc(MT[m.t](m))}</h4><p>${fmt(m.have)}/${fmt(m.need)} · €${fmt(m.rew)} + ${m.xp} XP</p><div class="pb"><i style="width:${(m.have / m.need) * 100}%"></i></div></div>${m.done ? `<button class="btn gold" data-a="claim" data-i="${i}">RISCATTA</button>` : ''}</div>`).join('');
   }
   if (panel === 'cl') { t = 'QUARTIERE'; h += `<div class="qtabs">${[['gente', '👥 Gente'], ['gaz', '📰 Gazzetta'], ['fumo', '📱 Fumo'], ['storie', '📖 Storie']].map(([k, n]) => `<button class="${qTab === k ? 'on' : ''}" data-a="qt" data-t="${k}">${n}</button>`).join('')}</div>`;
@@ -98,6 +98,8 @@ $('#pc').addEventListener('click', e => {
   if (a === 'sel') { S.sel = b.dataset.s; SFX.tap(); }
   if (a === 'claim') riscatta(+b.dataset.i);
   if (a === 'qt') { qTab = b.dataset.t; SFX.tap(); }
+  if (a === 'accetta') accettaOrdine(b.dataset.i);
+  if (a === 'consegna') consegnaOrdine();
   if (a === 'like') likePost(+b.dataset.i);
   if (a === 'mus') { S.music = !S.music; if (musG) musG.gain.value = S.music ? 0.22 : 0; }
   if (a === 'reset') { if (!resetArm) resetArm = true; else { localStorage.removeItem(KEY); localStorage.setItem(KEY_SKIP, '1'); location.reload(); return; } }
@@ -120,6 +122,7 @@ function clientiHTML() {
 let down = false, gest = new Set();
 function actAt(cx, cy, tap) {
   const [ax, ay] = toArt(cx, cy);
+  if (S.room === 'serra' && tap && quadroHit(ax, ay)) { riparaQuadro(); return; }
   if (S.room === 'serra') { const i = serraHit(ax, ay); if (i < 0 || gest.has(i)) return; gest.add(i); serraAct(i, tap); }
   else if (S.room === 'magazzino') { if (!tap) return; const c = magHit(ax, ay); if (c) magAct(c); }
   else if (S.room === 'chill') { const h = chillHit(ax, ay); if (!h) return; const k = h.c || h.k; if (gest.has(k)) return; gest.add(k); if (tap || h.k === 'snack') chillAct(h); }
@@ -130,3 +133,5 @@ cv.addEventListener('pointermove', e => { if (down && S.room !== 'negozio') actA
 addEventListener('pointerup', () => (down = false)); addEventListener('pointercancel', () => (down = false));
 // anche toccando il fumetto del cliente si vende
 document.addEventListener('click', e => { const b = e.target.closest('.bub'); if (!b) return; const c = custs.find(x => x.el === b); if (c && c.idx === 0) vendi(c, false); });
+
+$('#ordine').addEventListener('click', () => apriPanel('mis'));

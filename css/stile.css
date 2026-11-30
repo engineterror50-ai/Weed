@@ -28,7 +28,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #ripianto i{width:14px;height:14px;border:2px solid #0a0614;flex:none}#ripianto small{font-size:10px;opacity:.6}#ripianto span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:760px){.tab{padding:0 9px;font-size:13px}#ripianto small{display:none}#ripianto{max-width:24vw}}
 /* guida */
-#hint{position:fixed;bottom:calc(max(6px,env(safe-area-inset-bottom)) + 52px);left:50%;transform:translateX(-50%);background:var(--y);color:#2a1a00;border:2px solid #0a0614;box-shadow:0 3px 0 #0a0614;padding:6px 12px;border-radius:6px;font-weight:700;z-index:6;pointer-events:none;opacity:0;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#hint{position:fixed;bottom:calc(max(6px,env(safe-area-inset-bottom)) + 98px);left:50%;transform:translateX(-50%);background:var(--y);color:#2a1a00;border:2px solid #0a0614;box-shadow:0 3px 0 #0a0614;padding:6px 12px;border-radius:6px;font-weight:700;z-index:6;pointer-events:none;opacity:0;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 #hint.on{opacity:1;animation:pop .6s infinite alternate}
 /* fumetti dei clienti */
 .bub{position:fixed;left:0;top:0;z-index:3;pointer-events:auto;cursor:pointer}
@@ -70,7 +70,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btn.no{background:#4a3a5a;color:#aaa}.btn.lock{background:#2a2236;color:#888;cursor:default}.btn.gold{background:var(--y);color:#3a2600}.btn.pink{background:var(--p);color:#fff}
 #pc .note{font-size:13px;opacity:.7;margin:0 0 8px}#pc h5{margin:10px 2px 6px;color:var(--p);font-size:14px}
 /* avvisi */
-#toast{position:fixed;left:50%;top:calc(max(6px,env(safe-area-inset-top)) + 44px);transform:translateX(-50%);background:var(--box);border:2px solid #0a0614;box-shadow:0 0 0 2px var(--c),0 4px 0 #0a0614;padding:6px 12px;border-radius:5px;z-index:9;opacity:0;pointer-events:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#toast{position:fixed;left:50%;bottom:calc(max(6px,env(safe-area-inset-bottom)) + 56px);transform:translateX(-50%);background:var(--box);border:2px solid #0a0614;box-shadow:0 0 0 2px var(--c),0 4px 0 #0a0614;padding:6px 12px;border-radius:5px;z-index:9;opacity:0;pointer-events:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 #toast.on{animation:toast 3s}
 @keyframes toast{5%,85%{opacity:1}100%{opacity:0}}
 #flash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;z-index:9;opacity:0}
@@ -121,3 +121,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .post img{width:96px;height:72px;image-rendering:pixelated;border:2px solid #0a0614;flex:none}
 .post .pt{flex:1;min-width:0}.post .pt b{color:var(--c)}.post .pt p{margin:2px 0;font-size:13px}.post .cm{opacity:.8;font-size:12px}.post .cm b{color:var(--p)}
 .post .lk{background:#0a0614;border:2px solid #0a0614;color:#ff6fa8;border-radius:4px;padding:3px 8px;font-weight:700;margin-top:4px}.post .lk.on{background:#ff4f8b;color:#fff}
+#evento{position:fixed;top:calc(max(6px,env(safe-area-inset-top)) + 44px);left:50%;transform:translate(-50%,-160%);z-index:6;background:var(--box);border:2px solid #0a0614;box-shadow:0 0 0 2px var(--y),0 4px 0 #0a0614;border-radius:6px;padding:5px 12px;text-align:center;transition:transform .35s;pointer-events:none;max-width:70vw}
+#evento.on{transform:translate(-50%,0)}#evento b{display:block;color:var(--y);font-size:15px}#evento small{display:block;font-size:12px;opacity:.85}#evento span{display:block;height:4px;background:#0a0614;margin-top:4px}#evento i{display:block;height:100%;background:var(--y)}
+#ordine{position:fixed;left:max(8px,env(safe-area-inset-left));top:calc(max(6px,env(safe-area-inset-top)) + 44px);z-index:5;background:var(--box);border:2px solid #0a0614;box-shadow:0 3px 0 #0a0614;border-radius:5px;padding:4px 9px;font-size:13px;display:none;cursor:pointer;max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ordine.pronto{box-shadow:0 0 0 2px var(--g),0 3px 0 #0a0614;animation:pop .5s infinite alternate}#ordine b{color:var(--g)}
