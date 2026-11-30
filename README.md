@@ -8,6 +8,7 @@ Gioco di fantasia: nessuna sostanza reale.
 - **Negozio:** i clienti entrano dalla porta e si mettono in fila. Tocca chi è al bancone per vendergli quello che chiede.
 - **Chill Zone (livello 5):** i clienti si siedono, fumano, rollano, si passano la canna, usano il bong, ridono, chiacchierano e chiedono snack.
 - **Magazzino (livello 4):** il raccolto in più va nelle casse; il magazziniere riempie i barattoli da solo; la concia alza i prezzi. In serra il giardiniere lavora da solo.
+- **Laboratorio incroci (livello 8):** dal banco LAB in magazzino o dal pannello Varietà. Scegli due genitori, effetto, aromi, obiettivo (resa, potenza, velocità), colore e nome: dopo il mix nasce una varietà tua, con barattolo e cassa. Le prime 10 vendite valgono il 50% in più.
 - **Il quartiere:** vite personali che avanzano a ogni visita, amicizie, coppie, litigi e gentilezze anche fuori scena, la Gazzetta della Foglia (un numero al giorno) e Fumo, il social del quartiere. Storie a capitoli con cinque personaggi speciali.
 - **Potenzia e Varietà:** vasi, lampade, irrigazione, barattoli, insegna, arredamento, coccinelle, commesso; varietà nuove. Ogni potenziamento si vede nella scena.
 
@@ -43,6 +44,7 @@ Sito statico, nessuna build: `index.html`, `css/stile.css` e gli script in `js/`
 | `eventi.js` | eventi del quartiere e ordini grossi |
 | `dialoghi.js` | chiacchierate a scelta con gli habitué, la tua fama |
 | `staff.js` | commesso, magazziniere e giardiniere con carattere, energia e umore |
+| `lab.js` | laboratorio incroci: mixa due varietà, scegli effetto, aromi, obiettivo, colore e nome |
 | `negozio.js` | il negozio e i clienti |
 | `ui.js` | HUD, barra delle stanze, pannelli, menu dei semi, guida, tocchi |
 | `main.js` | ciclo principale |
