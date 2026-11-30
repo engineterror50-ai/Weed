@@ -21,10 +21,10 @@ const UPS = [
   { id: 'coccinelle', n: 'Coccinelle', lv: 5, max: 2, base: 900, k: 2.5, d: l => `Parassiti ${l >= 2 ? 'quasi spariti' : 'dimezzati'}`, room: 'serra' },
   { id: 'chill', n: 'Chill Zone', lv: 5, max: 3, base: 1200, k: 2.6, d: l => `${[0, 2, 4, 6][l]} posti: i clienti si siedono, fumano e chiedono snack`, room: 'chill' },
   { id: 'magazzino', n: 'Magazzino', lv: 4, max: 4, base: 700, k: 2.4, d: l => `Casse da ${[0, 150, 300, 600, 1200][l]}g per varietà${l >= 2 ? ' · concia +' + [0, 0, 5, 10, 15][l] + '% sul prezzo' : ''}`, room: 'magazzino' },
-  { id: 'magazziniere', n: 'Magazziniere', lv: 5, max: 3, base: 1100, k: 2.5, d: l => `Riempie i barattoli dal magazzino ogni ${[0, 10, 6, 3.5][l]}s (${[0, 10, 20, 40][l]}g alla volta)`, room: 'magazzino' },
+  { id: 'magazziniere', n: 'Magazziniere', lv: 5, max: 3, base: 1100, k: 2.5, d: l => `Porta in negozio quello che serve di più (clienti, vendite, preferiti) ogni ${[0, 10, 6, 3.5][l]}s (${[0, 10, 20, 40][l]}g alla volta)`, room: 'magazzino' },
   { id: 'giardiniere', n: 'Giardiniere', lv: 6, max: 3, base: 1800, k: 2.5, d: l => `Annaffia, raccoglie e decide da solo cosa piantare in base a cosa manca · ogni ${[0, 5, 3, 1.8][l]}s`, room: 'serra' },
   { id: 'laboratorio', n: 'Laboratorio incroci', lv: 8, max: 3, base: 15000, k: 2.4, d: l => `Crea varietà nuove · mix in ${[45, 45, 30, 18][l]}s`, room: 'magazzino' },
-  { id: 'commesso', n: 'Commesso', lv: 6, max: 3, base: 1500, k: 2.4, d: l => `Vende da solo ogni ${cashInt(l).toFixed(1)}s`, room: 'negozio' }
+  { id: 'commesso', n: 'Commesso', lv: 6, max: 3, base: 1500, k: 2.4, d: l => `Vende da solo, propone alternative e qualche grammo in più · ogni ${cashInt(l).toFixed(1)}s`, room: 'negozio' }
 ];
 const UM = {}; UPS.forEach(u => (UM[u.id] = u));
 const cap = l => 20 + 12 * l;

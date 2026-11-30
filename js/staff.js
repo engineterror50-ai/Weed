@@ -23,7 +23,7 @@ function staffDi(role) {
 const staffEff = role => { const s = staffDi(role); if (!s) return 1; if (s.pausa > 0) return 0.05; return (0.55 + 0.45 * s.en) * (0.75 + 0.5 * s.mor); };
 function staffLavora(role) { const s = staffDi(role); if (!s) return; s.az++; s.en = Math.max(0, s.en - 0.03 * (1.2 - pers(s).ene * 0.5)); if (s.en < 0.15 && s.pausa <= 0) { s.pausa = 25; toast(`☕ ${s.n} va in pausa`); } }
 const staffPos = s => (s.role === 'commesso' ? ['negozio', NL.cx0 + 26, NL.fy - 14] : s.role === 'magazziniere' ? ['magazzino', MW.x, ML.sy - 30] : ['serra', GD.x, SL[0].y - 16]);
-function staffDice(s, t) { const [room, x, y] = staffPos(s); if (room === S.room) ft(x - 20, y, t, s.mor > 0.5 ? 'g' : ''); }
+function staffDice(s, t) { if (!s) return; const [room, x, y] = staffPos(s); if (room === S.room) ft(x - 20, y, t, s.mor > 0.5 ? 'g' : ''); }
 function stepStaff(dt) {
   Object.keys(RUOLI).forEach(role => {
     const s = staffDi(role); if (!s) return;
@@ -53,6 +53,6 @@ function staffHTML() {
   return '<p class="note">Lo staff si stanca lavorando e va in pausa da solo. Se lo tratti bene lavora più veloce.</p>' + ss.map(s => { const am = s.amore && regDi(s.amore), ami = s.amico && regDi(s.amico);
     return `<div class="card"><div class="ic">${s.pausa > 0 ? '☕' : s.mor > 0.7 ? '😄' : s.mor > 0.45 ? '🙂' : '😐'}</div><div class="tx"><h4>${esc(s.n)} <small>${RUOLI[s.role].n} ${RUOLI[s.role].d} · ${s.tr.map(t => TRATTI[t].n[s.f ? 1 : 0]).join(' · ')}</small></h4>
     <p>Energia</p><div class="pb"><i style="width:${Math.round(s.en * 10) * 10}%;background:#3ee9ff"></i></div><p>Umore</p><div class="pb"><i style="width:${Math.round(s.mor * 10) * 10}%;background:#ff4fd8"></i></div>
-    <p>${s.az} lavori fatti · rende al ${Math.round(staffEff(s.role) * 10) * 10}%${am ? ' · 💘 ' + esc(am.n) : ami ? ' · ♥ amic' + (s.f ? 'a' : 'o') + ' di ' + esc(ami.n) : ''}</p>${s.role === 'giardiniere' && GD.pn ? `<p>🧠 ${esc(GD.pn.perche)}${GD.pn.lista.length ? ' · Mancano: ' + esc(GD.pn.lista.join(', ')) : ''}</p>` : ''}</div>
+    <p>${s.az} lavori fatti · rende al ${Math.round(staffEff(s.role) * 10) * 10}%${am ? ' · 💘 ' + esc(am.n) : ami ? ' · ♥ amic' + (s.f ? 'a' : 'o') + ' di ' + esc(ami.n) : ''}</p>${s.role !== 'giardiniere' && s.pens ? `<p>🧠 ${esc(s.pens)}${s.st ? ` · proposte ${s.st.prop} (${s.st.ok} accettate) · +${s.st.extra}g extra` : ''}</p>` : ''}${s.role === 'giardiniere' && GD.pn ? `<p>🧠 ${esc(GD.pn.perche)}${GD.pn.lista.length ? ' · Mancano: ' + esc(GD.pn.lista.join(', ')) : ''}</p>` : ''}</div>
     <div class="lcol2"><button class="btn sm" data-a="st" data-r="${s.role}" data-k="complimenta">👏</button><button class="btn sm" data-a="st" data-r="${s.role}" data-k="pausa">☕</button><button class="btn sm gold" data-a="st" data-r="${s.role}" data-k="aumento">€${fmt(staffAumento(s))}</button></div></div>`; }).join('');
 }
