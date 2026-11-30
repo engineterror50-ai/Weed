@@ -37,7 +37,7 @@ function vendi(c, auto) {
   if ((S.stock[s.id] || 0) < c.g) { if (!auto) { SFX.err(); ft(c.x - 18, c.y - 40, 'Non hai abbastanza ' + s.n.split(' ')[0] + '!', 'r'); hintMancano(s); menteNonBasta(c); } return false; }
   S.stock[s.id] = Math.round((S.stock[s.id] - c.g) * 10) / 10;
   const wait = 1 - c.pat / c.patMax, fast = wait < 0.4;
-  const pay = Math.round(c.g * s.p * (c.req ? 2 : 1) * comboVendita(fast) * (1 + bonus('price'))); let tip = 0;
+  const pay = Math.round(c.g * s.p * (c.req ? 2 : 1) * comboVendita(fast) * (1 + bonus('price') + concia())); let tip = 0;
   if (Math.random() < 0.15 + 0.08 * lv('arredo') + (c.tr.includes('generoso') ? 0.3 : 0) + (c.reg ? clamp(c.reg.aff, 0, 100) / 300 : 0) + (fast ? 0.15 : 0)) tip = Math.max(1, Math.round(pay * rnd(0.1, 0.3)));
   earn(pay + tip); const [cx, cy] = toCss(c.x, c.y - 30); coinsFrom(cx, cy, Math.min(8, 2 + Math.round(Math.log2(pay + 1))));
   ft(c.x - 10, c.y - 44, '+€' + fmt(pay + tip), 'y'); if (tip) setTimeout(() => ft(c.x - 4, c.y - 36, 'mancia', 'p'), 200);

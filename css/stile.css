@@ -110,3 +110,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 #storia .bt{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 #storia button{font:inherit;font-weight:700;background:var(--g);color:#0b2616;border:2px solid #0a0614;box-shadow:0 3px 0 #0a0614;border-radius:5px;padding:8px 14px;cursor:pointer}
 #storia button[data-d=ch]{background:var(--box2);color:#fff;box-shadow:0 0 0 2px var(--y),0 3px 0 #0a0614}
+@media (max-width:980px){.tab .lb{display:none}.tab{font-size:18px;padding:0 12px}#ripianto{max-width:22vw}}
+.tab .lk2{font-size:11px}
+/* quartiere */
+.qtabs{display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap}.qtabs button{background:var(--box2);border:2px solid #0a0614;border-radius:4px;padding:5px 9px;font-weight:700;font-size:13px}.qtabs button.on{background:var(--g);color:#0b2616}
+.gaz{background:#f3ecdc;color:#2a1a1a;border:2px solid #0a0614;border-radius:3px;padding:10px;margin-bottom:10px;font-family:Georgia,'Times New Roman',serif}.gaz.old{opacity:.75}
+.gaz .gt{font:700 18px Georgia,serif;text-align:center;border-bottom:3px double #2a1a1a;padding-bottom:4px;margin-bottom:6px;letter-spacing:1px}.gaz .gt small{font-size:12px;font-weight:400}
+.gi{margin-bottom:6px}.gi b{display:block;font-size:14px}.gi p{margin:2px 0 0;font-size:13px;line-height:1.3}.gi.prima b{font-size:19px;line-height:1.15}.gi.diceria b,.gi.oroscopo b,.gi.meteo b,.gi.annuncio b{font-size:12px;text-transform:uppercase;color:#7a2a3a}
+.post{display:flex;gap:10px;background:var(--box2);border:2px solid #0a0614;border-radius:5px;padding:8px;margin-bottom:8px}
+.post img{width:96px;height:72px;image-rendering:pixelated;border:2px solid #0a0614;flex:none}
+.post .pt{flex:1;min-width:0}.post .pt b{color:var(--c)}.post .pt p{margin:2px 0;font-size:13px}.post .cm{opacity:.8;font-size:12px}.post .cm b{color:var(--p)}
+.post .lk{background:#0a0614;border:2px solid #0a0614;color:#ff6fa8;border-radius:4px;padding:3px 8px;font-weight:700;margin-top:4px}.post .lk.on{background:#ff4f8b;color:#fff}

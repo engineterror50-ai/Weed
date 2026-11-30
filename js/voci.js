@@ -107,19 +107,28 @@ GRAM.chill_siede = ['Mi siedo un attimo, che si sta bene.', 'Dieci minuti di chi
 GRAM.chill_via = ['Vado a casa a fissare il soffitto.', 'Grazie di tutto, ci vediamo!', 'Torno a casa leggero leggero.', 'Che chill. Alla prossima!'];
 GRAM.snack = ['Mi porti delle patatine?', 'Ho una fame pazzesca...', 'Una bibita fresca?', 'Avete i biscotti?'];
 GRAM.gatto = ['Che gatto carino!', 'Gin! Ciao Gin!', 'Quel gatto è il vero capo qui.', 'Anche io voglio le coccole!'];
+GRAM.offre = ['Offro io il prossimo giro, {X}!', '{X}, questo snack è per te.', 'Tieni {X}, ne ho preso uno in più.', 'Stasera paga {N}, {X}. Non discutere.', '{X}, ti passo la mia? È di quella buona.'];
+GRAM.grazie_offerta = ['Ma dai, {X}! Grazie!', 'Sei un tesoro, {X}.', 'La prossima tocca a me, giuro.', 'Ecco perché ti voglio bene, {X}.'];
+GRAM.apri_coppia = ['Amore! Ti ho tenuto il posto.', '{X}, sei arrivat{o} finalmente!', 'Eccoti, {X}. Mi mancavi già.'];
+GRAM.risp_coppia = ['Ciao amore mio.', 'Non potevo stare lontan{o}, {X}.', '*sorride come un ebete*'];
+GRAM.litigio_a = ['{X}. Mi devi ancora delle scuse.', 'Guarda chi si vede. {X}.', 'Non fingere di non vedermi, {X}.'];
+GRAM.litigio_b = ['Scuse? Tu le devi a me!', 'Non cominciare, {X}.', 'Ancora con questa storia?'];
+GRAM.litigio_c = ['Lasciamo stare. Per ora.', 'Bah. Contento tu.', '*sbuffa e guarda altrove*'];
+GRAM.reazione_notizia = ['Ma dai! Non ci credo.', 'Lo sapevo! Si vedeva.', 'Davvero? Raccontami tutto.', 'Il quartiere è una soap opera.', 'Pazzesco. Lo devo scrivere su Fumo.'];
+GRAM.incoraggia = ['Ce la fai di sicuro!', 'Io tifo per te.', 'Sei la persona più testarda che conosco: andrà bene.', 'Se ti serve una mano, chiama.', 'Dai che manca poco!'];
 const TEMI = {
-  musica: { d: ['Che musica ascolti ultimamente?'], r: ['Solo vinili, ormai.', 'Lo-fi tutto il giorno.', 'Rap italiano, a palla.'] },
-  serie: { d: ['Stai guardando qualche serie?'], r: ['Una al giorno, è un problema.', 'Mi hanno spoilerato tutto, che rabbia.'] },
-  calcio: { d: ['Hai visto la partita?'], r: ['Non me ne parlare, che disastro.', "Abbiamo vinto all'ultimo minuto!"] },
-  cucina: { d: ['Cosa cucini stasera?'], r: ['Pasta e patate, la mia specialità.', 'Stasera ordino, onestamente.'] },
-  viaggi: { d: ['Dove vorresti andare?'], r: ['Giappone, prima o poi.', 'Islanda, per vedere l\'aurora.'] },
-  videogiochi: { d: ['Giochi a qualcosa?'], r: ['Ci gioco fino alle tre di notte.', 'Sono bloccat{o} al boss finale da settimane.'] },
-  arte: { d: ['Disegni ancora?'], r: ['Sto dipingendo piante, guarda caso.', "Ho il blocco dell'artista."] },
-  piante: { d: ['Hai piante a casa?'], r: ['Un cactus, e muore pure lui.', 'Ho una giungla in salotto.'] },
-  lavoro: { d: ['Come va il lavoro?'], r: ['Il capo è un incubo.', 'Turno di notte, sono uno zombie.'] },
-  universo: { d: ['Secondo te ci sono gli alieni?'], r: ['Ci stanno guardando, ne sono sicur{o}.', 'Siamo polvere di stelle.'] },
-  gatti: { d: ['Hai animali?'], r: ['Il mio gatto mi ignora, lo adoro.', 'Due gatti e un pesce rosso.'] },
-  palestra: { d: ['Vai ancora in palestra?'], r: ['Tre volte a settimana, in teoria.', 'La tessera ce l\'ho, conta?'] },
-  pettegolezzi: { d: ['Hai saputo le ultime?'], r: ['Racconta tutto!', 'Non ci credo!'] }
+  musica: { d: ['Che musica ascolti ultimamente?'], r: ['Ho scoperto un gruppo pazzesco ieri sera.', 'Canto sotto la doccia, conta?', 'Il vinile di mio padre suona ancora benissimo.', 'Solo vinili, ormai.', 'Lo-fi tutto il giorno.', 'Rap italiano, a palla.'] },
+  serie: { d: ['Stai guardando qualche serie?'], r: ['Ne ho finita una in un weekend, sono distrutt{o}.', 'Quella coi draghi, ovvio.', 'Una al giorno, è un problema.', 'Mi hanno spoilerato tutto, che rabbia.'] },
+  calcio: { d: ['Hai visto la partita?'], r: ['Abbiamo perso, non voglio parlarne.', 'Gioco a calcetto il giovedì, sono una frana.', 'Non me ne parlare, che disastro.', "Abbiamo vinto all'ultimo minuto!"] },
+  cucina: { d: ['Cosa cucini stasera?'], r: ['Ho bruciato la pasta. L\'acqua, intendo.', 'Domenica lasagne per tutti.', 'Pasta e patate, la mia specialità.', 'Stasera ordino, onestamente.'] },
+  viaggi: { d: ['Dove vorresti andare?'], r: ['Sogno un\'isola senza wifi.', 'Un giro in camper, prima o poi.', 'Giappone, prima o poi.', 'Islanda, per vedere l\'aurora.'] },
+  videogiochi: { d: ['Giochi a qualcosa?'], r: ['Ho comprato un gioco di coltivazione. Ironico, no?', 'Gioco online con mia nonna.', 'Ci gioco fino alle tre di notte.', 'Sono bloccat{o} al boss finale da settimane.'] },
+  arte: { d: ['Disegni ancora?'], r: ['Faccio ritratti al parco la domenica.', 'Ho dipinto il gatto del negozio!', 'Sto dipingendo piante, guarda caso.', "Ho il blocco dell'artista."] },
+  piante: { d: ['Hai piante a casa?'], r: ['Le mie piante mi odiano.', 'Ho un ficus che si chiama Gianfranco.', 'Un cactus, e muore pure lui.', 'Ho una giungla in salotto.'] },
+  lavoro: { d: ['Come va il lavoro?'], r: ['Lavoro da casa, parlo col frigo.', 'Ho chiesto un aumento. Mi hanno dato un portachiavi.', 'Il capo è un incubo.', 'Turno di notte, sono uno zombie.'] },
+  universo: { d: ['Secondo te ci sono gli alieni?'], r: ['Stanotte ho visto una stella cadente.', 'Se gli alieni esistono, spero fumino.', 'Ci stanno guardando, ne sono sicur{o}.', 'Siamo polvere di stelle.'] },
+  gatti: { d: ['Hai animali?'], r: ['Il mio gatto ha imparato ad aprire il frigo.', 'Ho tre gatti e zero divani integri.', 'Il mio gatto mi ignora, lo adoro.', 'Due gatti e un pesce rosso.'] },
+  palestra: { d: ['Vai ancora in palestra?'], r: ['Ho fatto yoga e mi sono addormentat{o}.', 'Oggi gambe. Domani non cammino.', 'Tre volte a settimana, in teoria.', 'La tessera ce l\'ho, conta?'] },
+  pettegolezzi: { d: ['Hai saputo le ultime?'], r: ['Me l\'ha detto Rocco, quindi è vero.', 'Non ti dico niente... ok, ti dico tutto.', 'Racconta tutto!', 'Non ci credo!'] }
 };
 const TEMI_K = Object.keys(TEMI);
