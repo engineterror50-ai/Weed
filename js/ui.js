@@ -57,7 +57,7 @@ addEventListener('pointerdown', e => { if ($('#semi').classList.contains('on') &
 $('#ripianto').addEventListener('click', () => apriSemi(-1, true));
 
 /* ---------- pannelli ---------- */
-let panel = null, pSig = '', qTab = 'gente', panelT = 0;
+let panel = null, pSig = '', qTab = 'gente', panelT = 0, impAperto = false, installPrompt = null;
 function apriPanel(k) { panel = k; $('#panel').classList.add('on'); pSig = ''; renderPanel(); SFX.tap(); if (k === 'up') S.tut.p = 1; }
 function chiudiPanel() { panel = null; $('#panel').classList.remove('on'); }
 function renderPanelLive() { renderPanel(); }
@@ -83,6 +83,9 @@ function renderPanel() {
   if (panel === 'opt') {
     t = 'OPZIONI';
     h += `<div class="card"><div class="ic">🎵</div><div class="tx"><h4>Musica</h4><p>Base lo-fi</p></div><button class="btn" data-a="mus">${S.music ? 'ON' : 'OFF'}</button></div>
+    <div class="card"><div class="ic">📲</div><div class="tx"><h4>Installa sul telefono</h4><p>${installPrompt ? 'Icona sulla home, schermo intero, funziona anche senza rete' : /iphone|ipad/i.test(navigator.userAgent) ? 'Su iPhone: tasto Condividi → «Aggiungi alla schermata Home»' : matchMedia('(display-mode: standalone)').matches || navigator.standalone ? 'Già installato!' : 'Dal menu del browser: «Installa app» o «Aggiungi a schermata Home»'}</p></div>${installPrompt ? '<button class="btn gold" data-a="installa">INSTALLA</button>' : ''}</div>
+    <div class="card"><div class="ic">💾</div><div class="tx"><h4>Salvataggio</h4><p>Esporta un codice (o un file) per non perdere la partita, e importalo su un altro telefono</p></div><div class="lcol2"><button class="btn sm" data-a="esporta">ESPORTA</button><button class="btn sm" data-a="importa">IMPORTA</button></div></div>
+    ${impAperto ? `<div class="card imp"><div class="tx"><h4>Incolla qui il codice o scegli il file</h4><textarea id="impTx" placeholder="EV2:..."></textarea><input type="file" id="impFile" accept=".txt,text/plain"></div><button class="btn gold" data-a="carica">CARICA</button></div>` : ''}
     <div class="card"><div class="ic">🗑️</div><div class="tx"><h4>Ricomincia</h4><p>Cancella i progressi su questo dispositivo</p></div><button class="btn pink" data-a="reset">${resetArm ? 'SICURO?' : 'RESET'}</button></div>
     <p class="note">Erba Voglio è un gioco di fantasia: nessuna sostanza reale.</p>`;
   }
@@ -103,7 +106,11 @@ $('#pc').addEventListener('click', e => {
   if (a === 'consegna') consegnaOrdine();
   if (a === 'like') likePost(+b.dataset.i);
   if (a === 'mus') { S.music = !S.music; if (musG) musG.gain.value = S.music ? 0.22 : 0; }
-  if (a === 'reset') { if (!resetArm) resetArm = true; else { localStorage.removeItem(KEY); localStorage.setItem(KEY_SKIP, '1'); location.reload(); return; } }
+  if (a === 'esporta') esportaSalvataggio();
+  if (a === 'importa') { impAperto = !impAperto; }
+  if (a === 'carica') { const t = $('#impTx').value.trim(); if (t) importaSalvataggio(t); return; }
+  if (a === 'installa' && installPrompt) { installPrompt.prompt(); installPrompt = null; }
+  if (a === 'reset') { if (!resetArm) resetArm = true; else { salvaOk = false; localStorage.removeItem(KEY); localStorage.setItem(KEY_SKIP, '1'); location.reload(); return; } }
   pSig = ''; renderPanel();
 });
 $('#pX').addEventListener('click', chiudiPanel);
@@ -138,3 +145,18 @@ addEventListener('pointerup', () => (down = false)); addEventListener('pointerca
 document.addEventListener('click', e => { const b = e.target.closest('.bub'); if (!b) return; const c = custs.find(x => x.el === b); if (c && c.idx === 0) vendi(c, false); });
 
 $('#ordine').addEventListener('click', () => apriPanel('mis'));
+
+/* ---------- salvataggio da portare via, e installazione ---------- */
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; });
+function esportaSalvataggio() {
+  save(); const cod = 'EV2:' + btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  try { navigator.clipboard && navigator.clipboard.writeText(cod).catch(() => {}); } catch (e) {}
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([cod], { type: 'text/plain' })); a.download = `erba-voglio-livello-${S.level}.txt`; document.body.appendChild(a); a.click(); a.remove();
+  toast('💾 Salvataggio copiato e scaricato come file'); SFX.up();
+}
+function importaSalvataggio(t) {
+  try { const d = JSON.parse(decodeURIComponent(escape(atob(t.replace(/^EV2:/, '').trim())))); if (!d || !Array.isArray(d.plants) || typeof d.level !== 'number') throw 0;
+    salvaOk = false; localStorage.setItem(KEY, JSON.stringify(d)); localStorage.setItem(KEY_SKIP, '1'); toast('Salvataggio caricato: livello ' + d.level); setTimeout(() => location.reload(), 700); }
+  catch (e) { toast('Codice non valido'); SFX.err(); }
+}
+document.addEventListener('change', e => { if (e.target.id !== 'impFile' || !e.target.files[0]) return; const r = new FileReader(); r.onload = () => importaSalvataggio(String(r.result)); r.readAsText(e.target.files[0]); });
