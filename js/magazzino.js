@@ -30,11 +30,31 @@ function stepMagazzino(dt) {
       if (Math.abs(d) < 0.5) { if (MW.st === 'prendi') { MW.st = 'porta'; MW.tx = VW + 10; } else if (MW.st === 'porta') { const m = rifornisci(MW.carry, magCarico()); if (m && S.room !== 'magazzino') ft(VW - 60, 30, '📦 +' + Math.round(m) + 'g ' + SM[MW.carry].n.split(' ')[0], 'g'); MW.st = 'torna'; MW.tx = rnd(140, VW - 60); } else { MW.st = 'idle'; MW.carry = null; MW.t = magInt() / staffEff('magazziniere'); staffLavora('magazziniere'); } } }
   }
   // giardiniere in serra
+// IL CERVELLO DEL GIARDINIERE: per ogni varietà conta cosa c'è (barattoli + magazzino + piante che crescono)
+// e cosa serve (scaffale pieno, un po' di scorta, clienti in fila, richieste degli habitué, ordine attivo).
+// Pianta la varietà che manca di più, pesando prezzo e novità; se è tutto pieno lascia i vasi vuoti e risparmia.
+function giardPiano() {
+  const cap = capNow(), mc = magAperto() ? capMag() : 0, L = [];
+  S.unl.forEach(id => { const s = SM[id]; if (!s) return;
+    const cresce = S.plants.reduce((t, p, i) => t + (i < S.pots && p && p.s === id ? s.y : 0), 0), ha = (S.stock[id] || 0) + (S.mag[id] || 0) + cresce;
+    let fila = 0, np = 0, rich = 0, ord = 0; custs.forEach(c => { if (c.s === id && c.state !== 'out') { fila += c.g || 1; np++; } });
+    S.regs.forEach(r => { if (r.req && r.req.s === id) rich += r.req.g || 3; });
+    const a = S.ord && S.ord.att; if (a && a.s === id) ord = Math.max(0, a.g - scorteTot(id));
+    const vuole = cap * 0.85 + mc * 0.25 + fila + rich + ord, manca = vuole - ha;
+    if (manca <= 0.5) return; const nov = s.nov > 0 ? 1.4 : 1;
+    L.push({ s: id, manca, fila, np, rich, ord, sc: (manca / vuole) * (1 + s.p / 25) * nov + (fila + rich) / 15 + (ord ? 2 : 0) });
+  });
+  L.sort((a, b) => b.sc - a.sc); const t = L[0];
+  if (!t) return { s: null, perche: 'Barattoli e magazzino sono pieni: non pianto, risparmio i semi.', lista: [] };
+  const n = SM[t.s].n.split(' ')[0], why = t.ord ? `serve per l'ordine (${Math.ceil(t.ord)}g)` : t.np ? (t.np > 1 ? `${t.np} clienti lo vogliono` : 'un cliente lo vuole') : t.rich ? 'un habitué l\'ha chiesto' : SM[t.s].nov > 0 ? 'è una novità e si vende bene' : (S.stock[t.s] || 0) < capNow() * 0.2 ? 'il barattolo è quasi vuoto' : `mancano ${Math.round(t.manca)}g di scorta`;
+  return { s: t.s, perche: `Pianto ${n}: ${why}.`, lista: L.slice(0, 3).map(x => `${SM[x.s].n.split(' ')[0]} −${Math.round(x.manca)}g`) };
+}
+function giardDice(pn) { const sg = staffDi('giardiniere'); if (!sg || Math.random() > 0.45) return; if (S.room === 'serra') ft(GD.x - 24, SL[0].y - 22, pn.perche, 'g'); }
   if (lv('giardiniere')) {
     GD.t -= dt;
-    if (GD.i < 0 && GD.t <= 0) { let best = -1, bp = 0; S.plants.forEach((p, i) => { if (i >= S.pots) return; let pr = 0; if (!p) pr = S.money > SM[S.sel].seed * 2 ? 1 : 0; else if (p.bug) pr = 4; else if (p.g >= 1) pr = 3; else if (p.w < 0.35 && lv('irrigazione') < 3) pr = 2; if (pr > bp) { bp = pr; best = i; } }); if (best >= 0) GD.i = best; else GD.t = 1; }
+    if (GD.i < 0 && GD.t <= 0) { const pn = giardPiano(); GD.pn = pn; let best = -1, bp = 0; S.plants.forEach((p, i) => { if (i >= S.pots) return; let pr = 0; if (!p) pr = pn.s && S.money > SM[pn.s].seed * 2 ? 1 : 0; else if (p.bug) pr = 4; else if (p.g >= 1) pr = 3; else if (p.w < 0.35 && lv('irrigazione') < 3) pr = 2; if (pr > bp) { bp = pr; best = i; } }); if (best >= 0) GD.i = best; else GD.t = 1; }
     if (GD.i >= 0) { const tx = SL[GD.i].x + (SL[GD.i].row ? 0 : 12), d = tx - GD.x; GD.dir = Math.sign(d) || GD.dir; GD.x += Math.sign(d) * Math.min(Math.abs(d), 34 * dt); GD.walk += dt;
-      if (Math.abs(d) < 0.6) { const i = GD.i, p = S.plants[i]; if (!p) pianta(i, S.sel); else if (p.bug) serraAct(i, true); else if (p.g >= 1) raccogli(i, true); else if (p.w < 0.85 && lv('irrigazione') < 3) serraAct(i, true); GD.act = 0.6; GD.i = -1; GD.t = giaInt() / staffEff('giardiniere'); staffLavora('giardiniere'); } }
+      if (Math.abs(d) < 0.6) { const i = GD.i, p = S.plants[i]; if (!p) { const pn = giardPiano(); if (pn.s && pianta(i, pn.s) !== false) giardDice(pn); } else if (p.bug) serraAct(i, true); else if (p.g >= 1) raccogli(i, true); else if (p.w < 0.85 && lv('irrigazione') < 3) serraAct(i, true); GD.act = 0.6; GD.i = -1; GD.t = giaInt() / staffEff('giardiniere'); staffLavora('giardiniere'); } }
     GD.act = Math.max(0, GD.act - dt);
   }
 }
